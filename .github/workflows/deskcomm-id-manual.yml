@@ -1,0 +1,313 @@
+name: Deskcomm Indonesia - manual
+
+on:
+  workflow_dispatch:
+    inputs:
+      stage:
+        description: inventory dahulu; build-and-test setelah katalog lengkap
+        required: true
+        default: inventory
+        type: choice
+        options:
+          - inventory
+          - build-and-test
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deskcomm-id-manual-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  OFFICIAL_COMMIT: 9e217f0ee1b96bb4bbeb537aea0311e4a0883b07
+  NODE_OPTIONS: --max-old-space-size=6144
+
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    outputs:
+      build: ${{ steps.ready.outputs.build }}
+    defaults:
+      run:
+        working-directory: product
+        shell: bash
+    steps:
+      - name: Pastikan akun dan runner yang benar
+        working-directory: ${{ github.workspace }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = dinajourney/deskcomm
+          test "$GITHUB_ACTOR" = dinajourney
+          test "$GITHUB_EVENT_NAME" = workflow_dispatch
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+      - uses: actions/checkout@v7
+        with:
+          path: delivery
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: melgarafael/DeskcommCRM
+          ref: 9e217f0ee1b96bb4bbeb537aea0311e4a0883b07
+          path: product
+          persist-credentials: false
+      - name: Periksa checkout eksternal
+        run: python3 ../delivery/localization/id/runner.py guard
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 9.15.9
+          run_install: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: product/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - name: Inventaris kamus dan teks antarmuka
+        run: |
+          set -euo pipefail
+          cp ../delivery/localization/id/export-inventory.ts scripts/i18n/exportar-indonesio-manual.ts
+          pnpm exec tsx scripts/i18n/exportar-indonesio-manual.ts
+      - name: Periksa katalog; siapkan kandidat hanya jika lengkap
+        env:
+          SELECTED_STAGE: ${{ inputs.stage }}
+        run: python3 ../delivery/localization/id/runner.py prepare "$SELECTED_STAGE"
+      - name: Izinkan build setelah pemeriksaan lulus
+        id: ready
+        if: inputs.stage == 'build-and-test'
+        run: echo 'build=true' >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: deskcomm-id-inventory-${{ github.run_id }}
+          path: product/translation-report/
+          if-no-files-found: warn
+          retention-days: 7
+      - uses: actions/upload-artifact@v7
+        if: inputs.stage == 'build-and-test' && success()
+        with:
+          name: deskcomm-id-source-${{ github.run_id }}
+          path: candidate-source/
+          if-no-files-found: error
+          retention-days: 7
+
+  checks:
+    needs: prepare
+    if: needs.prepare.outputs.build == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      DESKCOMM_ID_CANDIDATE: 'true'
+    defaults:
+      run:
+        working-directory: product
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          repository: melgarafael/DeskcommCRM
+          ref: 9e217f0ee1b96bb4bbeb537aea0311e4a0883b07
+          path: product
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: deskcomm-id-source-${{ github.run_id }}
+          path: candidate-source
+      - name: Verifikasi sumber dan patch
+        run: |
+          set -euo pipefail
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          test "$(git rev-parse HEAD)" = "$OFFICIAL_COMMIT"
+          (cd ../candidate-source && sha256sum -c SHA256SUMS)
+          git apply --check ../candidate-source/candidate.patch
+          git apply ../candidate-source/candidate.patch
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 9.15.9
+          run_install: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: product/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - name: Typecheck, lint, dan aturan aplikasi
+        run: |
+          set -euo pipefail
+          pnpm typecheck
+          pnpm lint
+          pnpm lint:channels
+          pnpm lint:role-rank
+      - name: Seluruh unit test, maksimal dua worker
+        run: pnpm test:unit --maxWorkers=2
+
+  build:
+    needs: [prepare, checks]
+    if: needs.prepare.outputs.build == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: product
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          repository: melgarafael/DeskcommCRM
+          ref: 9e217f0ee1b96bb4bbeb537aea0311e4a0883b07
+          path: product
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: deskcomm-id-source-${{ github.run_id }}
+          path: candidate-source
+      - name: Verifikasi patch dan kapasitas disk runner
+        run: |
+          set -euo pipefail
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          test "$(git rev-parse HEAD)" = "$OFFICIAL_COMMIT"
+          (cd ../candidate-source && sha256sum -c SHA256SUMS)
+          git apply --check ../candidate-source/candidate.patch
+          git apply ../candidate-source/candidate.patch
+          available=$(df -PB1 . | awk 'NR==2 {print $4}')
+          if test "$available" -lt 12884901888; then
+            echo 'Disk runner kurang dari 12 GiB; build dihentikan. Tidak ada perubahan VPS.'
+            exit 1
+          fi
+      - name: Build image aplikasi dan worker, tanpa publish
+        run: |
+          set -euo pipefail
+          docker build --build-arg NODE_HEAP_MB=6144 --build-arg APP_VERSION=1.132.0-id.1 \
+            --label org.opencontainers.image.source="https://github.com/$GITHUB_REPOSITORY" \
+            --label id.deskcomm.official-revision="$OFFICIAL_COMMIT" \
+            --label org.opencontainers.image.revision="$GITHUB_SHA" -t deskcomm-id-app:1.132.0 .
+          docker build -f Dockerfile.worker --build-arg APP_VERSION=1.132.0-id.1 \
+            --label org.opencontainers.image.source="https://github.com/$GITHUB_REPOSITORY" \
+            --label id.deskcomm.official-revision="$OFFICIAL_COMMIT" \
+            --label org.opencontainers.image.revision="$GITHUB_SHA" -t deskcomm-id-worker:1.132.0 .
+          mkdir -p ../built-images
+          docker save deskcomm-id-app:1.132.0 deskcomm-id-worker:1.132.0 | gzip -1 > ../built-images/images.tar.gz
+          (cd ../built-images && sha256sum images.tar.gz > SHA256SUMS)
+      - uses: actions/upload-artifact@v7
+        with:
+          name: deskcomm-id-built-images-${{ github.run_id }}
+          path: built-images/
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+
+  browser-qa:
+    needs: [prepare, checks, build]
+    if: needs.prepare.outputs.build == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: product
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: delivery
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: melgarafael/DeskcommCRM
+          ref: 9e217f0ee1b96bb4bbeb537aea0311e4a0883b07
+          path: product
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: deskcomm-id-source-${{ github.run_id }}
+          path: candidate-source
+      - uses: actions/download-artifact@v8
+        with:
+          name: deskcomm-id-built-images-${{ github.run_id }}
+          path: built-images
+      - name: Gunakan image yang sama, tanpa build ulang
+        run: |
+          set -euo pipefail
+          python3 ../delivery/localization/id/runner.py guard
+          (cd ../candidate-source && sha256sum -c SHA256SUMS)
+          git apply --check ../candidate-source/candidate.patch
+          git apply ../candidate-source/candidate.patch
+          (cd ../built-images && sha256sum -c SHA256SUMS)
+          docker load -i ../built-images/images.tar.gz
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 9.15.9
+          run_install: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: product/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - uses: supabase/setup-cli@v3
+        with:
+          version: 2.117.0
+      - name: Database baru khusus pengujian pada runner GitHub
+        run: |
+          set -euo pipefail
+          umask 077
+          mv supabase/migrations /tmp/deskcomm-id-test-migrations
+          supabase start -x studio,postgres-meta > /tmp/deskcomm-id-database-start.log 2>&1
+          mv /tmp/deskcomm-id-test-migrations supabase/migrations
+          psql postgresql://postgres:postgres@127.0.0.1:54322/postgres -v ON_ERROR_STOP=1 -q \
+            -c 'create schema if not exists extensions; create extension if not exists "uuid-ossp" with schema extensions; create extension if not exists pgcrypto with schema extensions; create extension if not exists vector with schema public; create extension if not exists citext with schema public; create extension if not exists pg_trgm with schema public;'
+          psql postgresql://postgres:postgres@127.0.0.1:54322/postgres -v ON_ERROR_STOP=1 -q -f supabase/baseline.sql
+          psql postgresql://postgres:postgres@127.0.0.1:54322/postgres -v ON_ERROR_STOP=1 -q \
+            -c "insert into private.app_secrets (name, value) values ('nuvemshop_oauth_key', encode(gen_random_bytes(32), 'hex')) on conflict (name) do nothing;"
+          realtime=$(docker ps -q --filter name=supabase_realtime)
+          test -n "$realtime"
+          docker restart $realtime
+          pnpm e2e:env > /tmp/deskcomm-id-test-env.log 2>&1
+          python3 ../delivery/localization/id/runner.py test-env
+          node --env-file=.env.e2e --import tsx scripts/seed-e2e-credentials.ts > /tmp/deskcomm-id-test-seed.log 2>&1
+      - name: Jalankan kandidat pada runner saja
+        run: |
+          set -euo pipefail
+          docker run -d --name deskcomm-id-redis --network host --memory 128m redis:7-alpine
+          docker run -d --name deskcomm-id-srh --network host --memory 128m \
+            -e SRH_MODE=env -e SRH_TOKEN=e2e-placeholder-nao-e-segredo \
+            -e SRH_CONNECTION_STRING=redis://127.0.0.1:6379 -e SRH_PORT=3998 \
+            hiett/serverless-redis-http@sha256:5b0bb9239fce53abf87b2018a7a0deb9ec7bd900c5360738fe5fbeeb426f9150
+          docker run -d --name deskcomm-id-candidate --network host --memory 768m --cpus 2 \
+            --env-file .env.e2e -e PORT=3001 -e HOSTNAME=127.0.0.1 -e SENTRY_DSN=off deskcomm-id-app:1.132.0
+          docker run -d --name deskcomm-id-worker-candidate --network host --memory 512m --cpus 1 \
+            --env-file .env.e2e -e SENTRY_DSN=off deskcomm-id-worker:1.132.0
+          for attempt in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:3001/login > /dev/null && curl -fsS http://127.0.0.1:8787/healthz > /dev/null; then exit 0; fi
+            sleep 2
+          done
+          echo 'Kandidat belum siap; tidak ada deployment produksi.'
+          exit 1
+      - name: Uji browser terhadap image hasil build
+        run: |
+          set -euo pipefail
+          pnpm exec playwright install --with-deps chromium
+          pnpm exec playwright test --config experiments/indonesio/playwright.config.ts
+      - name: Catat hasil pengujian; persetujuan produksi tetap diperlukan
+        run: |
+          set -euo pipefail
+          mkdir -p ../tested-candidate
+          cp ../candidate-source/candidate.patch ../candidate-source/inventory.json ../tested-candidate/
+          python3 ../delivery/localization/id/receipt.py
+          (cd ../tested-candidate && sha256sum candidate.patch inventory.json manifest.json > SHA256SUMS)
+          echo 'Pengujian otomatis lulus. Review tampilan dan persetujuan produksi masih diperlukan.' >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: deskcomm-id-tested-candidate-${{ github.run_id }}
+          path: tested-candidate/
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: deskcomm-id-browser-evidence-${{ github.run_id }}
+          path: |
+            product/test-results/indonesio/**/*.png
+            product/playwright-report-indonesio/
+          if-no-files-found: warn
+          retention-days: 7
