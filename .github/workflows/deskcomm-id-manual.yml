@@ -52,6 +52,30 @@ jobs:
           ref: 9e217f0ee1b96bb4bbeb537aea0311e4a0883b07
           path: product
           persist-credentials: false
+      - name: Siapkan path berkas pendukung
+        working-directory: ${{ github.workspace }}
+        run: |
+          set -euo pipefail
+          required_files=(runner.py receipt.py export-inventory.ts bootstrap.patch id.json)
+          assets_source=''
+          for candidate in "$GITHUB_WORKSPACE/delivery/localization/id" "$GITHUB_WORKSPACE/delivery"; do
+            complete=true
+            for file in "${required_files[@]}"; do
+              if ! test -f "$candidate/$file"; then complete=false; break; fi
+            done
+            if test "$complete" = true; then assets_source="$candidate"; break; fi
+          done
+          if test -z "$assets_source"; then
+            echo '::error::Berkas pendukung tidak lengkap. Unggah runner.py, receipt.py, export-inventory.ts, bootstrap.patch, dan id.json bersama-sama di root repository atau localization/id/.'
+            exit 1
+          fi
+          assets_target="$GITHUB_WORKSPACE/delivery/localization/id"
+          if test "$assets_source" != "$assets_target"; then
+            mkdir -p "$assets_target"
+            for file in "${required_files[@]}"; do cp -- "$assets_source/$file" "$assets_target/$file"; done
+          fi
+          echo "Berkas pendukung ditemukan di: $assets_source"
+          echo 'Path untuk seluruh langkah berikutnya: delivery/localization/id/'
       - name: Periksa checkout eksternal
         run: python3 ../delivery/localization/id/runner.py guard
       - uses: pnpm/action-setup@v6
@@ -225,6 +249,30 @@ jobs:
         with:
           name: deskcomm-id-built-images-${{ github.run_id }}
           path: built-images
+      - name: Siapkan path berkas pendukung
+        working-directory: ${{ github.workspace }}
+        run: |
+          set -euo pipefail
+          required_files=(runner.py receipt.py export-inventory.ts bootstrap.patch id.json)
+          assets_source=''
+          for candidate in "$GITHUB_WORKSPACE/delivery/localization/id" "$GITHUB_WORKSPACE/delivery"; do
+            complete=true
+            for file in "${required_files[@]}"; do
+              if ! test -f "$candidate/$file"; then complete=false; break; fi
+            done
+            if test "$complete" = true; then assets_source="$candidate"; break; fi
+          done
+          if test -z "$assets_source"; then
+            echo '::error::Berkas pendukung tidak lengkap. Unggah runner.py, receipt.py, export-inventory.ts, bootstrap.patch, dan id.json bersama-sama di root repository atau localization/id/.'
+            exit 1
+          fi
+          assets_target="$GITHUB_WORKSPACE/delivery/localization/id"
+          if test "$assets_source" != "$assets_target"; then
+            mkdir -p "$assets_target"
+            for file in "${required_files[@]}"; do cp -- "$assets_source/$file" "$assets_target/$file"; done
+          fi
+          echo "Berkas pendukung ditemukan di: $assets_source"
+          echo 'Path untuk seluruh langkah berikutnya: delivery/localization/id/'
       - name: Gunakan image yang sama, tanpa build ulang
         run: |
           set -euo pipefail
