@@ -1,0 +1,211 @@
+diff --git a/experiments/indonesio/idioma.spec.ts b/experiments/indonesio/idioma.spec.ts
+new file mode 100644
+index 0000000..25da5bb
+--- /dev/null
++++ b/experiments/indonesio/idioma.spec.ts
+@@ -0,0 +1,67 @@
++import { expect, test } from "@playwright/test";
++
++import { trocarIdiomaPelaTela } from "../../tests/e2e/helpers/idioma";
++import { lerCreds, loginComoAdmin, loginComoDono } from "../../tests/e2e/helpers/login-admin";
++import { traduzir } from "../../lib/i18n/dicionario";
++import { normalizarIdioma } from "../../lib/i18n/idiomas";
++import { NAV_CATALOG } from "../../lib/navigation/catalogo";
++import { generateTotp, msUntilNextTotpWindow } from "../../tests/e2e/utils/totp";
++
++test("login público reconhece o navegador indonésio", async ({ browser }) => {
++  const context = await browser.newContext({ locale: "id-ID", serviceWorkers: "block" });
++  const page = await context.newPage();
++  await page.goto("http://127.0.0.1:3001/login");
++  await expect(page.getByRole("button", { name: "Masuk", exact: true })).toBeVisible();
++  await expect(page.getByRole("button", { name: "Entrar", exact: true })).toHaveCount(0);
++  await expect(page.locator("html")).toHaveAttribute("lang", "id");
++  await page.screenshot({ path: "test-results/indonesio/login.png", fullPage: true });
++  await context.close();
++});
++
++test("idioma salvo cobre as telas e sobrevive à recarga", async ({ page }) => {
++  test.setTimeout(240_000);
++  const creds = await loginComoAdmin(page, lerCreds());
++  await trocarIdiomaPelaTela(page, normalizarIdioma("id"));
++  await expect(page.getByTestId("seletor-de-idioma")).toHaveText("ID");
++  const routes = ["/app/inbox", "/app/kanban", "/app/contacts", "/app/metrics", "/app/settings", "/app/settings/profile"];
++  const crashes: string[] = [];
++  page.on("pageerror", (error) => crashes.push(error.message));
++  for (const route of routes) {
++    const response = await page.goto(route);
++    expect(response?.status(), route).toBeLessThan(400);
++    await expect(page.getByTestId("seletor-de-idioma")).toHaveText("ID");
++    await expect(page.locator("html")).toHaveAttribute("lang", "id");
++    await expect(page.getByText("Application error", { exact: false })).toHaveCount(0);
++    const entry = NAV_CATALOG.find((item) => item.href === route);
++    if (entry) await expect(page.getByText(traduzir(entry.label, normalizarIdioma("id")), { exact: true }).first()).toBeVisible();
++    await page.screenshot({ path: `test-results/indonesio/${route.split("/").filter(Boolean).join("-")}.png`, fullPage: true });
++  }
++  await page.reload();
++  await expect(page.getByTestId("seletor-de-idioma")).toHaveText("ID");
++  // Outra sessão: o metadata salvo, e não apenas o estado React, precisa vencer.
++  await page.context().clearCookies();
++  await page.goto("/login");
++  await page.locator("#email").fill(creds.users.admin!.email);
++  await page.locator("#password").fill(creds.password);
++  await page.getByRole("button", { name: /^(Masuk|Entrar)$/, exact: true }).click();
++  await page.waitForURL(/\/login\/mfa/);
++  await page.waitForTimeout(msUntilNextTotpWindow() + 300);
++  await page.locator('input[inputmode="numeric"]').first().click();
++  await page.keyboard.type(generateTotp(creds.admin_totp!.secret), { delay: 40 });
++  await page.waitForURL(/\/app\//);
++  await expect(page.getByTestId("seletor-de-idioma")).toHaveText("ID");
++  expect((await page.request.get("/api/v1/contacts")).status()).toBe(200);
++  expect(crashes).toEqual([]);
++  await trocarIdiomaPelaTela(page, "es");
++  await trocarIdiomaPelaTela(page, "pt-BR");
++});
++
++test("administrador da instalação também usa o catálogo indonésio", async ({ page }) => {
++  await loginComoDono(page, lerCreds());
++  await trocarIdiomaPelaTela(page, normalizarIdioma("id"));
++  const response = await page.goto("/admin");
++  expect(response?.status()).toBeLessThan(400);
++  await expect(page.locator("html")).toHaveAttribute("lang", "id");
++  await expect(page.getByText("Application error", { exact: false })).toHaveCount(0);
++  await page.screenshot({ path: "test-results/indonesio/admin.png", fullPage: true });
++});
+diff --git a/experiments/indonesio/playwright.config.ts b/experiments/indonesio/playwright.config.ts
+new file mode 100644
+index 0000000..a781957
+--- /dev/null
++++ b/experiments/indonesio/playwright.config.ts
+@@ -0,0 +1,33 @@
++/** Bancada externa contra a imagem candidata; nunca inicia servidor da VPS. */
++import { readFileSync } from "node:fs";
++import { defineConfig } from "@playwright/test";
++
++if (process.env.GITHUB_ACTIONS !== "true") {
++  throw new Error("Esta bancada só roda no CI externo.");
++}
++for (const line of readFileSync(".env.e2e", "utf8").split("\n")) {
++  const match = /^([A-Z0-9_]+)=(.*)$/.exec(line);
++  if (match) process.env[match[1]!] = match[2]!.replace(/^"(.*)"$/, "$1");
++}
++const database = new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "http://invalid");
++if (!["127.0.0.1", "localhost"].includes(database.hostname)) {
++  throw new Error("Recusado: o banco de teste precisa estar no runner, não na nuvem de produção.");
++}
++
++export default defineConfig({
++  testDir: ".",
++  testMatch: "idioma.spec.ts",
++  workers: 1,
++  retries: 0,
++  timeout: 90_000,
++  outputDir: "test-results/indonesio",
++  reporter: [["list"], ["html", { outputFolder: "playwright-report-indonesio", open: "never" }]],
++  use: {
++    baseURL: "http://127.0.0.1:3001",
++    locale: "pt-BR",
++    serviceWorkers: "block",
++    reducedMotion: "reduce",
++    trace: "retain-on-failure",
++    screenshot: "only-on-failure",
++  },
++});
+diff --git a/lib/i18n/registro.ts b/lib/i18n/registro.ts
+index cd53a30..d9078d3 100644
+--- a/lib/i18n/registro.ts
++++ b/lib/i18n/registro.ts
+@@ -110,6 +110,16 @@ export const REGISTRO_DE_IDIOMAS = [
+     nivel: "em_construcao",
+     mantenedor: null,
+   },
++  {
++    codigo: "id",
++    nomeNativo: "Bahasa Indonesia",
++    rotuloCurto: "ID",
++    tagBcp47: "id-ID",
++    subtagsDoNavegador: ["id"],
++    // Ativado somente pelo preparo do candidato, após validar o catálogo inteiro.
++    nivel: "em_construcao",
++    mantenedor: "dinajourney",
++  },
+ ] as const satisfies readonly IdiomaRegistrado[];
+ 
+ export type IdiomaDoRegistro = (typeof REGISTRO_DE_IDIOMAS)[number];
+diff --git a/tests/e2e/helpers/idioma.ts b/tests/e2e/helpers/idioma.ts
+index 17c1328..c3e92ef 100644
+--- a/tests/e2e/helpers/idioma.ts
++++ b/tests/e2e/helpers/idioma.ts
+@@ -1,5 +1,8 @@
+ import { expect, type Page } from "@playwright/test";
+ 
++import type { Idioma } from "@/lib/i18n/idiomas";
++import { idiomaVisivelPorCodigo } from "@/lib/i18n/registro";
++
+ /**
+  * Troca o idioma da pessoa logada pelo seletor do topo, como ela faria.
+  *
+@@ -12,8 +15,8 @@ import { expect, type Page } from "@playwright/test";
+  * página inteira. Esperar o texto do botão mudar é esperar a pintura otimista;
+  * o carimbo no `window` some só com a recarga — é ela que se espera aqui.
+  */
+-export async function trocarIdiomaPelaTela(page: Page, codigo: "pt-BR" | "es"): Promise<void> {
+-  const curto = codigo === "es" ? "ES" : "PT";
++export async function trocarIdiomaPelaTela(page: Page, codigo: Idioma): Promise<void> {
++  const curto = idiomaVisivelPorCodigo(codigo).rotuloCurto;
+   const botao = page.getByTestId("seletor-de-idioma");
+   if ((await botao.innerText()).trim() === curto) return;
+   await page.evaluate(() => {
+diff --git a/tests/unit/indonesio-pronto.test.ts b/tests/unit/indonesio-pronto.test.ts
+new file mode 100644
+index 0000000..fa98d1b
+--- /dev/null
++++ b/tests/unit/indonesio-pronto.test.ts
+@@ -0,0 +1,48 @@
++import { readFileSync } from "node:fs";
++import { format } from "date-fns";
++import { describe, expect, it } from "vitest";
++
++import { DICIONARIO, traduzir } from "@/lib/i18n/dicionario";
++import { localeDeData, tagDeIdioma } from "@/lib/i18n/datas";
++import { normalizarIdioma, parseAcceptLanguage } from "@/lib/i18n/idiomas";
++import { REGISTRO_DE_IDIOMAS } from "@/lib/i18n/registro";
++
++// JSON lido como dado para não inferir milhares de propriedades no TypeScript.
++const catalogo = JSON.parse(readFileSync("lib/i18n/traducoes/id.json", "utf8")) as Record<string, string>;
++const ingles = JSON.parse(readFileSync("lib/i18n/traducoes/en.json", "utf8")) as Record<string, string>;
++const fontes = [...new Set([...Object.keys(DICIONARIO), ...Object.keys(ingles)])];
++const ativo = REGISTRO_DE_IDIOMAS.some((idioma) => idioma.codigo === "id" && String(idioma.nivel) === "completo");
++const marcas = (texto: string) => (texto.match(/\{\{?[A-Za-z_][A-Za-z0-9_]*\}?\}/g) ?? []).sort();
++
++describe("a preparação do indonésio", () => {
++  it("não permite publicar um candidato com o idioma desativado", () => {
++    if (process.env.DESKCOMM_ID_CANDIDATE === "true") expect(ativo).toBe(true);
++  });
++
++  it("não confunde um catálogo inicial com tradução pronta", () => {
++    expect(fontes.length).toBeGreaterThan(10_000);
++    if (ativo) expect(fontes.filter((chave) => !catalogo[chave]?.trim())).toEqual([]);
++    else expect(normalizarIdioma("id")).toBe("pt-BR");
++  });
++
++  it("preserva placeholders em todas as entradas, inclusive repetições", () => {
++    expect(Object.entries(catalogo).filter(([chave, valor]) => marcas(chave).join() !== marcas(valor).join())).toEqual([]);
++  });
++});
++
++describe.skipIf(!ativo)("o candidato em Bahasa Indonesia", () => {
++  it("aceita o navegador indonésio e traduz pelo mesmo caminho de produção", () => {
++    expect(parseAcceptLanguage("id-ID,id;q=0.9,en;q=0.5")).toBe("id");
++    const idioma = normalizarIdioma("id");
++    expect(traduzir("Entrar", idioma)).toBe("Masuk");
++    expect(traduzir("Salvar", idioma)).toBe("Simpan");
++    expect(traduzir("Configurações", idioma)).toBe("Pengaturan");
++    expect(tagDeIdioma(idioma)).toBe("id-ID");
++  });
++
++  it("usa meses em indonésio e mantém português e espanhol disponíveis", () => {
++    expect(format(new Date(2026, 7, 17, 12), "d MMMM yyyy", { locale: localeDeData(normalizarIdioma("id")) })).toBe("17 Agustus 2026");
++    expect(traduzir("Entrar", normalizarIdioma("pt-BR"))).toBe("Entrar");
++    expect(traduzir("Entrar", normalizarIdioma("es"))).not.toBe("Masuk");
++  });
++});
