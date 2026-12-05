@@ -13,7 +13,7 @@ import {
 import { useT } from "@/hooks/i18n/useT";
 import { useAplicarIdioma, useIdioma } from "@/lib/i18n/IdiomaProvider";
 import { type Idioma } from "@/lib/i18n/idiomas";
-import { IDIOMAS_VISIVEIS, idiomaVisivelPorCodigo } from "@/lib/i18n/registro";
+import { IDIOMAS_DO_SELETOR, idiomaVisivelPorCodigo } from "@/lib/i18n/registro";
 import { Check } from "@/lib/ui/icons";
 
 /**
@@ -95,7 +95,7 @@ export function SeletorDeIdioma() {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-[180px]">
-        {IDIOMAS_VISIVEIS.map(({ codigo, nomeNativo }) => (
+        {IDIOMAS_DO_SELETOR.map(({ codigo, nomeNativo }) => (
           <DropdownMenuItem
             key={codigo}
             onClick={() => escolher(codigo)}

@@ -18093,5 +18093,7 @@ export const DICIONARIO: Traducoes = {
  */
 export function traduzir(texto: string, idioma: Idioma): string {
   if (idioma === "pt-BR") return texto;
-  return DICIONARIO[texto]?.[idioma] ?? entradaDoCatalogo(idioma, texto) ?? texto;
+  const direto = DICIONARIO[texto]?.[idioma] ?? entradaDoCatalogo(idioma, texto);
+  // Indonésio ainda sem a frase cai no inglês, não no português.
+  return direto ?? (idioma === "id" ? entradaDoCatalogo("en", texto) : undefined) ?? texto;
 }

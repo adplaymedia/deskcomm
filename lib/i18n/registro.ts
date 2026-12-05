@@ -105,8 +105,18 @@ export const REGISTRO_DE_IDIOMAS = [
     tagBcp47: "en",
     subtagsDoNavegador: ["en"],
     // Catálogo em `lib/i18n/traducoes/en.json`, lido por `catalogos.ts` (fatia 4
-    // do PROG-022). Aparece quando o nível for promovido.
-    nivel: "em_construcao",
+    // do PROG-022). Visível: é o reserva do indonésio.
+    nivel: "telas_principais",
+    mantenedor: null,
+  },
+  {
+    codigo: "id",
+    nomeNativo: "Bahasa Indonesia",
+    rotuloCurto: "ID",
+    tagBcp47: "id-ID",
+    subtagsDoNavegador: ["id"],
+    // Telas principais em `traducoes/id.json`; o resto cai no inglês.
+    nivel: "telas_principais",
     mantenedor: null,
   },
 ] as const satisfies readonly IdiomaRegistrado[];
@@ -127,6 +137,9 @@ function ehVisivel(idioma: IdiomaDoRegistro): idioma is IdiomaVisivel {
 
 /** Os idiomas que aparecem, na ordem do registro — o padrão do produto primeiro. */
 export const IDIOMAS_VISIVEIS: readonly IdiomaVisivel[] = REGISTRO_DE_IDIOMAS.filter(ehVisivel);
+
+/** O que os seletores oferecem: o português segue sendo a chave dos textos, mas não é opção. */
+export const IDIOMAS_DO_SELETOR = IDIOMAS_VISIVEIS.filter((idioma) => idioma.codigo !== "pt-BR");
 
 /** Os que ainda não aparecem: citados na mensagem dos gates, para quem contribui saber que não precisa deles. */
 export const IDIOMAS_EM_CONSTRUCAO: readonly IdiomaDoRegistro[] = REGISTRO_DE_IDIOMAS.filter(
