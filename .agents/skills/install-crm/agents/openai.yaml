@@ -1,6 +1,6 @@
 interface:
   display_name: "Pasang CRM WhatsApp"
   short_description: "Install CRM WhatsApp di VPS, satu pertanyaan sekali jalan, bahasa Indonesia"
-  default_prompt: "Pakai skill garry-pasang-crm dan pandu aku install CRM WhatsApp di VPS ini."
+  default_prompt: "Pakai skill install-crm dan pandu aku install CRM WhatsApp di VPS ini."
 policy:
   allow_implicit_invocation: true

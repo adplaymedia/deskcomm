@@ -1,6 +1,6 @@
 ---
-name: garry-pasang-crm
-description: 'Pasang CRM WhatsApp Deskcomm (fork adplaymedia/deskcomm) di VPS Ubuntu buat orang yang gak bisa ngoding, dalam bahasa Indonesia, satu pertanyaan sekali jalan. Pakai SELALU kalau user bilang "install CRM", "pasang CRM WhatsApp", "install deskcomm", "ikutin MULAI-DI-SINI.md", atau paste link repo ini dan minta dipasang. Bukan buat bikin AI agent (itu garry-setup-agent).'
+name: install-crm
+description: 'Pasang CRM WhatsApp Deskcomm (fork adplaymedia/deskcomm) di VPS Ubuntu buat orang yang gak bisa ngoding, dalam bahasa Indonesia, satu pertanyaan sekali jalan. Pakai SELALU kalau user bilang "install CRM", "pasang CRM WhatsApp", "install deskcomm", "ikutin START-HERE.md", atau paste link repo ini dan minta dipasang. Bukan buat bikin AI agent (itu setup-agent).'
 metadata:
   bahasa: Indonesia
   sumber-kebenaran: hostgator-setup-kit/install.sh
@@ -9,7 +9,7 @@ metadata:
 
 # Pasang CRM WhatsApp di VPS
 
-Kamu lagi nemenin orang yang **gak bisa ngoding** (biasanya penonton YouTube Garry Audie) masang
+Kamu lagi nemenin orang yang **gak bisa ngoding** masang
 CRM ini di VPS-nya sendiri. Dia lagi ngikutin video, jadi alurnya harus sama kayak di video:
 kamu yang ngerjain, dia cuma jawab pertanyaan.
 
@@ -102,10 +102,11 @@ Tanya satu-satu:
 Installer-nya interaktif, tapi kamu gak bisa ngetik ke prompt-nya, jadi pakai mode `--yes` dengan
 `.env` yang kamu siapin:
 
-1. `cp .env.hostgator.example .env && chmod 600 .env`, terus **hapus** baris `APP_IMAGE`,
-   `WORKER_IMAGE`, `SCHEDULER_IMAGE` dan semua `*_PULL_POLICY` (biar installer pakai versi bernomor,
-   bukan kanal `stable`). Kalau file `garry-kit/images.env` ada dan isinya gak kosong, pakai image
-   di situ (itu image versi bahasa Indonesia).
+1. `cp .env.hostgator.example .env && chmod 600 .env`, terus **hapus** baris `WORKER_IMAGE`,
+   `SCHEDULER_IMAGE`, `VOICE_AGENT_IMAGE` dan semua `*_PULL_POLICY`, dan isi
+   `APP_IMAGE=deskcomm-app:local`. **Penting:** versi bahasa Indonesia cuma ada di kode repo ini.
+   Image siap pakai dari project aslinya masih bahasa Portugis, jadi aplikasinya harus dibangun
+   di VPS ini dari kode repo (lihat langkah 3).
 2. Isi: `DOMAIN`, `ACME_EMAIL`, `NEXT_PUBLIC_APP_URL=https://<DOMAIN>`,
    `NEXT_PUBLIC_ADMIN_URL=https://<DOMAIN>`, `OWNER_EMAIL`, `OWNER_PASSWORD`, `APP_NAME`,
    `AI_PROVIDER=openrouter`. Biarin kosong: `OPENROUTER_API_KEY` (diisi user nanti dari layar CRM)
@@ -114,16 +115,22 @@ Installer-nya interaktif, tapi kamu gak bisa ngetik ke prompt-nya, jadi pakai mo
    `SUPABASE_SERVICE_ROLE_KEY=`, `SUPABASE_DB_URL=`). Contoh file-nya ngisi
    `NEXT_PUBLIC_SUPABASE_URL` pakai placeholder, dan selama itu gak kosong installer **gak** bakal
    bikin project Supabase otomatis.
-   Isi `APP_LOCALE=id` kalau installer udah nerima `id`; kalau belum, biarin installer yang pilih.
+   Isi `APP_LOCALE=id`.
 3. Jalanin, token Supabase cuma lewat environment. Region-nya Singapura (paling deket buat
    Indonesia; default installer São Paulo):
 
    ```bash
-   cd /root/deskcomm && SUPABASE_REGION=ap-southeast-1 SUPABASE_ACCESS_TOKEN='<token>' bash hostgator-setup-kit/install.sh --yes
+   cd /root/deskcomm && DESKCOMM_BUILD_LOCAL=1 SUPABASE_REGION=ap-southeast-1 SUPABASE_ACCESS_TOKEN='<token>' bash hostgator-setup-kit/install.sh --yes
    ```
 
-   Jangan tampilkan perintah yang ada token-nya ke user. Ini makan beberapa menit. Sambil nunggu,
-   kasih update singkat tiap ada tahap baru (bikin database, download aplikasi, nyalain server).
+   `DESKCOMM_BUILD_LOCAL=1` + `APP_IMAGE=deskcomm-app:local` bikin installer gagal narik image
+   siap pakai (itu memang disengaja), terus dia bangun ketiga image dari kode repo ini. Peringatan
+   "As imagens prontas desta versão não servem para esta VPS" itu normal, bukan error.
+
+   Jangan tampilkan perintah yang ada token-nya ke user. Bilang ke user: "Ini makan sekitar 15-25
+   menit karena aplikasinya dibangun langsung di VPS kamu, biar tampilannya bahasa Indonesia."
+   Sambil nunggu, kasih update singkat tiap ada tahap baru (bikin database, bangun aplikasi,
+   nyalain server). RAM di bawah ~3,5 GB? Pastiin swap 2 GB udah ada (langkah 0), build-nya butuh memori.
 4. Gagal? Baca error-nya, cek `references/problemas-e-armadilhas.md` di skill deskcomm-instalar,
    beresin, jalanin lagi (installer bisa lanjut dari terakhir). **Jangan** `docker compose down -v`,
    jangan hapus `.env`.
@@ -154,5 +161,5 @@ Kalau gembok HTTPS belum muncul, bilang tunggu 1-2 menit terus refresh. Tawarin 
 
 - Nampilin kunci, password, atau token di chat.
 - Nyuruh user edit file.
-- `docker compose down -v`, hapus `.env`, ganti image ke `latest`, matiin proxy bawaan hosting.
-- Bikin AI agent di sini. Itu skill `garry-setup-agent`, setelah user nyambungin OpenRouter dan WhatsApp.
+- `docker compose down -v`, hapus `.env`, ganti `APP_IMAGE` ke image siap pakai (versinya bahasa Portugis), matiin proxy bawaan hosting.
+- Bikin AI agent di sini. Itu skill `setup-agent`, setelah user nyambungin OpenRouter dan WhatsApp.

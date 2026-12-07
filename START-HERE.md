@@ -23,11 +23,12 @@ Domain gak wajib. Kalau belum punya, instalasi otomatis pakai alamat gratis dari
 Di terminal VPS (web console di hPanel Hostinger juga bisa), buka Claude Code atau Codex, terus paste:
 
 ```
-Install CRM WhatsApp dari https://github.com/adplaymedia/deskcomm di VPS ini. Clone repo-nya, baca MULAI-DI-SINI.md, terus ikutin skill garry-pasang-crm. Tanya aku satu-satu dalam bahasa Indonesia, dan jelasin tiap kunci itu ambilnya dari mana.
+Install CRM WhatsApp dari https://github.com/adplaymedia/deskcomm di VPS ini. Clone repo-nya, baca START-HERE.md, terus ikutin skill install-crm. Tanya aku satu-satu dalam bahasa Indonesia, dan jelasin tiap kunci itu ambilnya dari mana.
 ```
 
 Agent-nya bakal nanya satu-satu: access token Supabase, email sama password login, dan mau pakai
-domain sendiri atau alamat gratis. Di akhir dia kasih link CRM-nya.
+domain sendiri atau alamat gratis. Instalasinya sekitar 15-25 menit, karena aplikasinya dibangun
+langsung di VPS kamu dari kode repo ini (biar tampilannya bahasa Indonesia). Di akhir dia kasih link CRM-nya.
 
 ## Langkah 2: di dalam CRM
 
@@ -48,7 +49,7 @@ domain sendiri atau alamat gratis. Di akhir dia kasih link CRM-nya.
 Balik ke terminal, paste:
 
 ```
-Setup AI agent buat bisnis aku di CRM ini. Ikutin skill garry-setup-agent. Tanya aku satu-satu dalam bahasa Indonesia.
+Setup AI agent buat bisnis aku di CRM ini. Ikutin skill setup-agent. Tanya aku satu-satu dalam bahasa Indonesia.
 ```
 
 Agent-nya bakal nanya soal bisnis kamu (menu atau produk, harga, jam buka, cara pesan, gaya
@@ -58,5 +59,5 @@ WhatsApp kamu, ngetes, dan publish.
 ## Kalau ada masalah
 
 Bilang aja ke agent-nya: "ada error, tolong cek". Panduan lengkap buat agent ada di
-`.agents/skills/garry-pasang-crm/SKILL.md` dan `.agents/skills/garry-setup-agent/SKILL.md`
+`.agents/skills/install-crm/SKILL.md` dan `.agents/skills/setup-agent/SKILL.md`
 (Claude Code juga baca dari `.claude/skills/`).

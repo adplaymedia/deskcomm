@@ -91,7 +91,8 @@ lib/agent-engine/golden-candidates/stage-divergence_*.json
 .claude/skills/*
 !.claude/skills/sistema-vivo/
 !.claude/skills/deskcomm-*/
-!.claude/skills/garry-*/
+!.claude/skills/install-crm/
+!.claude/skills/setup-agent/
 
 # Local docker volumes (WAHA)
 .waha-data/

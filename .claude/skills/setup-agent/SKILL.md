@@ -1,5 +1,5 @@
 ---
-name: garry-setup-agent
+name: setup-agent
 description: 'Bikin dan publish AI agent WhatsApp buat bisnis user di CRM Deskcomm yang udah ke-install (fork adplaymedia/deskcomm), dengan wawancara singkat dalam bahasa Indonesia, lewat API resmi CRM-nya, tanpa ngubah kode. Pakai SELALU kalau user bilang "setup AI agent", "bikin agent buat bisnis aku", "ajarin AI-nya soal bisnis aku", "setup my agent", atau udah selesai install dan nanya "terus AI-nya gimana?".'
 metadata:
   bahasa: Indonesia
@@ -17,7 +17,7 @@ wawancara user, nulis instruksinya, bikin agent lewat API CRM, ngetes, publish.
 (`/api/v1/ai/...`), sama persis kayak tombol di layar. Baca database boleh (buat nyari ID), tulis
 langsung ke database **gak boleh**.
 
-Cara ngomong sama kayak `garry-pasang-crm`: bahasa Indonesia santai, "kamu", satu pertanyaan
+Cara ngomong sama kayak `install-crm`: bahasa Indonesia santai, "kamu", satu pertanyaan
 sekali jalan, jangan nampilin kunci atau token di chat.
 
 ## 0. Cek syarat (diam-diam, laporin yang kurang aja)
