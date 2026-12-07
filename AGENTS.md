@@ -1,5 +1,12 @@
 # Repository Guidelines
 
+> **Pasang CRM ini atau bikin AI agent? (bahasa Indonesia)**
+> Kalau user minta *install / pasang CRM*, ikutin skill `garry-pasang-crm`
+> (`.agents/skills/garry-pasang-crm/SKILL.md`). Kalau user minta *setup / bikin AI agent* buat
+> bisnisnya, ikutin skill `garry-setup-agent` (`.agents/skills/garry-setup-agent/SKILL.md`).
+> Dua-duanya buat orang yang gak bisa ngoding: ngomong bahasa Indonesia, satu pertanyaan sekali
+> jalan, dan jangan ubah kode sumber. Mulai dari `MULAI-DI-SINI.md`. Sisa file ini buat developer.
+
 > Contrato portável para **qualquer** agente de código (Codex, Cursor, OpenCode, Antigravity, Copilot).
 > Este arquivo é o núcleo. A **doutrina completa e não-negociável vive em [`CLAUDE.md`](CLAUDE.md)** —
 > leia-o antes de tocar em código. O mapa de toda a documentação está em [`docs/index.md`](docs/index.md).
