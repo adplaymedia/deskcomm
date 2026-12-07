@@ -4,8 +4,10 @@
 > Kalau user minta *install / pasang CRM*, ikutin skill `install-crm`
 > (`.agents/skills/install-crm/SKILL.md`). Kalau user minta *setup / bikin AI agent* buat
 > bisnisnya, ikutin skill `setup-agent` (`.agents/skills/setup-agent/SKILL.md`).
-> Dua-duanya buat orang yang gak bisa ngoding: ngomong bahasa Indonesia, satu pertanyaan sekali
-> jalan, dan jangan ubah kode sumber. Mulai dari `START-HERE.md`. Sisa file ini buat developer.
+> Dua-duanya jalan dari laptop user (Claude Code / Codex yang tersambung ke Hostinger MCP), buat
+> orang yang gak bisa ngoding: ngomong bahasa Indonesia, satu pertanyaan sekali jalan, user gak
+> pernah disuruh buka terminal VPS, dan jangan ubah kode sumber. Mulai dari `START-HERE.md`.
+> Sisa file ini buat developer.
 
 > Instruções pra futuras sessões Claude trabalhando neste repo. Leitura obrigatória antes de qualquer task de código.
 

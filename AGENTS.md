@@ -4,8 +4,10 @@
 > Kalau user minta *install / pasang CRM*, ikutin skill `install-crm`
 > (`.agents/skills/install-crm/SKILL.md`). Kalau user minta *setup / bikin AI agent* buat
 > bisnisnya, ikutin skill `setup-agent` (`.agents/skills/setup-agent/SKILL.md`).
-> Dua-duanya buat orang yang gak bisa ngoding: ngomong bahasa Indonesia, satu pertanyaan sekali
-> jalan, dan jangan ubah kode sumber. Mulai dari `START-HERE.md`. Sisa file ini buat developer.
+> Dua-duanya jalan dari laptop user (Claude Code / Codex yang tersambung ke Hostinger MCP), buat
+> orang yang gak bisa ngoding: ngomong bahasa Indonesia, satu pertanyaan sekali jalan, user gak
+> pernah disuruh buka terminal VPS, dan jangan ubah kode sumber. Mulai dari `START-HERE.md`.
+> Sisa file ini buat developer.
 
 > Contrato portável para **qualquer** agente de código (Codex, Cursor, OpenCode, Antigravity, Copilot).
 > Este arquivo é o núcleo. A **doutrina completa e não-negociável vive em [`CLAUDE.md`](CLAUDE.md)** —

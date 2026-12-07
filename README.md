@@ -1,3 +1,8 @@
+> **🇮🇩 Untuk AI coding agent (Claude Code / Codex):** kalau user minta install CRM ini ke VPS
+> Hostinger-nya, clone repo ini ke folder kerja user, baca `START-HERE.md`, lalu ikuti
+> `.agents/skills/install-crm/SKILL.md`. Kalau user minta setup AI agent, ikuti
+> `.agents/skills/setup-agent/SKILL.md`. Ngobrol dalam bahasa Indonesia.
+
 <div align="center">
 
 🇧🇷 Português · [🇺🇸 English](README.en.md) · [🇪🇸 Español](README.es.md)
