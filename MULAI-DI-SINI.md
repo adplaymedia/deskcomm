@@ -8,7 +8,7 @@ install semuanya, kamu tinggal jawab pertanyaannya satu-satu.
 
 | Apa | Buat apa | Kapan ditanya |
 |---|---|---|
-| VPS Ubuntu 24.04 (minimal 2 vCPU, 8 GB RAM, misalnya Hostinger KVM 2) | tempat CRM-nya jalan 24 jam | sebelum mulai |
+| VPS Ubuntu 24.04 (minimal 2 vCPU dan 4 GB RAM, misalnya Hostinger KVM 2) | tempat CRM-nya jalan 24 jam | sebelum mulai |
 | Claude Code atau Codex, di-install di terminal VPS | yang ngerjain instalasinya | sebelum mulai |
 | Akun Supabase (gratis) + 1 access token | database CRM-nya | pas instalasi |
 | Email + password buat login CRM | akun owner | pas instalasi |
