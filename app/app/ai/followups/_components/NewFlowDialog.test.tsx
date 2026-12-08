@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * O diálogo chamava `create.mutate` só com `onSuccess`. Quando o POST falhava,
  * a tela não dizia nada: o botão voltava do "Criando…", o diálogo continuava
@@ -47,9 +48,9 @@ function montar() {
 async function preencheEEnvia(nome: string): Promise<HTMLElement> {
   const user = userEvent.setup({ delay: null });
   montar();
-  const campo = screen.getByLabelText("Nome");
+  const campo = screen.getByLabelText(textoEmIndonesio("Nama"));
   await user.type(campo, nome);
-  await user.click(screen.getByRole("button", { name: "Criar fluxo" }));
+  await user.click(screen.getByRole("button", { name: textoEmIndonesio("Buat alur") }));
   return campo;
 }
 
@@ -61,7 +62,7 @@ describe("NewFlowDialog — o POST que falha não pode sumir", () => {
 
     const campo = await preencheEEnvia("Recuperação de carrinho");
 
-    expect(await screen.findByRole("alert")).toHaveTextContent("Já existe um fluxo com esse nome.");
+    expect(await screen.findByRole("alert")).toHaveTextContent(textoEmIndonesio("Já existe um fluxo com esse nome."));
     // Fechar ou limpar aqui obrigaria a redigitar — o erro é do servidor, não do texto.
     expect(campo).toHaveValue("Recuperação de carrinho");
   });
@@ -71,7 +72,7 @@ describe("NewFlowDialog — o POST que falha não pode sumir", () => {
 
     await preencheEEnvia("Qualquer coisa");
 
-    expect(await screen.findByRole("alert")).toHaveTextContent("Não consegui criar o fluxo. Tente de novo.");
+    expect(await screen.findByRole("alert")).toHaveTextContent(textoEmIndonesio("Saya tidak dapat membuat alur. Coba lagi."));
   });
 
   it("sucesso não deixa alerta na tela", async () => {

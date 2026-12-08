@@ -140,15 +140,15 @@ describe("a tela, ao lado do interruptor", () => {
   it("sim + interruptor desligado: diz quando foi a última e sugere ligar", () => {
     render(<FormularioDeComportamento inicial={DESLIGADO} assinatura={SIM} />);
     const bloco = screen.getByTestId("assinatura-das-entregas").textContent;
-    expect(bloco).toContain("chegaram assinadas: sim (última em 06/10/2026, 09:00)");
-    expect(bloco).toContain("Pode ligar: o WhatsApp já assina.");
+    expect(bloco).toContain("bertanda tangan digital: ya (terakhir pada 06/10/2026, 09:00)");
+    expect(bloco).toContain("Bisa diaktifkan. WhatsApp sudah menandatangani webhook.");
   });
 
   it("sim + interruptor já ligado: não sugere", () => {
     render(
       <FormularioDeComportamento inicial={{ ...DESLIGADO, exigir_assinatura_no_webhook: true }} assinatura={SIM} />,
     );
-    expect(screen.getByTestId("assinatura-das-entregas").textContent).not.toContain("Pode ligar");
+    expect(screen.getByTestId("assinatura-das-entregas").textContent).not.toContain("Bisa diaktifkan");
   });
 
   it("não: diz não, mostra as duas datas e não sugere", () => {
@@ -159,10 +159,10 @@ describe("a tela, ao lado do interruptor", () => {
       />,
     );
     const bloco = screen.getByTestId("assinatura-das-entregas").textContent;
-    expect(bloco).toContain("chegaram assinadas: não.");
-    expect(bloco).toContain("Última assinada: 05/10/2026, 08:00.");
-    expect(bloco).toContain("Última sem assinatura: 06/10/2026, 10:00.");
-    expect(bloco).not.toContain("Pode ligar");
+    expect(bloco).toContain("memiliki tanda tangan: tidak.");
+    expect(bloco).toContain("Terakhir ditandatangani: 05/10/2026, 08:00.");
+    expect(bloco).toContain("Terakhir tanpa tanda tangan digital: 06/10/2026, 10:00.");
+    expect(bloco).not.toContain("Bisa diaktifkan");
   });
 
   it("leitura falhou: a tela não diz nada", () => {

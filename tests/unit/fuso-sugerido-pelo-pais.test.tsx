@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * ESCOLHER PORTUGAL SUGERE O FUSO DE PORTUGAL, E ESCOLHER O BRASIL NÃO SUGERE
  * LISBOA (issue #2347, item 4).
@@ -59,9 +60,9 @@ function tela(country: string | null) {
 /** Escolhe um país no seletor e devolve o que o campo de fuso passou a mostrar. */
 async function escolherPais(nome: string) {
   const user = userEvent.setup();
-  await user.click(screen.getByLabelText("País"));
-  await user.click(await screen.findByRole("option", { name: nome }));
-  return screen.getByLabelText("Fuso horário").textContent ?? "";
+  await user.click(screen.getByLabelText(textoEmIndonesio("Negara")));
+  await user.click(await screen.findByRole("option", { name: textoEmIndonesio(nome) }));
+  return screen.getByLabelText(textoEmIndonesio("Zona waktu")).textContent ?? "";
 }
 
 describe("o seletor de país sugere o fuso do país escolhido", () => {
@@ -84,10 +85,10 @@ describe("o seletor de país sugere o fuso do país escolhido", () => {
     await escolherPais("Portugal");
 
     const user = userEvent.setup();
-    await user.click(screen.getByLabelText("Fuso horário"));
-    await user.click(await screen.findByRole("option", { name: "Europe/Madrid" }));
+    await user.click(screen.getByLabelText(textoEmIndonesio("Zona waktu")));
+    await user.click(await screen.findByRole("option", { name: textoEmIndonesio("Europe/Madrid") }));
 
-    const mostrado = screen.getByLabelText("Fuso horário").textContent ?? "";
+    const mostrado = screen.getByLabelText(textoEmIndonesio("Zona waktu")).textContent ?? "";
     expect(mostrado).toContain("Europe/Madrid");
     expect(mostrado).not.toContain("Europe/Lisbon");
   });

@@ -115,7 +115,6 @@ export const REGISTRO_DE_IDIOMAS = [
     rotuloCurto: "ID",
     tagBcp47: "id-ID",
     subtagsDoNavegador: ["id"],
-    // Telas principais em `traducoes/id.json`; o resto cai no inglês.
     nivel: "telas_principais",
     mantenedor: null,
   },

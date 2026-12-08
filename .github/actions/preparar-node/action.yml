@@ -3,6 +3,12 @@ description: >-
   Node 22, o pnpm da versão fixada em `packageManager` e `node_modules` —
   sem ida ao registry npm no caminho normal.
 
+inputs:
+  working-directory:
+    description: Diretório do checkout que contém package.json e pnpm-lock.yaml.
+    required: false
+    default: .
+
 # ─────────────────────────────────────────────────────────────────────────────
 # POR QUE ISTO EXISTE: o `verify` morria de RELÓGIO, e não de defeito.
 #
@@ -65,6 +71,7 @@ runs:
     - name: Versão do pnpm fixada em package.json
       id: pino
       shell: bash
+      working-directory: ${{ inputs.working-directory }}
       run: |
         set -euo pipefail
         versao=$(sed -n 's/.*"packageManager"[[:space:]]*:[[:space:]]*"pnpm@\([^"]*\)".*/\1/p' package.json | head -1)
@@ -81,6 +88,8 @@ runs:
         key: npm-cache-pnpm-${{ runner.os }}-${{ steps.pino.outputs.versao }}
 
     - uses: pnpm/action-setup@v6
+      with:
+        package_json_file: ${{ inputs.working-directory }}/package.json
       env:
         npm_config_prefer_offline: 'true'
         npm_config_audit: 'false'
@@ -92,6 +101,8 @@ runs:
         # produto não suporta esconde quebra ou inventa falha.
         node-version: 22
         cache: pnpm
+        cache-dependency-path: ${{ inputs.working-directory }}/pnpm-lock.yaml
 
     - shell: bash
+      working-directory: ${{ inputs.working-directory }}
       run: pnpm install --frozen-lockfile

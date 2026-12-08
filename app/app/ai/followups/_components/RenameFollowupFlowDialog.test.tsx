@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * O diálogo chamava `rename.mutate` só com `onSuccess`. Quando o PATCH falhava
  * (nome já usado, rede), a tela não dizia nada: o botão voltava do "Salvando…"
@@ -46,10 +47,10 @@ function montar() {
 async function envia(nome: string): Promise<HTMLElement> {
   const user = userEvent.setup({ delay: null });
   montar();
-  const campo = screen.getByLabelText("Nome");
+  const campo = screen.getByLabelText(textoEmIndonesio("Nama"));
   await user.clear(campo);
   await user.type(campo, nome);
-  await user.click(screen.getByRole("button", { name: "Salvar" }));
+  await user.click(screen.getByRole("button", { name: textoEmIndonesio("Simpan") }));
   return campo;
 }
 
@@ -61,7 +62,7 @@ describe("RenameFollowupFlowDialog — o PATCH que falha não pode sumir", () =>
 
     const campo = await envia("Outro nome");
 
-    expect(await screen.findByRole("alert")).toHaveTextContent("Já existe um fluxo com este nome.");
+    expect(await screen.findByRole("alert")).toHaveTextContent(textoEmIndonesio("Sudah ada alur dengan nama ini."));
     expect(campo).toHaveValue("Outro nome");
   });
 
@@ -71,7 +72,7 @@ describe("RenameFollowupFlowDialog — o PATCH que falha não pode sumir", () =>
     await envia("Qualquer coisa");
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Não consegui renomear o fluxo. Tente de novo.",
+      textoEmIndonesio("Nama alur belum bisa diubah. Coba lagi."),
     );
   });
 

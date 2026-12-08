@@ -1,3 +1,5 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
+import { nomeEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * O link da mídia do modelo se salva na aba de Templates, sem enviar nada.
  *
@@ -78,7 +80,7 @@ describe("TemplatesClient — link da mídia salvo no modelo", () => {
 
     await userEvent.clear(campo);
     const botao = screen.getByTestId("btn-salvar-link");
-    expect(botao).toHaveTextContent("Remover link");
+    expect(botao).toHaveTextContent(textoEmIndonesio("Hapus tautan"));
     await userEvent.click(botao);
 
     expect(mutateAsync).toHaveBeenCalledWith({
@@ -92,7 +94,7 @@ describe("TemplatesClient — link da mídia salvo no modelo", () => {
     render(<TemplatesClient />);
     await userEvent.type(screen.getByTestId("template-link-midia"), "http://exemplo.com/a.jpg");
     expect(screen.getByTestId("btn-salvar-link")).toBeDisabled();
-    expect(screen.getByText(/comece com https/)).toBeInTheDocument();
+    expect(screen.getByText(nomeEmIndonesio(/comece com https/))).toBeInTheDocument();
   });
 
   it("link trocado por outra porta: o campo acompanha em vez de guardar o velho", () => {

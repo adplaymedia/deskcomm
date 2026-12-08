@@ -1,4 +1,6 @@
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
+import { nomeEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { IdiomaProvider } from "@/lib/i18n/IdiomaProvider";
@@ -44,10 +46,10 @@ const show = (meeting: MeetingDetail, locale = "pt-BR") =>
   );
 it("pending mostra destino e só arma envio depois do clique", async () => {
   show(initial);
-  expect(screen.getByText("Criando link do Google Meet")).toBeInTheDocument();
-  expect(screen.queryByRole("link", { name: "Abrir reunião" })).not.toBeInTheDocument();
+  expect(screen.getByText(textoEmIndonesio("Membuat tautan Google Meet"))).toBeInTheDocument();
+  expect(screen.queryByRole("link", { name: textoEmIndonesio("Buka rapat") })).not.toBeInTheDocument();
   expect(api.post).not.toHaveBeenCalled();
-  fireEvent.click(screen.getByRole("button", { name: "Enviar quando ficar pronto" }));
+  fireEvent.click(screen.getByRole("button", { name: textoEmIndonesio("Kirim jika sudah siap") }));
   await waitFor(() =>
     expect(api.post).toHaveBeenCalledWith(
       "/api/v1/agenda/agendamentos/appointment/google/meet/deliver",
@@ -57,19 +59,19 @@ it("pending mostra destino e só arma envio depois do clique", async () => {
 });
 it("ready oferece URL utilizável sem afirmar envio; erro oferece retry separado", () => {
   const view = show({ ...initial, state: "ready", url: "https://meet.google.com/abc-defg-hij" });
-  expect(screen.getByRole("link", { name: "Abrir reunião" })).toHaveAttribute(
+  expect(screen.getByRole("link", { name: textoEmIndonesio("Buka rapat") })).toHaveAttribute(
     "href",
     "https://meet.google.com/abc-defg-hij",
   );
-  expect(screen.getByText("Link não enviado ainda.")).toBeInTheDocument();
+  expect(screen.getByText(textoEmIndonesio("Tautan belum terkirim."))).toBeInTheDocument();
   view.unmount();
   show({ ...initial, state: "failed", error: "unknown" });
-  expect(screen.getByRole("button", { name: "Verificar link novamente" })).toBeInTheDocument();
-  expect(screen.getByRole("button", { name: "Enviar quando ficar pronto" })).toBeDisabled();
+  expect(screen.getByRole("button", { name: textoEmIndonesio("Periksa tautan lagi") })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: textoEmIndonesio("Kirim jika sudah siap") })).toBeDisabled();
 });
 it("sem conversa, sem responsável ou cancelado não oferece efeito indevido", () => {
   const view = show({ ...initial, destinations: [] });
-  expect(screen.getByRole("button", { name: "Enviar quando ficar pronto" })).toBeDisabled();
+  expect(screen.getByRole("button", { name: textoEmIndonesio("Kirim jika sudah siap") })).toBeDisabled();
   view.unmount();
   const next = show({ ...initial, can_manage: false });
   expect(screen.queryByRole("button")).not.toBeInTheDocument();
@@ -94,14 +96,14 @@ it("sent só desabilita na fronteira atual; mesmo UUID reaberto aceita novo cliq
   // dobro é a confirmação (do lado do banco, o `deliver` segue devolvendo
   // `false` em estado `sent` — é a `resend` que passa reto).
   const view = show({ ...sent, delivery_authorization_current: true });
-  const reenviar = screen.getByRole("button", { name: "Enviar de novo" });
+  const reenviar = screen.getByRole("button", { name: textoEmIndonesio("Kirim lagi") });
   expect(reenviar).toBeEnabled();
   fireEvent.click(reenviar);
-  expect(screen.getByRole("dialog")).toHaveTextContent(/Mandar de novo/i);
+  expect(screen.getByRole("dialog")).toHaveTextContent(new RegExp("Kirim lagi", "i"));
   expect(api.post).not.toHaveBeenCalled();
   view.unmount();
   show({ ...sent, delivery_authorization_current: false });
-  fireEvent.click(screen.getByRole("button", { name: "Enviar link ao cliente" }));
+  fireEvent.click(screen.getByRole("button", { name: textoEmIndonesio("Kirim tautan ke pelanggan") }));
   await waitFor(() =>
     expect(api.post).toHaveBeenCalledWith(
       expect.stringContaining("/deliver"),
@@ -120,8 +122,8 @@ it("⛔ confirmar o reenvio dispara `resend`, e não `deliver`", async () => {
     delivery_conversation_id: "conversation",
     delivery_authorization_current: true,
   });
-  fireEvent.click(screen.getByRole("button", { name: "Enviar de novo" }));
-  fireEvent.click(screen.getByRole("button", { name: "Mandar de novo" }));
+  fireEvent.click(screen.getByRole("button", { name: textoEmIndonesio("Kirim lagi") }));
+  fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Kirim lagi" }));
   await waitFor(() =>
     expect(api.post).toHaveBeenCalledWith(
       expect.stringContaining("/resend"),
@@ -139,8 +141,8 @@ it("⛔ CONTROLE: cancelar a confirmação não manda nada", () => {
     delivery_conversation_id: "conversation",
     delivery_authorization_current: true,
   });
-  fireEvent.click(screen.getByRole("button", { name: "Enviar de novo" }));
-  fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
+  fireEvent.click(screen.getByRole("button", { name: textoEmIndonesio("Kirim lagi") }));
+  fireEvent.click(screen.getByRole("button", { name: textoEmIndonesio("Batal") }));
   expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   expect(api.post).not.toHaveBeenCalled();
 });
@@ -155,7 +157,7 @@ it("⛔ aguardando CONTINUA trancado — repetir ali empilharia pedido a caminho
       delivery_conversation_id: "conversation",
       delivery_authorization_current: true,
     });
-    expect(screen.getByRole("button", { name: "Envio já autorizado" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: textoEmIndonesio("Pengiriman sudah diotorisasi") })).toBeDisabled();
     view.unmount();
   }
 });
@@ -164,23 +166,23 @@ it("⛔ compromisso PRESENCIAL oferece mandar os dados, sem falar em link", () =
   // não havia botão NENHUM, e a rota devolvia o bloco como `null`. E prometer
   // "link" onde não há reunião online é prometer o que não existe.
   show({ ...initial, location_kind: "in_person", state: "not_requested", delivery_state: "none" });
-  expect(screen.getByRole("button", { name: "Mandar ao cliente" })).toBeEnabled();
-  expect(screen.queryByText(/Link ainda não solicitado/i)).not.toBeInTheDocument();
-  expect(screen.getByText(/Dados não enviados ainda/i)).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: textoEmIndonesio("Kirim ke klien") })).toBeEnabled();
+  expect(screen.queryByText(new RegExp("Tautan belum diminta", "i"))).not.toBeInTheDocument();
+  expect(screen.getByText(new RegExp("Data belum terkirim\\.", "i"))).toBeInTheDocument();
 });
 it("⛔ CONTROLE: com Meet, o botão continua esperando o link ficar pronto", () => {
   // O par que impede o afrouxamento de virar buraco na tela: onde o Meet é o
   // local, oferecer envio antes do link é oferecer uma reunião sem porta.
   show({ ...initial, state: "pending", delivery_state: "none" });
-  expect(screen.getByRole("button", { name: "Enviar quando ficar pronto" })).toBeInTheDocument();
-  expect(screen.getByText(/Link não enviado ainda/i)).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: textoEmIndonesio("Kirim jika sudah siap") })).toBeInTheDocument();
+  expect(screen.getByText(new RegExp("Tautan belum terkirim\\.", "i"))).toBeInTheDocument();
 });
 it("bloqueios explicam autonomia versus opt-out sem sugerir repetir a mesma ação", () => {
   const view = show({ ...initial, delivery_state: "blocked", delivery_error: "force_human" });
-  expect(screen.getByText(/sem ativar a IA/)).toBeInTheDocument();
+  expect(screen.getByText(nomeEmIndonesio(/sem ativar a IA/))).toBeInTheDocument();
   view.unmount();
   show({ ...initial, delivery_state: "blocked", delivery_error: "opt_out" });
-  expect(screen.getByText(/respeite essa escolha/)).toBeInTheDocument();
+  expect(screen.getByText(nomeEmIndonesio(/respeite essa escolha/))).toBeInTheDocument();
 });
 
 it("cópia só anuncia sucesso quando o helper confirma e permite tentar de novo", async () => {
@@ -189,15 +191,15 @@ it("cópia só anuncia sucesso quando o helper confirma e permite tentar de novo
     .mockResolvedValueOnce(false)
     .mockResolvedValueOnce(true);
   show({ ...initial, state: "ready", url: "https://meet.google.com/abc-defg-hij" });
-  fireEvent.click(screen.getByRole("button", { name: "Copiar link" }));
-  await screen.findByRole("button", { name: "Link copiado" });
+  fireEvent.click(screen.getByRole("button", { name: textoEmIndonesio("Salin tautan") }));
+  await screen.findByRole("button", { name: textoEmIndonesio("Tautan disalin") });
   expect(copyToClipboard).toHaveBeenCalledWith("https://meet.google.com/abc-defg-hij");
-  fireEvent.click(screen.getByRole("button", { name: "Link copiado" }));
+  fireEvent.click(screen.getByRole("button", { name: textoEmIndonesio("Tautan disalin") }));
   await screen.findByRole("alert");
-  expect(screen.getByRole("button", { name: "Copiar link" })).toBeInTheDocument();
-  expect(screen.queryByText("Link copiado")).not.toBeInTheDocument();
-  fireEvent.click(screen.getByRole("button", { name: "Copiar link" }));
-  await screen.findByRole("button", { name: "Link copiado" });
+  expect(screen.getByRole("button", { name: textoEmIndonesio("Salin tautan") })).toBeInTheDocument();
+  expect(screen.queryByText(textoEmIndonesio("Tautan disalin"))).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: textoEmIndonesio("Salin tautan") }));
+  await screen.findByRole("button", { name: textoEmIndonesio("Tautan disalin") });
   expect(screen.queryByRole("alert")).not.toBeInTheDocument();
 });
 
@@ -209,7 +211,7 @@ it.each([
   ["cancelled", "Solicitud de enlace cancelada"],
 ])("estado %s aparece em espanhol", (state, label) => {
   show({ ...initial, state }, "es");
-  expect(screen.getByRole("status")).toHaveTextContent(label);
+  expect(screen.getByRole("status")).toHaveTextContent(textoEmIndonesio(label));
 });
 
 it.each(Object.entries(meetingErrors))("erro Google %s tem tradução aplicada", (error, message) => {
@@ -233,12 +235,12 @@ it("ações e falha de cópia em espanhol não caem no português", async () => 
     { ...initial, state: "ready", url: "https://meet.google.com/abc-defg-hij", destinations: [] },
     "es",
   );
-  expect(screen.getByRole("link", { name: "Abrir reunión" })).toBeInTheDocument();
-  expect(screen.getByLabelText("Conversación que recibirá el enlace")).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: textoEmIndonesio("Abrir reunión") })).toBeInTheDocument();
+  expect(screen.getByLabelText(textoEmIndonesio("Conversación que recibirá el enlace"))).toBeInTheDocument();
   expect(
-    screen.getByText("No hay ninguna atención abierta para este contacto"),
+    screen.getByText(textoEmIndonesio("No hay ninguna atención abierta para este contacto")),
   ).toBeInTheDocument();
-  expect(screen.getByRole("button", { name: "Enviar enlace al cliente" })).toBeDisabled();
-  fireEvent.click(screen.getByRole("button", { name: "Copiar enlace" }));
-  expect(await screen.findByRole("alert")).toHaveTextContent("No se pudo copiar.");
+  expect(screen.getByRole("button", { name: textoEmIndonesio("Enviar enlace al cliente") })).toBeDisabled();
+  fireEvent.click(screen.getByRole("button", { name: textoEmIndonesio("Copiar enlace") }));
+  expect(await screen.findByRole("alert")).toHaveTextContent(textoEmIndonesio("No se pudo copiar."));
 });

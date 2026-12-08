@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -73,10 +74,10 @@ describe("painel do inbox — leads recentes dizem funil, etapa e status traduzi
 
     const um = await screen.findByTestId("inbox-lead-l-1");
     const dois = screen.getByTestId("inbox-lead-l-2");
-    expect(um.textContent).toContain("GMN Advogados · Novo");
-    expect(um.textContent).toContain("Aberto");
-    expect(dois.textContent).toContain("Padrão · Qualificação");
-    expect(dois.textContent).toContain("Ganho");
+    expect(um.textContent).toContain(textoEmIndonesio("GMN Advogados · Novo"));
+    expect(um.textContent).toContain(textoEmIndonesio("Terbuka"));
+    expect(dois.textContent).toContain(textoEmIndonesio("Padrão · Qualificação"));
+    expect(dois.textContent).toContain(textoEmIndonesio("Berhasil"));
     expect(`${um.textContent}${dois.textContent}`).not.toMatch(/\b(open|won)\b/);
   });
 
@@ -124,8 +125,8 @@ describe("painel do inbox — leads recentes dizem funil, etapa e status traduzi
 
     const um = await screen.findByTestId("inbox-lead-l-1");
     const dois = screen.getByTestId("inbox-lead-l-2");
-    expect(um.textContent).toContain("Ganho");
-    expect(dois.textContent).toContain("Perdido");
+    expect(um.textContent).toContain(textoEmIndonesio("Berhasil"));
+    expect(dois.textContent).toContain(textoEmIndonesio("Gagal"));
     expect(`${um.textContent}${dois.textContent}`).not.toMatch(/Pago|Cancelado/);
   });
 
@@ -134,8 +135,8 @@ describe("painel do inbox — leads recentes dizem funil, etapa e status traduzi
     renderPainel();
 
     const linha = await screen.findByTestId("inbox-lead-unico");
-    expect(linha.textContent).toContain("GMN Advogados · Novo");
-    expect(linha.textContent).toContain("Perdido");
+    expect(linha.textContent).toContain(textoEmIndonesio("GMN Advogados · Novo"));
+    expect(linha.textContent).toContain(textoEmIndonesio("Gagal"));
     expect(linha.textContent).not.toMatch(/\blost\b/);
   });
 });

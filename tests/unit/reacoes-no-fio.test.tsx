@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * A REAÇÃO NÃO É BALÃO (#2797/#2815).
  *
@@ -114,8 +115,8 @@ describe("separarReacoes", () => {
 describe("MessageBubble com reação", () => {
   it("mostra o emoji junto do balão alvo, com rótulo acessível", () => {
     render(<MessageBubble message={msg()} reacoes={[{ emoji: "👍", direction: "inbound" }]} />);
-    const marca = screen.getByRole("img", { name: "Cliente reagiu com 👍" });
-    expect(marca.textContent).toBe("👍");
+    const marca = screen.getByRole("img", { name: textoEmIndonesio("Cliente reagiu com 👍") });
+    expect(marca.textContent).toBe(textoEmIndonesio("👍"));
     // A marca mora DENTRO do balão alvo — não é um balão novo.
     expect(screen.getAllByTestId("message-bubble")).toHaveLength(1);
     expect(screen.getByTestId("message-bubble").contains(marca)).toBe(true);

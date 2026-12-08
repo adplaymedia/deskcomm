@@ -2,10 +2,10 @@ import { readdirSync, readFileSync } from "node:fs";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 
 import { format } from "date-fns";
-import { enUS, tr, zhCN } from "date-fns/locale";
+import { enUS, id, tr, zhCN } from "date-fns/locale";
 import { describe, expect, it } from "vitest";
 
-import { IDIOMA_PADRAO, IDIOMAS } from "@/lib/i18n/idiomas";
+import { IDIOMAS } from "@/lib/i18n/idiomas";
 import { REGISTRO_DE_IDIOMAS } from "@/lib/i18n/registro";
 
 /**
@@ -28,7 +28,7 @@ const RAIZ = join(__dirname, "..", "..");
 const PASTA = join(RAIZ, "lib", "i18n", "traducoes");
 
 /** Os `Locale` do date-fns de quem tem catálogo — só para o teste formatar. */
-const LOCALE_DO_CATALOGO: Record<string, typeof zhCN> = { "zh-CN": zhCN, en: enUS, tr };
+const LOCALE_DO_CATALOGO: Record<string, typeof zhCN> = { "zh-CN": zhCN, en: enUS, id, tr };
 
 const catalogos = readdirSync(PASTA)
   .filter((arquivo) => arquivo.endsWith(".json"))
@@ -45,10 +45,10 @@ describe("todo catálogo de idioma", () => {
     expect(catalogos.length).toBeGreaterThan(0);
   });
 
-  it.each(catalogos)("$codigo: é de um idioma registrado, e não do padrão", ({ codigo }) => {
+  it.each(catalogos)("$codigo: é de um idioma registrado", ({ codigo }) => {
     expect(REGISTRO_DE_IDIOMAS.map((idioma) => idioma.codigo)).toContain(codigo);
     // Em português a chave É o texto: um catálogo pt-BR só poderia divergir dela.
-    expect(codigo).not.toBe(IDIOMA_PADRAO);
+    expect(codigo).not.toBe("pt-BR");
   });
 
   it.each(catalogos)("$codigo: é plano, de texto para texto não vazio", ({ entradas }) => {

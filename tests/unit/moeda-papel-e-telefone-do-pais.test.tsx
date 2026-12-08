@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * O que a tela diz depende da MOEDA e do PAÍS da organização, e não do Brasil escrito à mão.
  *
@@ -143,7 +144,7 @@ describe("1. o campo de moeda segue a moeda da organização", () => {
     const exemplo = plano(exemploDoCampoDeMoeda("EUR", 1250));
     const campo = screen.getByPlaceholderText((_, el) => plano(el?.getAttribute("placeholder")) === exemplo);
     fireEvent.change(campo, { target: { value: "1 300,25 €" } });
-    fireEvent.click(screen.getByRole("button", { name: "Mover agora" }));
+    fireEvent.click(screen.getByRole("button", { name: textoEmIndonesio("Pindahkan sekarang") }));
     expect(confirmados).toEqual([{ customFields: { orcamento: 1300.25 } }]);
   });
 
@@ -157,24 +158,24 @@ describe("1. o campo de moeda segue a moeda da organização", () => {
     } as unknown as PipelineRow;
     // O editor do funil monta sob demanda (#3176): abre-se pelo botão, como quem configura.
     const abrirEditor = () =>
-      fireEvent.click(screen.getByRole("button", { name: "Editar vocabulário e campos deste funil" }));
+      fireEvent.click(screen.getByRole("button", { name: textoEmIndonesio("Edit istilah dan kolom pipeline ini") }));
     const { unmount } = render(<PipelinesClient pipelines={[funil]} podeEditarConfig />);
     abrirEditor();
-    expect(screen.getAllByText("Moeda (EUR)").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Mata uang (EUR)").length).toBeGreaterThan(0);
     expect(screen.queryByText(/BRL/)).toBeNull();
     unmount();
 
     h.org = { currency: "BRL", country: null };
     render(<PipelinesClient pipelines={[funil]} podeEditarConfig />);
     abrirEditor();
-    expect(screen.getAllByText("Moeda (BRL)").length).toBeGreaterThan(0);
+    expect(screen.getAllByText(textoEmIndonesio("Mata uang (BRL)")).length).toBeGreaterThan(0);
   });
 
   it("ao cadastrar um campo vindo da captação, o tipo moeda é o da organização", () => {
     render(<CadastrarCampo chave="orcamento" valor={1250} tipoInicial="currency" cadastrar={async () => true} />);
-    fireEvent.click(screen.getByRole("button", { name: "Cadastrar como campo do lead" }));
-    expect(screen.getAllByText("Moeda (EUR)").length).toBeGreaterThan(0);
-    expect(screen.queryByText("Moeda (BRL)")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: textoEmIndonesio("Tambahkan sebagai kolom lead") }));
+    expect(screen.getAllByText("Mata uang (EUR)").length).toBeGreaterThan(0);
+    expect(screen.queryByText(textoEmIndonesio("Mata uang (BRL)"))).toBeNull();
   });
 });
 
@@ -229,7 +230,7 @@ describe("3. o exemplo de telefone é do país da organização", () => {
   it("o pareamento por código usa o exemplo que a página entrega — o onboarding, que não tem o provider", () => {
     h.org = null;
     render(<PairingOptions sessionId="s1" qr={null} telefoneExemplo="+351912345678" />);
-    fireEvent.click(screen.getByRole("button", { name: "Conectar por código" }));
+    fireEvent.click(screen.getByRole("button", { name: textoEmIndonesio("Hubungkan dengan kode") }));
     expect(screen.getByRole("textbox").getAttribute("placeholder")).toBe("+351912345678");
   });
 

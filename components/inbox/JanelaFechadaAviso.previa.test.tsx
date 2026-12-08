@@ -1,3 +1,5 @@
+import { nomeEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * A prévia INTEIRA da mensagem, em tempo real, e sem divergir do envio (#2446).
  *
@@ -139,13 +141,13 @@ describe("prévia em tempo real do modelo na janela fechada", () => {
     expect(previa).toBeInTheDocument();
     // Cada pedaço na sua place — um só bloco de texto não prova que os quatro
     // componentes foram lidos.
-    expect(screen.getByTestId("previa-cabecalho")).toHaveTextContent("Olá");
+    expect(screen.getByTestId("previa-cabecalho")).toHaveTextContent(textoEmIndonesio("Olá"));
     expect(screen.getByTestId("previa-corpo")).toHaveTextContent(
-      "Seu cupom {{1}} vale até {{2}}.",
+      textoEmIndonesio("Seu cupom {{1}} vale até {{2}}."),
     );
-    expect(screen.getByTestId("previa-rodape")).toHaveTextContent("Mensagem automática.");
-    expect(screen.getByTestId("previa-botoes")).toHaveTextContent("Quero participar");
-    expect(screen.getByTestId("previa-botoes")).toHaveTextContent("Ver oferta");
+    expect(screen.getByTestId("previa-rodape")).toHaveTextContent(textoEmIndonesio("Mensagem automática."));
+    expect(screen.getByTestId("previa-botoes")).toHaveTextContent(textoEmIndonesio("Quero participar"));
+    expect(screen.getByTestId("previa-botoes")).toHaveTextContent(textoEmIndonesio("Ver oferta"));
   });
 
   it("conforme digita, cada {{n}} vira o valor na hora e o que falta continua destacado", async () => {
@@ -154,20 +156,20 @@ describe("prévia em tempo real do modelo na janela fechada", () => {
     await escolher(user, PROMO);
 
     // Antes de digitar, TODO placeholder está lá — e destacado, não sumido.
-    expect(screen.getByTestId("previa-corpo")).toHaveTextContent("{{1}}");
+    expect(screen.getByTestId("previa-corpo")).toHaveTextContent(textoEmIndonesio("{{1}}"));
     expect(screen.getAllByTestId("parametro-em-falta").length).toBeGreaterThan(0);
 
-    await user.type(screen.getByLabelText("corpo — {{1}}"), "R$20");
+    await user.type(screen.getByLabelText(textoEmIndonesio("corpo — {{1}}")), "R$20");
 
-    expect(screen.getByTestId("previa-corpo")).toHaveTextContent("Seu cupom R$20 vale até {{2}}.");
+    expect(screen.getByTestId("previa-corpo")).toHaveTextContent(textoEmIndonesio("Seu cupom R$20 vale até {{2}}."));
     // O que ainda falta continua visível como `{{2}}`, e continua marcado.
     const falta = screen.getAllByTestId("parametro-em-falta").map((n) => n.textContent);
     expect(falta).toContain("{{2}}");
     // Os OUTROS `{{1}}` — do cabeçalho e do sufixo do botão — continuam
     // faltando: mesma `key`, endereço diferente, e cada um avisa por si.
     expect(screen.getByTestId("previa-corpo").textContent).not.toContain("{{1}}");
-    expect(screen.getByTestId("previa-cabecalho").textContent).toContain("{{1}}");
-    expect(screen.getByTestId("previa-botoes").textContent).toContain("{{1}}");
+    expect(screen.getByTestId("previa-cabecalho").textContent).toContain(textoEmIndonesio("{{1}}"));
+    expect(screen.getByTestId("previa-botoes").textContent).toContain(textoEmIndonesio("{{1}}"));
   });
 
   it("cabeçalho de mídia desenha a imagem do link informado", async () => {
@@ -178,7 +180,7 @@ describe("prévia em tempo real do modelo na janela fechada", () => {
     // Sem link não há o que desenhar — e dizer isso é melhor que um retângulo
     // de imagem quebrada.
     expect(screen.queryByRole("img")).toBeNull();
-    expect(screen.getByTestId("previa-midia")).toHaveTextContent(/link/i);
+    expect(screen.getByTestId("previa-midia")).toHaveTextContent(nomeEmIndonesio(/link/i));
 
     await user.type(screen.getByRole("textbox"), "https://exemplo.com/capa.jpg");
 
@@ -191,7 +193,7 @@ describe("prévia em tempo real do modelo na janela fechada", () => {
     montar();
     await escolher(user, PROMO);
 
-    expect(screen.getByRole("button", { name: /Enviar modelo/ })).toBeDisabled();
+    expect(screen.getByRole("button", { name: new RegExp("Kirim template", "") })).toBeDisabled();
     expect(mutate).not.toHaveBeenCalled();
   });
 
@@ -200,12 +202,12 @@ describe("prévia em tempo real do modelo na janela fechada", () => {
     montar();
     await escolher(user, PROMO);
 
-    await user.type(screen.getByLabelText("cabeçalho — {{1}}"), "Ana");
-    await user.type(screen.getByLabelText("corpo — {{1}}"), "R$20");
-    await user.type(screen.getByLabelText("corpo — {{2}}"), "30/11");
-    await user.type(screen.getByLabelText(/sufixo da URL/), "black-friday");
+    await user.type(screen.getByLabelText(textoEmIndonesio("cabeçalho — {{1}}")), "Ana");
+    await user.type(screen.getByLabelText(textoEmIndonesio("corpo — {{1}}")), "R$20");
+    await user.type(screen.getByLabelText(textoEmIndonesio("corpo — {{2}}")), "30/11");
+    await user.type(screen.getByLabelText(new RegExp("akhiran URL", "")), "black-friday");
 
-    const botao = screen.getByRole("button", { name: /Enviar modelo/ });
+    const botao = screen.getByRole("button", { name: new RegExp("Kirim template", "") });
     expect(botao).toBeEnabled();
     await user.click(botao);
 

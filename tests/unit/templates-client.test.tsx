@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 import { render, screen, fireEvent, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { describe, expect, it, vi } from "vitest";
@@ -52,8 +53,8 @@ describe("TemplatesClient", () => {
   it("lista templates e abre o form de novo", () => {
     busca = "";
     render(wrap(<TemplatesClient canShare={true} currentUserId="u1" />));
-    expect(screen.getByText("Meu Pessoal")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: /nova resposta rápida/i }));
+    expect(screen.getByText(textoEmIndonesio("Meu Pessoal"))).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: new RegExp("Respon cepat baru", "i") }));
     expect(screen.getByRole("dialog")).toBeInTheDocument();
   });
 
@@ -62,7 +63,7 @@ describe("TemplatesClient", () => {
     render(wrap(<TemplatesClient canShare={true} currentUserId="u1" />));
 
     expect(screen.getByRole("dialog")).toBeInTheDocument();
-    expect(screen.getByDisplayValue("Política da Equipe")).toBeInTheDocument();
+    expect(screen.getByDisplayValue(textoEmIndonesio("Política da Equipe"))).toBeInTheDocument();
     busca = "";
   });
 
@@ -81,7 +82,7 @@ describe("TemplatesClient", () => {
     render(wrap(<TemplatesClient canShare={false} currentUserId="u1" />));
 
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    expect(screen.getByText("Política da Equipe")).toBeInTheDocument();
+    expect(screen.getByText(textoEmIndonesio("Política da Equipe"))).toBeInTheDocument();
     busca = "";
   });
 
@@ -90,7 +91,7 @@ describe("TemplatesClient", () => {
     render(wrap(<TemplatesClient canShare={false} currentUserId="u1" />));
 
     expect(screen.getByRole("dialog")).toBeInTheDocument();
-    expect(screen.getByDisplayValue("Meu Pessoal")).toBeInTheDocument();
+    expect(screen.getByDisplayValue(textoEmIndonesio("Meu Pessoal"))).toBeInTheDocument();
     busca = "";
   });
 
@@ -98,19 +99,19 @@ describe("TemplatesClient", () => {
     busca = "";
     render(wrap(<TemplatesClient canShare={false} currentUserId="u1" />));
     // 5 templates listados, mas só 1 editável → 1 par de ações editar/excluir.
-    expect(screen.getByText("Meu Pessoal")).toBeInTheDocument();
-    expect(screen.getByText("Política da Equipe")).toBeInTheDocument();
-    expect(screen.getByText("Pessoal do Outro")).toBeInTheDocument();
-    expect(screen.getAllByRole("button", { name: "Editar resposta rápida" })).toHaveLength(1);
-    expect(screen.getAllByRole("button", { name: "Excluir resposta rápida" })).toHaveLength(1);
+    expect(screen.getByText(textoEmIndonesio("Meu Pessoal"))).toBeInTheDocument();
+    expect(screen.getByText(textoEmIndonesio("Política da Equipe"))).toBeInTheDocument();
+    expect(screen.getByText(textoEmIndonesio("Pessoal do Outro"))).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: textoEmIndonesio("Sunting balasan cepat") })).toHaveLength(1);
+    expect(screen.getAllByRole("button", { name: textoEmIndonesio("Hapus balasan cepat") })).toHaveLength(1);
   });
 
   it("manager vê ações no próprio E no compartilhado, mas não no pessoal de outro", () => {
     busca = "";
     render(wrap(<TemplatesClient canShare={true} currentUserId="u1" />));
     // próprio (u1) + 3 compartilhados (null) editáveis; pessoal de u2 não → 4 pares.
-    expect(screen.getAllByRole("button", { name: "Editar resposta rápida" })).toHaveLength(4);
-    expect(screen.getAllByRole("button", { name: "Excluir resposta rápida" })).toHaveLength(4);
+    expect(screen.getAllByRole("button", { name: textoEmIndonesio("Sunting balasan cepat") })).toHaveLength(4);
+    expect(screen.getAllByRole("button", { name: textoEmIndonesio("Hapus balasan cepat") })).toHaveLength(4);
   });
 
   it("recurso de áudio leva o selo 🎧 e NÃO o de imagens; o de imagem leva o de imagens", () => {
@@ -118,8 +119,8 @@ describe("TemplatesClient", () => {
     render(wrap(<TemplatesClient canShare={true} currentUserId="u1" />));
     const itemDe = (titulo: string) => screen.getByText(titulo).closest("li") as HTMLElement;
 
-    expect(within(itemDe("Áudio Boas-vindas")).getByText(/Áudio$/)).toBeInTheDocument();
-    expect(within(itemDe("Áudio Boas-vindas")).queryByText(/Imagens/)).toBeNull();
-    expect(within(itemDe("Tabela")).getByText(/Imagens/)).toBeInTheDocument();
+    expect(within(itemDe("Áudio Boas-vindas")).getByText(new RegExp("Audio$", ""))).toBeInTheDocument();
+    expect(within(itemDe("Áudio Boas-vindas")).queryByText(new RegExp("Gambar", ""))).toBeNull();
+    expect(within(itemDe("Tabela")).getByText(new RegExp("Gambar", ""))).toBeInTheDocument();
   });
 });

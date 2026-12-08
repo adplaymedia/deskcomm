@@ -1,3 +1,5 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
+import { nomeEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * A tela do funil do agente — o que ela OFERECE e o que ela ENVIA.
  *
@@ -204,8 +206,8 @@ describe("mensagemDeErro — nem toda frase do servidor é texto de tela", () =>
 describe("AgentMappingSection — o que a tela oferece e envia", () => {
   it("«não mover» é a escolha inicial e não é apresentado como erro", async () => {
     montar();
-    expect(await screen.findByTestId("etapa-new")).toHaveTextContent("Não mover o card");
-    expect(screen.getByText(/Deixar em «não mover» é uma escolha válida/)).toBeInTheDocument();
+    expect(await screen.findByTestId("etapa-new")).toHaveTextContent(textoEmIndonesio("Jangan pindahkan kartu"));
+    expect(screen.getByText(nomeEmIndonesio(/Deixar em «não mover» é uma escolha válida/))).toBeInTheDocument();
     expect(screen.queryByTestId("mapeamento-erro")).not.toBeInTheDocument();
     // Nada a salvar enquanto o usuário não mexeu.
     expect(screen.getByTestId("salvar-mapeamento")).toBeDisabled();
@@ -217,7 +219,7 @@ describe("AgentMappingSection — o que a tela oferece e envia", () => {
     await screen.findByTestId("etapa-new");
 
     expect(await opcoesNaTela(user, "qualifying")).toEqual([
-      "Não mover o card",
+      "Jangan pindahkan kartu",
       "Carrinho abandonado",
       "Aguardando pagamento",
     ]);
@@ -227,16 +229,16 @@ describe("AgentMappingSection — o que a tela oferece e envia", () => {
     await user.click(await screen.findByRole("option", { name: "Carrinho abandonado" }));
 
     expect(await opcoesNaTela(user, "qualifying")).toEqual([
-      "Não mover o card",
+      "Jangan pindahkan kartu",
       "Aguardando pagamento",
     ]);
     await user.keyboard("{Escape}");
 
     await user.click(screen.getByTestId("etapa-new"));
-    await user.click(await screen.findByRole("option", { name: "Não mover o card" }));
+    await user.click(await screen.findByRole("option", { name: textoEmIndonesio("Jangan pindahkan kartu") }));
 
     expect(await opcoesNaTela(user, "qualifying")).toEqual([
-      "Não mover o card",
+      "Jangan pindahkan kartu",
       "Carrinho abandonado",
       "Aguardando pagamento",
     ]);
@@ -246,7 +248,7 @@ describe("AgentMappingSection — o que a tela oferece e envia", () => {
     const user = userEvent.setup();
     montar();
     await screen.findByTestId("etapa-won");
-    expect(await opcoesNaTela(user, "won")).toEqual(["Não mover o card", "Pago"]);
+    expect(await opcoesNaTela(user, "won")).toEqual(["Jangan pindahkan kartu", "Pago"]);
   });
 
   it("salva os SETE passos, com null explícito no que ficou sem etapa", async () => {
@@ -275,7 +277,7 @@ describe("AgentMappingSection — o que a tela oferece e envia", () => {
     });
     // Confirmação no mesmo canal do resto da tela (o editor de vocabulário, a
     // 200px daqui, também usa toast) — não em texto cinza só desta seção.
-    await waitFor(() => expect(toast.success).toHaveBeenCalledWith("Escolhas salvas."));
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith("Pilihan disimpan."));
   });
 
   it("erro 500 não vira toast de sucesso nem texto cru do Postgres na tela", async () => {
@@ -291,7 +293,7 @@ describe("AgentMappingSection — o que a tela oferece e envia", () => {
 
     const aviso = await screen.findByTestId("mapeamento-erro");
     expect(aviso).not.toHaveTextContent("violates");
-    expect(aviso).toHaveTextContent("Não deu para salvar");
+    expect(aviso).toHaveTextContent("Tidak bisa menyimpan saat ini");
     expect(toast.success).not.toHaveBeenCalled();
   });
 
@@ -314,7 +316,7 @@ describe("AgentMappingSection — o que a tela oferece e envia", () => {
 
     // A mensagem do servidor chega inteira ao usuário (é ela que ensina o quê fazer).
     expect(await screen.findByTestId("mapeamento-erro")).toHaveTextContent(
-      "A etapa «Pago» mudou de papel.",
+      textoEmIndonesio("A etapa «Pago» mudou de papel."),
     );
     await waitFor(() =>
       expect(screen.getByTestId("etapa-new")).toHaveTextContent("Aguardando pagamento"),

@@ -27,7 +27,7 @@ function view(role: Role, locale: "pt-BR" | "es", who = baseUser, caidas: Conexa
   </AuthProvider>;
 }
 const copy = {
-  "pt-BR": { qr: "Escanear o QR", connections: "Ver conexões", help: "Peça a quem administra para revisar a conexão do WhatsApp.", outage: "nenhuma mensagem entra nem sai." },
+  "pt-BR": { qr: "Pindai QR", connections: "Lihat koneksi", help: "Minta admin memeriksa koneksi WhatsApp.", outage: "tidak ada pesan masuk atau keluar." },
   es: { qr: "Escanear el QR", connections: "Ver conexiones", help: "Pide a quien administra que revise la conexión de WhatsApp.", outage: "ningún mensaje entra ni sale." },
 };
 

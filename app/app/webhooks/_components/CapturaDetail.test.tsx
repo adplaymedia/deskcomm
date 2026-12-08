@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * O painel da captação: o campo que o formulário mandou ganha rótulo quando já
  * está cadastrado no funil, e pode ser cadastrado ali mesmo quando não está.
@@ -99,34 +100,38 @@ beforeEach(() => {
 describe("campo já cadastrado", () => {
   it("aparece pelo rótulo do funil, sem botão de cadastrar", () => {
     abrir(captura({ servico: "projeto_customizado" }));
-    expect(screen.getByText("Serviço que precisa")).toBeTruthy();
-    expect(screen.queryByText("servico")).toBeNull();
-    expect(screen.queryByText("Cadastrar como campo do lead")).toBeNull();
+    expect(screen.getByText(textoEmIndonesio("Serviço que precisa"))).toBeTruthy();
+    expect(screen.queryByText(textoEmIndonesio("servico"))).toBeNull();
+    expect(screen.queryByText(textoEmIndonesio("Tambahkan sebagai kolom lead"))).toBeNull();
   });
 });
 
 describe("campo novo", () => {
   it("oferece cadastrar, com rótulo e tipo sugeridos pelo que chegou", () => {
     abrir(captura({ contato_email: "maria@example.com" }));
-    fireEvent.click(screen.getByText("Cadastrar como campo do lead"));
-    expect((screen.getByLabelText("Rótulo") as HTMLInputElement).value).toBe("Contato email");
+    fireEvent.click(screen.getByText(textoEmIndonesio("Tambahkan sebagai kolom lead")));
+    expect((screen.getByLabelText(textoEmIndonesio("Label")) as HTMLInputElement).value).toBe(
+      "Contato email",
+    );
   });
 
   it("o tipo sugerido usa o MESMO rótulo dos Funis (#3095)", () => {
     abrir(captura({ cidade: "Goiânia" }));
-    fireEvent.click(screen.getByText("Cadastrar como campo do lead"));
+    fireEvent.click(screen.getByText(textoEmIndonesio("Tambahkan sebagai kolom lead")));
 
     // "cidade" sugere `text`: antes da #3095 a captação dizia "Texto" e os
     // Funis diziam "Texto curto" para o mesmo tipo. As duas telas leem o mapa
     // de `lib/schemas/rotulos-do-campo.ts`, e cada teste exige a mesma grafia.
-    expect(screen.getByRole("combobox").textContent?.trim()).toBe("Texto curto");
+    expect(screen.getByRole("combobox").textContent?.trim()).toBe(textoEmIndonesio("Teks pendek"));
   });
 
   it("grava o que já existia MAIS o campo novo", async () => {
     abrir(captura({ cidade: "Goiânia" }));
-    fireEvent.click(screen.getByText("Cadastrar como campo do lead"));
-    fireEvent.change(screen.getByLabelText("Rótulo"), { target: { value: "Cidade" } });
-    fireEvent.click(screen.getByText("Salvar"));
+    fireEvent.click(screen.getByText(textoEmIndonesio("Tambahkan sebagai kolom lead")));
+    fireEvent.change(screen.getByLabelText(textoEmIndonesio("Label")), {
+      target: { value: "Cidade" },
+    });
+    fireEvent.click(screen.getByText(textoEmIndonesio("Simpan")));
     await waitFor(() => expect(updatePipelineConfig).toHaveBeenCalledTimes(1));
     expect(updatePipelineConfig).toHaveBeenCalledWith(FUNIL, {
       fields: [
@@ -149,8 +154,8 @@ describe("campo novo", () => {
       },
     ];
     abrir(captura({ cidade: "Goiânia" }));
-    fireEvent.click(screen.getByText("Cadastrar como campo do lead"));
-    fireEvent.click(screen.getByText("Salvar"));
+    fireEvent.click(screen.getByText(textoEmIndonesio("Tambahkan sebagai kolom lead")));
+    fireEvent.click(screen.getByText(textoEmIndonesio("Simpan")));
     await waitFor(() => expect(updatePipelineConfig).toHaveBeenCalledTimes(1));
     const fields = vi.mocked(updatePipelineConfig).mock.calls[0]?.[1].fields ?? [];
     expect(fields.map((f) => f.key)).toEqual(["servico", "orcamento", "cidade"]);
@@ -158,9 +163,11 @@ describe("campo novo", () => {
 
   it("rótulo vazio não grava nada", async () => {
     abrir(captura({ cidade: "Goiânia" }));
-    fireEvent.click(screen.getByText("Cadastrar como campo do lead"));
-    fireEvent.change(screen.getByLabelText("Rótulo"), { target: { value: "   " } });
-    fireEvent.click(screen.getByText("Salvar"));
+    fireEvent.click(screen.getByText(textoEmIndonesio("Tambahkan sebagai kolom lead")));
+    fireEvent.change(screen.getByLabelText(textoEmIndonesio("Label")), {
+      target: { value: "   " },
+    });
+    fireEvent.click(screen.getByText(textoEmIndonesio("Simpan")));
     await new Promise((r) => setTimeout(r, 20));
     expect(updatePipelineConfig).not.toHaveBeenCalled();
   });
@@ -169,18 +176,18 @@ describe("campo novo", () => {
 describe("quando NÃO se oferece o botão", () => {
   it("nome de campo que a API recusaria (hífen, colchete…)", () => {
     abrir(captura({ "e-mail-2": "x", "fields[x][value]": "y" }));
-    expect(screen.queryByText("Cadastrar como campo do lead")).toBeNull();
+    expect(screen.queryByText(textoEmIndonesio("Tambahkan sebagai kolom lead"))).toBeNull();
   });
 
   it("funil ilegível para quem abre (sem papel de manager)", () => {
     estado.funis = [];
     abrir(captura({ cidade: "Goiânia" }));
-    expect(screen.queryByText("Cadastrar como campo do lead")).toBeNull();
+    expect(screen.queryByText(textoEmIndonesio("Tambahkan sebagai kolom lead"))).toBeNull();
   });
 
   it("fonte que não existe mais", () => {
     estado.fontes = [];
     abrir(captura({ cidade: "Goiânia" }));
-    expect(screen.queryByText("Cadastrar como campo do lead")).toBeNull();
+    expect(screen.queryByText(textoEmIndonesio("Tambahkan sebagai kolom lead"))).toBeNull();
   });
 });

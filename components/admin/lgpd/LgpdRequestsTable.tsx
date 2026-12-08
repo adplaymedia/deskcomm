@@ -168,7 +168,7 @@ export function LgpdRequestsTable({
             <TableRow>
               <TableHead className="w-[90px]">ID</TableHead>
               <TableHead>{t("Tipo")}</TableHead>
-              <TableHead className="w-[160px]">Tenant</TableHead>
+              <TableHead className="w-[160px]">{t("Tenant")}</TableHead>
               <TableHead className="w-[130px]">{t("Recebido em")}</TableHead>
               <TableHead className="w-[130px]">{t("Vence em")}</TableHead>
               <TableHead className="w-[80px]">{t("Risco")}</TableHead>

@@ -1,3 +1,5 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
+import { traduzir } from "@/lib/i18n/dicionario";
 /**
  * A tela das etapas do funil — o que ela OFERECE, o que ela ENVIA e o que ela
  * pergunta ANTES de mandar.
@@ -207,7 +209,7 @@ describe("StagesSection — a linha se explica sozinha", () => {
     // Desktop: o cabeçalho de colunas.
     const cabecalho = within(screen.getByTestId("etapas-cabecalho"));
     for (const texto of [ROTULO.nome, ROTULO.ordem, ROTULO.papel]) {
-      expect(cabecalho.getByText(texto)).toBeInTheDocument();
+      expect(cabecalho.getByText(traduzir(texto, "id"))).toBeInTheDocument();
     }
 
     // ⭐ Celular: a linha EMPILHA e o cabeçalho não alinha com nada — os mesmos
@@ -215,13 +217,13 @@ describe("StagesSection — a linha se explica sozinha", () => {
     // cabeçalho consertou fica intacto num viewport inteiro, e `aria-label` não
     // cobre: é invisível para quem enxerga.
     const linha = within(screen.getByTestId("etapa-e1"));
-    expect(linha.getByText(ROTULO.nome)).toBeInTheDocument();
-    expect(linha.getByText(ROTULO.ordem)).toBeInTheDocument();
-    expect(linha.getByText(ROTULO.papel)).toBeInTheDocument();
+    expect(linha.getByText(traduzir(ROTULO.nome, "id"))).toBeInTheDocument();
+    expect(linha.getByText(traduzir(ROTULO.ordem, "id"))).toBeInTheDocument();
+    expect(linha.getByText(traduzir(ROTULO.papel, "id"))).toBeInTheDocument();
 
     // E o seletor mostra o rótulo que só faz sentido debaixo deles.
-    expect(screen.getByTestId("papel-e3")).toHaveTextContent("Aqui o cliente fecha");
-    expect(screen.getByTestId("papel-e1")).toHaveTextContent("Nada especial");
+    expect(screen.getByTestId("papel-e3")).toHaveTextContent(textoEmIndonesio("Tempat pelanggan menyelesaikan pembelian"));
+    expect(screen.getByTestId("papel-e1")).toHaveTextContent(textoEmIndonesio("Tidak ada yang istimewa"));
   });
 });
 
@@ -301,12 +303,12 @@ describe("StagesSection — a marcação de fechamento", () => {
     await screen.findByTestId("nome-e1");
 
     await user.click(screen.getByTestId("papel-e2"));
-    await user.click(await screen.findByRole("option", { name: "Aqui o cliente fecha" }));
+    await user.click(await screen.findByRole("option", { name: textoEmIndonesio("Tempat pelanggan menyelesaikan pembelian") }));
 
     const aviso = await screen.findByTestId("confirmar-papel-e2");
     // O nome, não um aviso genérico: «Pago» é a coluna que vai deixar de fechar.
-    expect(aviso).toHaveTextContent("Só uma etapa pode ser a de fechamento.");
-    expect(aviso).toHaveTextContent("desmarca «Pago»");
+    expect(aviso).toHaveTextContent(textoEmIndonesio("Hanya satu tahap yang bisa menjadi tahap penutupan."));
+    expect(aviso).toHaveTextContent(textoEmIndonesio("membatalkan «Pago»"));
     expect(apiClient.patch).not.toHaveBeenCalled();
 
     await user.click(screen.getByTestId("confirmar-papel-sim-e2"));
@@ -320,8 +322,8 @@ describe("StagesSection — a marcação de fechamento", () => {
     await screen.findByTestId("nome-e1");
 
     await user.click(screen.getByTestId("papel-e2"));
-    await user.click(await screen.findByRole("option", { name: "Aqui o cliente fecha" }));
-    await user.click(within(await screen.findByTestId("confirmar-papel-e2")).getByText("Cancelar"));
+    await user.click(await screen.findByRole("option", { name: textoEmIndonesio("Tempat pelanggan menyelesaikan pembelian") }));
+    await user.click(within(await screen.findByTestId("confirmar-papel-e2")).getByText(textoEmIndonesio("Batal")));
 
     expect(screen.queryByTestId("confirmar-papel-e2")).not.toBeInTheDocument();
     expect(apiClient.patch).not.toHaveBeenCalled();
@@ -339,7 +341,7 @@ describe("StagesSection — a marcação de fechamento", () => {
     await screen.findByTestId("nome-e2");
 
     await user.click(screen.getByTestId("papel-e2"));
-    await user.click(await screen.findByRole("option", { name: "Aqui o cliente fecha" }));
+    await user.click(await screen.findByRole("option", { name: textoEmIndonesio("Tempat pelanggan menyelesaikan pembelian") }));
 
     // Nada a desmarcar: um aviso aqui seria falso ("desmarca «undefined»").
     expect(screen.queryByTestId("confirmar-papel-e2")).not.toBeInTheDocument();
@@ -361,15 +363,15 @@ describe("StagesSection — a marcação de fechamento", () => {
     await screen.findByTestId("nome-e1");
 
     await user.click(screen.getByTestId("papel-e3"));
-    await user.click(await screen.findByRole("option", { name: "Nada especial" }));
+    await user.click(await screen.findByRole("option", { name: textoEmIndonesio("Tidak ada yang istimewa") }));
 
     expect(await screen.findByTestId("etapa-erro-e3")).toHaveTextContent(
-      "a marcação se muda, não se apaga",
+      textoEmIndonesio("a marcação se muda, não se apaga"),
     );
     // O seletor volta a dizer o que o BANCO tem — deixá-lo em «nenhuma» faria a
     // tela afirmar um estado que não existe.
     await waitFor(() =>
-      expect(screen.getByTestId("papel-e3")).toHaveTextContent("Aqui o cliente fecha"),
+      expect(screen.getByTestId("papel-e3")).toHaveTextContent(textoEmIndonesio("Tempat pelanggan menyelesaikan pembelian")),
     );
     // E releu o servidor: reenviar sobre um funil que mudou é o que o 409 pede
     // para evitar.
@@ -394,7 +396,7 @@ describe("StagesSection — a marcação de fechamento", () => {
     await user.tab();
 
     const aviso = await screen.findByTestId("etapa-erro-e3");
-    expect(aviso).toHaveTextContent("Escolha outro nome");
+    expect(aviso).toHaveTextContent(textoEmIndonesio("Escolha outro nome"));
     expect(within(aviso).queryByRole("link")).toBeNull();
   });
 
@@ -402,7 +404,7 @@ describe("StagesSection — a marcação de fechamento", () => {
     vi.mocked(apiClient.get).mockResolvedValue({ data: estado({ won: "e3" }) });
     montar();
     const linha = await screen.findByTestId("passo-de-e3");
-    expect(linha).toHaveTextContent("O assistente usa esta etapa para «Ganho».");
+    expect(linha).toHaveTextContent(textoEmIndonesio("Asisten menggunakan tahap ini untuk «Berhasil»."));
     expect(within(linha).getByRole("link")).toHaveAttribute("href", `#mapeamento-${PIPE}`);
   });
 });
@@ -418,10 +420,10 @@ describe("StagesSection — arquivar", () => {
     // sem tela para desfazer.
     expect(apiClient.delete).not.toHaveBeenCalled();
     const painel = await screen.findByTestId("arquivar-painel-e1");
-    expect(painel).toHaveTextContent("A coluna sai do quadro");
+    expect(painel).toHaveTextContent(textoEmIndonesio("Kolom dihapus dari papan"));
     // Honestidade: não existe tela que desarquive. Dizer isso ANTES é a
     // diferença entre uma escolha e uma armadilha.
-    expect(painel).toHaveTextContent("não dá para trazer a coluna de volta por aqui");
+    expect(painel).toHaveTextContent(textoEmIndonesio("tidak ada cara untuk mengembalikan kolom itu dari sini"));
 
     vi.mocked(apiClient.delete).mockResolvedValue({ data: { etapas: [] } });
     await user.click(screen.getByTestId("arquivar-confirmar-e1"));
@@ -449,7 +451,7 @@ describe("StagesSection — arquivar", () => {
     await user.click(screen.getByTestId("arquivar-confirmar-e1"));
 
     expect(await screen.findByTestId("arquivar-pergunta-e1")).toHaveTextContent(
-      "38 negócios estão nesta etapa. Para onde eles vão?",
+      textoEmIndonesio("38 peluang berada pada tahap ini. Kemana mereka pergi?"),
     );
     // ⭐ Sem destino escolhido, arquivar NÃO é oferecido: perder o rastro de 38
     // negócios não pode ser um clique de distância.
@@ -458,7 +460,7 @@ describe("StagesSection — arquivar", () => {
     // ⭐ E o destino nunca inclui fechamento nem perda: mandar os negócios para
     // «Pago» os daria por vendidos, com data de fechamento.
     expect(await opcoesNaTela(user, "destino-e1")).toEqual(["Aguardando pagamento"]);
-    await user.click(await screen.findByRole("option", { name: "Aguardando pagamento" }));
+    await user.click(await screen.findByRole("option", { name: textoEmIndonesio("Aguardando pagamento") }));
 
     vi.mocked(apiClient.delete).mockResolvedValue({ data: { etapas: [] } });
     await waitFor(() => expect(screen.getByTestId("arquivar-confirmar-e1")).toBeEnabled());
@@ -484,7 +486,7 @@ describe("StagesSection — arquivar", () => {
     await user.click(screen.getByTestId("arquivar-confirmar-e1"));
 
     expect(await screen.findByTestId("arquivar-sem-destino-e1")).toHaveTextContent(
-      "Crie uma etapa antes de arquivar «Carrinho abandonado»",
+      textoEmIndonesio("Buat tahap sebelum mengarsipkan «Carrinho abandonado»"),
     );
     expect(screen.queryByTestId("destino-e1")).not.toBeInTheDocument();
     expect(screen.queryByTestId("arquivar-confirmar-e1")).not.toBeInTheDocument();
@@ -519,7 +521,7 @@ describe("StagesSection — arquivar", () => {
     await user.click(screen.getByTestId("arquivar-confirmar-e3"));
 
     expect(await screen.findByTestId("arquivar-erro-e3")).toHaveTextContent(
-      "Marque OUTRA etapa como de ganho antes de arquivar esta",
+      textoEmIndonesio("Marque OUTRA etapa como de ganho antes de arquivar esta"),
     );
     expect(screen.queryByTestId("destino-e3")).not.toBeInTheDocument();
     expect(screen.queryByTestId("arquivar-pergunta-e3")).not.toBeInTheDocument();
@@ -540,8 +542,8 @@ describe("StagesSection — arquivar", () => {
 
     await user.click(screen.getByTestId("arquivar-e2"));
     const aviso = await screen.findByTestId("arquivar-perde-passo-e2");
-    expect(aviso).toHaveTextContent("assistente usa para «Em negociação»");
-    expect(aviso).toHaveTextContent("para de mover o card nesse passo");
+    expect(aviso).toHaveTextContent(textoEmIndonesio("asisten untuk «Dalam negosiasi»"));
+    expect(aviso).toHaveTextContent(textoEmIndonesio("kartu tidak lagi dipindahkan pada langkah ini"));
     expect(within(aviso).getByRole("link")).toHaveAttribute("href", `#mapeamento-${PIPE}`);
   });
 
@@ -565,8 +567,8 @@ describe("StagesSection — arquivar", () => {
     await user.click(screen.getByTestId("arquivar-e1"));
     await user.click(screen.getByTestId("arquivar-confirmar-e1"));
     const pergunta = await screen.findByTestId("arquivar-pergunta-e1");
-    expect(pergunta).toHaveTextContent("1 negócio está nesta etapa. Para onde ele vai?");
-    expect(pergunta).not.toHaveTextContent("1 negócios");
+    expect(pergunta).toHaveTextContent(textoEmIndonesio("1 peluang berada pada tahap ini. Kemana dia pergi?"));
+    expect(pergunta).not.toHaveTextContent(textoEmIndonesio("1 negócios"));
   });
 
   /**
@@ -591,7 +593,7 @@ describe("StagesSection — arquivar", () => {
 
     await user.click(screen.getByTestId("arquivar-e1"));
     await user.click(screen.getByTestId("arquivar-confirmar-e1"));
-    expect(await screen.findByTestId("arquivar-erro-e1")).toHaveTextContent("mudou de papel");
+    expect(await screen.findByTestId("arquivar-erro-e1")).toHaveTextContent(textoEmIndonesio("mudou de papel"));
     expect(screen.queryByTestId("arquivar-pergunta-e1")).not.toBeInTheDocument();
   });
 
@@ -613,9 +615,9 @@ describe("StagesSection — arquivar", () => {
     await user.click(screen.getByTestId("arquivar-confirmar-e1"));
 
     const aviso = await screen.findByTestId("arquivar-erro-e1");
-    expect(aviso).not.toHaveTextContent("violates");
-    expect(aviso).not.toHaveTextContent("crm_leads");
-    expect(aviso).toHaveTextContent("Não deu para salvar");
+    expect(aviso).not.toHaveTextContent(textoEmIndonesio("violates"));
+    expect(aviso).not.toHaveTextContent(textoEmIndonesio("crm_leads"));
+    expect(aviso).toHaveTextContent(textoEmIndonesio("Tidak bisa menyimpan"));
   });
 });
 
@@ -892,19 +894,19 @@ describe("taxa histórica por etapa — a contagem ao lado do campo (#1753)", ()
     montarTaxa();
     const linha = await screen.findByTestId("taxa-e1");
     expect(linha).toHaveTextContent(
-      "20 negócios encerrados passaram por esta etapa; 8 foram ganhos (40%).",
+      textoEmIndonesio("20 peluang yang ditutup melewati tahap ini; 8 menang (40%)."),
     );
-    expect(linha).toHaveTextContent("Período: de 03/10/2025 a 03/10/2026");
+    expect(linha).toHaveTextContent(textoEmIndonesio("Periode: 03/10/2025 sampai 03/10/2026"));
     // A etapa certa: a de Proposta (e2) tem a conta DELA, não esta.
-    expect(screen.getByTestId("taxa-e2")).toHaveTextContent("7 negócios");
-    expect(screen.getByTestId("taxa-e2")).not.toHaveTextContent("20 negócios");
+    expect(screen.getByTestId("taxa-e2")).toHaveTextContent(textoEmIndonesio("7 peluang"));
+    expect(screen.getByTestId("taxa-e2")).not.toHaveTextContent(textoEmIndonesio("20 peluang"));
   });
 
   it("abaixo da amostra a contagem fica e o convite some", async () => {
     montarTaxa();
     const linha = await screen.findByTestId("taxa-e2");
     expect(linha).toHaveTextContent(
-      "7 negócios encerrados passaram por esta etapa; 3 foram ganhos (43%). Poucos casos para sugerir.",
+      textoEmIndonesio("7 peluang yang ditutup melewati tahap ini; 3 menang (43%). Kasus terlalu sedikit untuk disarankan."),
     );
     expect(screen.queryByTestId("usar-taxa-e2")).not.toBeInTheDocument();
     expect(screen.getByTestId("usar-taxa-e1")).toBeInTheDocument();
@@ -914,16 +916,16 @@ describe("taxa histórica por etapa — a contagem ao lado do campo (#1753)", ()
     montarTaxa();
     const semDados = await screen.findByTestId("taxa-e5");
     expect(semDados).toHaveTextContent(
-      "Sem dados no período — nenhum negócio encerrado passou por esta etapa.",
+      textoEmIndonesio("Tidak ada data pada periode ini — tidak ada peluang tertutup yang melewati tahap ini."),
     );
-    expect(semDados).not.toHaveTextContent("0%");
+    expect(semDados).not.toHaveTextContent(textoEmIndonesio("0%"));
     expect(screen.queryByTestId("usar-taxa-e5")).not.toBeInTheDocument();
   });
 
   it("leitura truncada avisa que o número é amostra", async () => {
     montarTaxa({ ...RESPOSTA, truncado: true });
     expect(await screen.findByTestId("taxa-e1")).toHaveTextContent(
-      "Amostra limitada: este número cobre só parte do período.",
+      textoEmIndonesio("Sampel terbatas: angka ini hanya mencakup sebagian periode."),
     );
   });
 
@@ -936,14 +938,14 @@ describe("taxa histórica por etapa — a contagem ao lado do campo (#1753)", ()
     montarTaxa();
     const linha = await screen.findByTestId("tempo-etapa-e1");
     expect(linha).toHaveTextContent(
-      "2 negócios nesta etapa agora — mediana de 216 h desde a entrada (stage_changed_at).",
+      textoEmIndonesio("2 peluang di tahap ini sekarang — median 216 jam sejak masuk (stage_changed_at)."),
     );
     // Etapa vazia: sem frase, e nunca «0 h».
     expect(screen.queryByTestId("tempo-etapa-e2")).not.toBeInTheDocument();
     // Ganho/perda não esperam: a coluna não segura trabalho em curso.
     expect(screen.queryByTestId("tempo-etapa-e3")).not.toBeInTheDocument();
     // E nada disso muda a taxa histórica da mesma etapa.
-    expect(screen.getByTestId("taxa-e1")).toHaveTextContent("20 negócios encerrados passaram");
+    expect(screen.getByTestId("taxa-e1")).toHaveTextContent(textoEmIndonesio("20 peluang yang ditutup melewati"));
   });
 
   /**
@@ -953,14 +955,14 @@ describe("taxa histórica por etapa — a contagem ao lado do campo (#1753)", ()
   it("bloco truncado avisa que cobre só parte dos negócios abertos, sem falar em período", async () => {
     montarTaxa({ ...RESPOSTA, tempo_na_etapa: { ...RESPOSTA.tempo_na_etapa, truncado: true } });
     const linha = await screen.findByTestId("tempo-etapa-e1");
-    expect(linha).toHaveTextContent("Amostra limitada: este número cobre só parte dos negócios abertos do funil.");
-    expect(linha).not.toHaveTextContent("período");
+    expect(linha).toHaveTextContent(textoEmIndonesio("Sampel terbatas: angka ini hanya mencakup sebagian peluang terbuka di pipeline."));
+    expect(linha).not.toHaveTextContent(textoEmIndonesio("periode"));
   });
 
   it("bloco inteiro não fala em amostra limitada", async () => {
     montarTaxa();
     const linha = await screen.findByTestId("tempo-etapa-e1");
-    expect(linha).not.toHaveTextContent("Amostra limitada");
+    expect(linha).not.toHaveTextContent(textoEmIndonesio("Sampel terbatas"));
   });
 
   /** Corpo de uma leitura em cache anterior a este PR: sem o bloco, sem erro. */

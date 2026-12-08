@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * A ação `apply_task_plan` NO EDITOR DE REGRAS (#1752) — o ponto 2 da CR.
  *
@@ -129,10 +130,8 @@ describe("ActionConfigForm: o seletor dos planos cadastrados", () => {
 
     const { container } = montar({ type: "apply_task_plan", config: { plano_id: "" } });
 
-    expect(screen.getByText("Plano de tarefa")).toBeInTheDocument();
-    await waitFor(() =>
-      expect(apiClient.get).toHaveBeenCalledWith("/api/v1/settings/task-plans"),
-    );
+    expect(screen.getByText(textoEmIndonesio("Rencana tugas"))).toBeInTheDocument();
+    await waitFor(() => expect(apiClient.get).toHaveBeenCalledWith("/api/v1/settings/task-plans"));
     expect(container.querySelector("button")).not.toBeNull();
   });
 
@@ -144,7 +143,9 @@ describe("ActionConfigForm: o seletor dos planos cadastrados", () => {
     // Espera a lista CHEGAR: enquanto carrega, o Select fica `disabled` e o
     // gatilho não abre — clicar antes mediria o carregamento, não o seletor.
     await screen.findByText(
-      "Cada aplicação cria as tarefas do plano na ordem e não duplica — a marca da aplicação é a prova.",
+      textoEmIndonesio(
+        "Setiap penerapan membuat tugas dalam rencana secara berurutan tanpa duplikasi — penanda penerapan menjadi buktinya.",
+      ),
     );
     const gatilho = container.querySelector("button");
     expect(gatilho, "o seletor não renderizou gatilho").not.toBeNull();
@@ -168,7 +169,9 @@ describe("ActionConfigForm: o seletor dos planos cadastrados", () => {
     montar({ type: "apply_task_plan", config: { plano_id: "" } });
 
     expect(
-      await screen.findByText("Nenhum plano cadastrado ainda. Cadastre em Tarefas › Planos."),
+      await screen.findByText(
+        textoEmIndonesio("Belum ada rencana yang terdaftar. Buat satu di Tugas › Rencana."),
+      ),
     ).toBeInTheDocument();
   });
 });

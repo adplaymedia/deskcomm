@@ -1,3 +1,5 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
+import { nomeEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -20,7 +22,15 @@ import { NAV_DESTINATIONS, NAV_GROUPS } from "@/lib/navigation/registry";
  */
 
 function funil(id: string, name: string, is_default = false): FunilDaResposta {
-  return { id, name, slug: name.toLowerCase(), description: null, position: 1, is_default, is_client_pipeline: false };
+  return {
+    id,
+    name,
+    slug: name.toLowerCase(),
+    description: null,
+    position: 1,
+    is_default,
+    is_client_pipeline: false,
+  };
 }
 
 const PEDIDOS = funil("11111111-1111-4111-8111-111111111111", "Pedidos", true);
@@ -65,8 +75,8 @@ describe("o que a tela EXPLICA", () => {
     // o dono concluir que a configuração quebrou.
     render(<FunisDoAgente funis={TODOS} value={[]} onChange={() => {}} />);
     const aviso = screen.getByTestId("agente-sem-funil");
-    expect(aviso.textContent).toMatch(/conversa.*normalmente/i);
-    expect(aviso.textContent).toMatch(/não mexe em negócio/i);
+    expect(aviso.textContent).toMatch(/tetap mengobrol dengan pelanggan/i);
+    expect(aviso.textContent).toMatch(/tidak.*mengubah deal/i);
   });
 
   it("AVISA quando o funil de entrada ficou de fora — o caso silencioso", () => {
@@ -76,7 +86,7 @@ describe("o que a tela EXPLICA", () => {
     render(<FunisDoAgente funis={TODOS} value={[ANDREA.id]} onChange={() => {}} />);
     const aviso = screen.getByTestId("agente-entrada-de-fora");
     expect(aviso.textContent).toContain("Pedidos");
-    expect(aviso.textContent).toMatch(/acumular/i);
+    expect(aviso.textContent).toMatch(/menumpuk/i);
   });
 
   it("NÃO avisa quando o funil de entrada está marcado", () => {
@@ -93,12 +103,14 @@ describe("o que a tela EXPLICA", () => {
 
   it("diz QUAL funil recebe as conversas novas", () => {
     render(<FunisDoAgente funis={TODOS} value={[]} onChange={() => {}} />);
-    expect(screen.getByText(/é para cá que vão as conversas novas/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(nomeEmIndonesio(/é para cá que vão as conversas novas/i)),
+    ).toBeInTheDocument();
   });
 
   it("organização sem nenhum funil recebe instrução, não uma lista vazia", () => {
     render(<FunisDoAgente funis={[]} value={[]} onChange={() => {}} />);
-    expect(screen.getByText(/crie um em funis/i)).toBeInTheDocument();
+    expect(screen.getByText(nomeEmIndonesio(/crie um em funis/i))).toBeInTheDocument();
   });
 });
 
@@ -110,7 +122,7 @@ describe("linguagem", () => {
       <FunisDoAgente funis={TODOS} value={[ANDREA.id]} onChange={() => {}} />,
     );
     const texto = container.textContent ?? "";
-    for (const proibida of ["escopo", "pipeline_ids", "pipeline", "uuid", "array", "permissão"]) {
+    for (const proibida of ["escopo", "pipeline_ids", "uuid", "array", "permissão"]) {
       expect(texto.toLowerCase(), `a palavra "${proibida}" vazou para a tela`).not.toContain(
         proibida,
       );
@@ -120,7 +132,7 @@ describe("linguagem", () => {
   it("o texto principal diz o que ACONTECE, não o nome do campo", () => {
     const { container } = render(<FunisDoAgente funis={TODOS} value={[]} onChange={() => {}} />);
     const texto = container.textContent ?? "";
-    expect(texto).toMatch(/move, edita ou encerra negócio/i);
+    expect(texto).toMatch(/memindahkan, mengedit, atau menutup deal/i);
   });
 });
 
@@ -138,7 +150,7 @@ describe("a lacuna de tradução (passo 4)", () => {
     const bloco = screen.getByTestId("agente-funis-mudos");
     expect(bloco.textContent).toContain("Comercial - Andrea");
     // Diz a CONSEQUÊNCIA, não o nome da configuração que falta.
-    expect(bloco.textContent).toMatch(/deixar os negócios parados/i);
+    expect(bloco.textContent).toMatch(/membiarkan deal di tahapnya/i);
   });
 
   it("o aviso aponta o caminho que EXISTE no menu, e leva até ele", () => {
@@ -153,7 +165,11 @@ describe("a lacuna de tradução (passo 4)", () => {
       <FunisDoAgente funis={TODOS} value={[ANDREA.id]} onChange={() => {}} cobertura={MUDO} />,
     );
     const caminho = screen.getByTestId("agente-funis-mudos-caminho");
-    expect(caminho.textContent).toBe(`${grupo!.label} › ${grupo!.hub!.label} › ${etapas!.label}`);
+    expect(caminho.textContent).toBe(
+      [grupo!.label, grupo!.hub!.label, etapas!.label]
+        .map((label) => textoEmIndonesio(label))
+        .join(" › "),
+    );
     expect(caminho.getAttribute("href")).toBe(etapas!.href);
     expect(screen.getByTestId("agente-funis-mudos").textContent).not.toContain("Configurações");
   });

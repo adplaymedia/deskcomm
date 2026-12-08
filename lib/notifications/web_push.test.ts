@@ -41,7 +41,7 @@ const TODOS_ATIVOS: Membro[] = ["u-ana", "u-admin", "u-bruno", "u-carla"].map((u
   revoked_at: null,
 }));
 
-const ORG_PADRAO = { data: { settings: {}, locale: "pt-BR" }, error: null };
+const ORG_PADRAO = { data: { settings: {}, locale: "id" }, error: null };
 
 /**
  * Banco falso: aplica `eq`/`is` de verdade sobre as linhas, por tabela; a
@@ -298,7 +298,7 @@ const doCliente = {
 const UMA: Inscricao[] = [{ id: "s1", user_id: "u-ana", endpoint: "https://fcm.googleapis.com/fcm/send/1" }];
 
 const comOpcao = (valor: string) => ({
-  data: { settings: { notificacoes: { conteudo_na_tela_bloqueada: valor } }, locale: "pt-BR" },
+  data: { settings: { notificacoes: { conteudo_na_tela_bloqueada: valor } }, locale: "id" },
   error: null,
 });
 
@@ -327,7 +327,7 @@ describe.each(entradas)("o funil da tela bloqueada — %s", (_nome, enviar) => {
     await enviar(admin);
     const saida = enviado();
     expect(saida.body).toBe("");
-    expect(saida.title).toBe("Novo aviso");
+    expect(saida.title).toBe("Peringatan baru");
     expect(saida).not.toHaveProperty("icon");
     expect(saida).not.toHaveProperty("corpoSemPrevia");
     expect(saida).toMatchObject({ tag: "msg:c1", href: "/app/inbox?id=c1" });
@@ -350,7 +350,7 @@ describe.each(entradas)("o funil da tela bloqueada — %s", (_nome, enviar) => {
     sendNotification.mockResolvedValue(undefined);
     const { admin } = adminFalso({ inscricoes: UMA, visiveis: UMA, org: { data: null, error: { message: "fora" } } });
     await enviar(admin);
-    expect(enviado()).toMatchObject({ title: "Novo aviso", body: "" });
+    expect(enviado()).toMatchObject({ title: "Peringatan baru", body: "" });
   });
 
   it("sem inscrição nenhuma não lê a opção da empresa", async () => {

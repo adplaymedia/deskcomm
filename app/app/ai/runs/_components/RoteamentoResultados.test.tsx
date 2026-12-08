@@ -1,3 +1,5 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
+import { nomeEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { RoteamentoResultados } from './RoteamentoResultados';
@@ -28,12 +30,12 @@ describe('aba de resultados do roteamento', () => {
     vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ data: resposta }), { status: 200 })));
     render(<RoteamentoResultados />);
     const linha = await screen.findByTestId(`roteamento-${caso.id}`);
-    expect(linha).toHaveTextContent('Jev; reserva sob demanda');
-    expect(linha).toHaveTextContent('Janela de histórico: 8');
+    expect(linha).toHaveTextContent(textoEmIndonesio("Jev; cadangan sesuai kebutuhan"));
+    expect(linha).toHaveTextContent('Rentang riwayat: 8');
     expect(screen.getByRole('option', { name: 'Atendimento principal' })).toHaveValue(caso.router_id);
-    expect(screen.getByRole('link', { name: 'Abrir conversa' })).toHaveAttribute('href', `/app/inbox?id=${caso.conversation_id}`);
-    expect(screen.getByText(/Concordância de destino/)).toHaveTextContent('Sem pares');
-    expect(screen.getByText(/Reservas sob demanda não formam amostra/)).toBeVisible();
+    expect(screen.getByRole('link', { name: textoEmIndonesio("Buka percakapan") })).toHaveAttribute('href', `/app/inbox?id=${caso.conversation_id}`);
+    expect(screen.getByText(new RegExp("Kesamaan tujuan", ""))).toHaveTextContent(textoEmIndonesio("Tidak ada pasangan"));
+    expect(screen.getByText(nomeEmIndonesio(/Reservas sob demanda não formam amostra/))).toBeVisible();
   });
 
   it('revisão incorreta envia o agente esperado para a API', async () => {
@@ -41,7 +43,7 @@ describe('aba de resultados do roteamento', () => {
       new Response(JSON.stringify(init?.method === 'PATCH' ? { data: { alterado: true } } : { data: resposta }), { status: 200 }));
     vi.stubGlobal('fetch', fetch);
     render(<RoteamentoResultados />);
-    const seletor = await screen.findByLabelText('Revisão');
+    const seletor = await screen.findByLabelText(textoEmIndonesio("Tinjauan"));
     fireEvent.change(seletor, { target: { value: 'incorreto' } });
     await waitFor(() => expect(fetch.mock.calls.some(([, init]) => init?.method === 'PATCH')).toBe(true));
     const patch = fetch.mock.calls.find(([, init]) => init?.method === 'PATCH');

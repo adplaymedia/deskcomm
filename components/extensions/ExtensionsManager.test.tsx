@@ -1,3 +1,5 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
+import { traduzir } from "@/lib/i18n/dicionario";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -137,7 +139,7 @@ function json(body: unknown, status = 200): Response {
 
 function renderManager() {
   return render(
-    <IdiomaProvider locale="pt-BR">
+    <IdiomaProvider locale="id">
       <ExtensionsManager organizationId={ORG_A} actorId={ACTOR} />
     </IdiomaProvider>,
   );
@@ -183,7 +185,7 @@ describe("ExtensionsManager", () => {
     const user = userEvent.setup();
     renderManager();
 
-    await user.click(await screen.findByRole("switch", { name: "Ativa no CRM" }));
+    await user.click(await screen.findByRole("switch", { name: textoEmIndonesio("Aktif di CRM") }));
     await user.click(screen.getByTestId(`extension-save-${INSTALLATION}`));
 
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(3));
@@ -191,7 +193,7 @@ describe("ExtensionsManager", () => {
     const configHeaders = new Headers((fetchMock.mock.calls[1]?.[1] as RequestInit).headers);
     expect(listHeaders.get("X-Expected-Organization-Id")).toBe(ORG_A);
     expect(configHeaders.get("X-Expected-Organization-Id")).toBe(ORG_A);
-    expect(await screen.findByText("Configuração salva.")).toBeVisible();
+    expect(await screen.findByText(textoEmIndonesio("Konfigurasi disimpan."))).toBeVisible();
     expect(toast.success).not.toHaveBeenCalledWith("Configuração salva.");
   });
 
@@ -221,11 +223,11 @@ describe("ExtensionsManager", () => {
     const user = userEvent.setup();
     renderManager();
 
-    await user.click(await screen.findByRole("switch", { name: "Ativa no CRM" }));
+    await user.click(await screen.findByRole("switch", { name: textoEmIndonesio("Aktif di CRM") }));
     await user.click(screen.getByTestId(`extension-save-${INSTALLATION}`));
 
     await waitFor(() => expect(router.refresh).toHaveBeenCalled());
-    expect(screen.queryByText("Configuração salva.")).toBeNull();
+    expect(screen.queryByText(textoEmIndonesio("Konfigurasi disimpan."))).toBeNull();
     expect(readPendingReceipts(window.localStorage, ACTOR, ORG_A)).toEqual([
       expect.objectContaining({ id: receiptId, kind: "configure" }),
     ]);
@@ -260,8 +262,8 @@ describe("ExtensionsManager", () => {
     renderManager();
 
     expect(await screen.findByTestId("extensions-unavailable")).toBeInTheDocument();
-    expect(screen.queryByText("Nenhuma extensão instalada")).toBeNull();
-    expect(screen.queryByText("Nenhum catálogo revisado disponível")).toBeNull();
+    expect(screen.queryByText(textoEmIndonesio("Tidak ada ekstensi yang dipasang"))).toBeNull();
+    expect(screen.queryByText(textoEmIndonesio("Tidak ada katalog yang ditinjau tersedia"))).toBeNull();
   });
 
   it("marca snapshot anterior como desatualizado e bloqueia mutações", async () => {
@@ -295,7 +297,7 @@ describe("ExtensionsManager", () => {
     await userEvent.upload(input, file);
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "O arquivo pode ter até 512 KiB. Escolha um arquivo menor.",
+      textoEmIndonesio("Ukuran file dapat mencapai hingga 512 KiB. Pilih file yang lebih kecil."),
     );
     expect(arrayBuffer).not.toHaveBeenCalled();
   });
@@ -314,7 +316,7 @@ describe("ExtensionsManager", () => {
     await userEvent.click(screen.getByTestId("extension-catalog-submit"));
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Não foi possível ler este arquivo. Escolha o catálogo novamente e tente outra vez.",
+      textoEmIndonesio("Kami tidak bisa membaca file ini. Pilih katalog lagi dan coba sekali lagi."),
     );
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
@@ -324,14 +326,14 @@ describe("ExtensionsManager", () => {
     vi.stubGlobal("fetch", fetchMock);
     renderManager();
     const user = userEvent.setup();
-    await user.click(await screen.findByRole("switch", { name: "Ativa no CRM" }));
+    await user.click(await screen.findByRole("switch", { name: textoEmIndonesio("Aktif di CRM") }));
     vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
       throw new DOMException("blocked", "SecurityError");
     });
 
     await user.click(screen.getByTestId(`extension-save-${INSTALLATION}`));
 
-    expect(await screen.findByText("Os pedidos estão bloqueados neste navegador")).toBeVisible();
+    expect(await screen.findByText(textoEmIndonesio("Permintaan diblokir di browser ini"))).toBeVisible();
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
@@ -344,7 +346,7 @@ describe("ExtensionsManager", () => {
     vi.stubGlobal("fetch", fetchMock);
     renderManager();
 
-    await userEvent.click(await screen.findByText("Verificar recibo"));
+    await userEvent.click(await screen.findByText(textoEmIndonesio("Periksa tanda terima")));
 
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
     const operationHeaders = new Headers((fetchMock.mock.calls[1]?.[1] as RequestInit).headers);
@@ -371,7 +373,7 @@ describe("ExtensionsManager", () => {
     vi.stubGlobal("fetch", fetchMock);
     renderManager();
 
-    await userEvent.click(await screen.findByText("Verificar recibo"));
+    await userEvent.click(await screen.findByText(textoEmIndonesio("Periksa tanda terima")));
 
     await waitFor(() => expect(router.refresh).toHaveBeenCalled());
     expect(readPendingReceipts(window.localStorage, ACTOR, ORG_A)).toEqual([RECEIPT]);
@@ -394,7 +396,7 @@ describe("ExtensionsManager", () => {
     const user = userEvent.setup();
     renderManager();
 
-    await user.click(await screen.findByRole("switch", { name: "Ativa no CRM" }));
+    await user.click(await screen.findByRole("switch", { name: textoEmIndonesio("Aktif di CRM") }));
     await user.click(screen.getByTestId(`extension-save-${INSTALLATION}`));
 
     const [pendente] = await waitFor(() => {
@@ -403,7 +405,7 @@ describe("ExtensionsManager", () => {
       return recibos;
     });
     const linha = await screen.findByTestId(`extension-local-receipt-${pendente!.id}`);
-    expect(linha).toHaveTextContent(/A conexão caiu sem confirmação/);
+    expect(linha).toHaveTextContent(/Koneksi terputus tanpa konfirmasi\. Permintaan itu disimpan dengan tanda terima; periksa statusnya sebelum mencoba lagi\./);
 
     // Outra aba reconciliou o pedido e apagou o recibo deste navegador.
     let chave = "";
@@ -414,10 +416,10 @@ describe("ExtensionsManager", () => {
     window.localStorage.removeItem(chave);
     fireEvent(window, new StorageEvent("storage", { key: chave }));
 
-    await waitFor(() => expect(screen.queryByText(/A conexão caiu sem confirmação/)).toBeNull());
+    await waitFor(() => expect(screen.queryByText(/Koneksi terputus tanpa konfirmasi\. Permintaan itu disimpan dengan tanda terima; periksa statusnya sebelum mencoba lagi\./)).toBeNull());
     // A outra aba mudou o estado do servidor: esta aba recarrega a lista em vez de
     // seguir mostrando (e permitindo mutar sobre) a de antes.
-    expect(await screen.findByText("Rotina comercial, estado reconciliado")).toBeVisible();
+    expect(await screen.findByText(textoEmIndonesio("Rotina comercial, estado reconciliado"))).toBeVisible();
     // E nada foi reenviado: o único pedido de escrita é o que caiu.
     const escritas = fetchMock.mock.calls.filter(
       ([, init]) => ((init as RequestInit | undefined)?.method ?? "GET") !== "GET",
@@ -445,11 +447,11 @@ describe("ExtensionsManager", () => {
     const user = userEvent.setup();
     renderManager();
 
-    await user.click(await screen.findByRole("switch", { name: "Ativa no CRM" }));
+    await user.click(await screen.findByRole("switch", { name: textoEmIndonesio("Aktif di CRM") }));
     await user.click(screen.getByTestId(`extension-save-${INSTALLATION}`));
 
-    expect(await screen.findByText(/O limite de extensões ativas foi atingido/)).toBeVisible();
-    expect(screen.queryByText(/Outra pessoa alterou esta extensão/)).toBeNull();
+    expect(await screen.findByText(/Batas ekstensi aktif telah tercapai\. Nonaktifkan satu sebelum mengaktifkan yang lain\./)).toBeVisible();
+    expect(screen.queryByText(/Orang lain mengubah ekstensi ini\. Kami memuat ulang nilai saat ini; tinjau sebelum menyimpannya lagi\./)).toBeNull();
   });
 
   it("extensão que ficou incompatível e segue ativa pode ser desativada, com a configuração preservada", async () => {
@@ -541,9 +543,9 @@ describe("ExtensionsManager", () => {
     renderManager();
 
     const verificar = await screen.findByTestId(`extension-operation-verify-${preparando.id}`);
-    expect(verificar).toHaveTextContent("Verificar atualização");
+    expect(verificar).toHaveTextContent(textoEmIndonesio("Periksa pembaruan"));
     expect(screen.getByTestId(`extension-operation-cancel-${preparando.id}`)).toHaveTextContent(
-      "Cancelar atualização",
+      textoEmIndonesio("Batalkan pembaruan"),
     );
     await user.click(verificar);
 
@@ -585,16 +587,16 @@ describe("ExtensionsManager", () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(json({ data: list(ORG_A, { operations: recibos }) })));
     renderManager();
 
-    expect(await screen.findByText("Atualização")).toBeVisible();
-    expect(screen.getByText("Troca de versão")).toBeVisible();
-    expect(screen.getByText("Troca desfeita")).toBeVisible();
-    expect(screen.getByText("Remoção")).toBeVisible();
+    expect(await screen.findByText(textoEmIndonesio("Pembaruan"))).toBeVisible();
+    expect(screen.getByText(textoEmIndonesio("Perubahan versi"))).toBeVisible();
+    expect(screen.getByText(textoEmIndonesio("Peralihan dibatalkan"))).toBeVisible();
+    expect(screen.getByText(textoEmIndonesio("Penghapusan"))).toBeVisible();
     expect(
-      screen.getByText("equipe-exemplo/rotina-comercial 1.0.0 → 1.1.0 · 2 organizações com ela ativa"),
+      screen.getByText(textoEmIndonesio("equipe-exemplo/rotina-comercial 1.0.0 → 1.1.0 · aktif di 2 organisasi")),
     ).toBeVisible();
-    expect(screen.getByText("equipe-exemplo/rotina-comercial@1.0.0 · 1 organização desativada")).toBeVisible();
+    expect(screen.getByText(textoEmIndonesio("equipe-exemplo/rotina-comercial@1.0.0 · 1 organisasi dinonaktifkan"))).toBeVisible();
     expect(
-      screen.getByText("equipe-exemplo/rotina-comercial 1.0.0 → 1.1.0 · 1 organização com ela ativa"),
+      screen.getByText(textoEmIndonesio("equipe-exemplo/rotina-comercial 1.0.0 → 1.1.0 · aktif di 1 organisasi")),
     ).toBeVisible();
     expect(router.refresh).not.toHaveBeenCalled();
   });
@@ -615,7 +617,7 @@ describe("ExtensionsManager", () => {
       vi.stubGlobal("fetch", fetchMock);
       renderManager();
 
-      await userEvent.click(await screen.findByText("Verificar recibo"));
+      await userEvent.click(await screen.findByText(textoEmIndonesio("Periksa tanda terima")));
 
       await waitFor(() => expect(readPendingReceipts(window.localStorage, ACTOR, ORG_A)).toEqual([]));
       expect(router.refresh).not.toHaveBeenCalled();
@@ -644,10 +646,10 @@ describe("ExtensionsManager", () => {
     renderManager();
 
     expect(await screen.findByTestId(`extension-platform-${INSTALLATION}`)).toHaveTextContent(
-      "3 organizações estão com esta extensão ativa.",
+      textoEmIndonesio("Ekstensi ini aktif di 3 organisasi."),
     );
     expect(screen.getByTestId(`extension-revert-${INSTALLATION}`)).toBeDisabled();
-    expect(screen.getByText("A versão 1.0.0 não é compatível com esta versão do CRM.")).toBeVisible();
+    expect(screen.getByText(textoEmIndonesio("Versi 1.0.0 tidak kompatibel dengan versi CRM ini."))).toBeVisible();
     expect(screen.getByTestId(`extension-remove-${INSTALLATION}`)).toBeEnabled();
   });
 
@@ -667,7 +669,7 @@ describe("ExtensionsManager", () => {
 
     await screen.findByTestId(`extension-installed-${INSTALLATION}`);
     expect(screen.queryByTestId(`extension-platform-${INSTALLATION}`)).toBeNull();
-    expect(screen.queryByText("Nesta organização")).toBeNull();
+    expect(screen.queryByText(textoEmIndonesio("Di organisasi ini"))).toBeNull();
   });
 
   it("desfazer só acontece dentro do diálogo, que diz para qual versão volta e quantas organizações estão ativas", async () => {
@@ -708,16 +710,16 @@ describe("ExtensionsManager", () => {
     await user.click(await screen.findByTestId(`extension-revert-${INSTALLATION}`));
     const dialogo = await screen.findByTestId(`extension-revert-dialog-${INSTALLATION}`);
     expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(dialogo).toHaveTextContent("Voltar Rotina comercial para a versão 1.0.0?");
-    expect(dialogo).toHaveTextContent("1 organização está com esta extensão ativa.");
-    expect(dialogo).toHaveTextContent("A versão 1.0.0 não está mais no catálogo admitido.");
+    expect(dialogo).toHaveTextContent(textoEmIndonesio("Kembalikan Rotina comercial ke versi 1.0.0?"));
+    expect(dialogo).toHaveTextContent(textoEmIndonesio("1 organisasi memiliki ekstensi ini yang aktif."));
+    expect(dialogo).toHaveTextContent(textoEmIndonesio("Versi 1.0.0 tidak lagi ada dalam katalog yang diterima."));
     await user.click(screen.getByTestId(`extension-revert-confirm-${INSTALLATION}`));
 
     await waitFor(() => expect(corpo).toEqual({ expected_installation_revision: 2 }));
     expect(destino).toContain(`/api/v1/extensions/${INSTALLATION}/revert`);
     await waitFor(() =>
       expect(toast.success).toHaveBeenCalledWith(
-        "Troca desfeita: a versão 1.0.0 voltou a valer em todas as organizações.",
+        textoEmIndonesio("Troca desfeita: a versão 1.0.0 voltou a valer em todas as organizações."),
       ),
     );
   });
@@ -745,13 +747,13 @@ describe("ExtensionsManager", () => {
 
     await user.click(await screen.findByTestId(`extension-remove-${INSTALLATION}`));
     expect(await screen.findByTestId(`extension-remove-dialog-${INSTALLATION}`)).toHaveTextContent(
-      "2 organizações com ela ativa deixam de ver os guias agora; a configuração de cada uma fica guardada.",
+      textoEmIndonesio("2 organisasi yang mengaktifkannya langsung tidak lagi melihat panduan; pengaturan masing-masing tetap disimpan."),
     );
     await user.click(screen.getByTestId(`extension-remove-confirm-${INSTALLATION}`));
 
     await waitFor(() =>
       expect(toast.warning).toHaveBeenCalledWith(
-        "A extensão mudou em outra sessão. Recarregamos o estado atual; revise antes de repetir.",
+        "Ekstensi berubah di sesi lain. Status terbaru sudah dimuat. Tinjau sebelum mencoba lagi.",
       ),
     );
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(3));
@@ -769,7 +771,7 @@ describe("ExtensionsManager", () => {
           {
             error: {
               code: "extension_removed",
-              message: "O responsável pela instalação removeu esta extensão de todas as organizações.",
+              message: "Pemilik instalasi menghapus ekstensi ini dari semua organisasi.",
             },
           },
           410,
@@ -785,12 +787,12 @@ describe("ExtensionsManager", () => {
 
     await waitFor(() =>
       expect(toast.warning).toHaveBeenCalledWith(
-        "O responsável pela instalação removeu esta extensão de todas as organizações.",
+        "Pemilik instalasi menghapus ekstensi ini dari semua organisasi.",
       ),
     );
     await waitFor(() => expect(screen.queryByTestId(`extension-remove-${INSTALLATION}`)).toBeNull());
     // Recarregou: a gestão continua de pé com a lista nova, e não virou "estado indisponível".
-    expect(await screen.findByText("Nenhuma extensão instalada")).toBeVisible();
+    expect(await screen.findByText(textoEmIndonesio("Tidak ada ekstensi yang dipasang"))).toBeVisible();
     expect(screen.queryByTestId("extensions-unavailable")).toBeNull();
     expect(screen.queryByTestId("extensions-stale")).toBeNull();
     expect(toast.error).not.toHaveBeenCalled();
@@ -821,14 +823,14 @@ describe("ExtensionsManager", () => {
     const user = userEvent.setup();
     renderManager();
 
-    await user.click(await screen.findByRole("switch", { name: "Ativa no CRM" }));
+    await user.click(await screen.findByRole("switch", { name: textoEmIndonesio("Aktif di CRM") }));
     await user.click(screen.getByTestId(`extension-save-${INSTALLATION}`));
-    expect(await screen.findByText("Configuração salva.")).toBeVisible();
+    expect(await screen.findByText(textoEmIndonesio("Konfigurasi disimpan."))).toBeVisible();
 
     // Outra sessão removeu e reinstalou: mesmo id, revisão da instalação nova.
     fireEvent(window, new Event("focus"));
     expect(await screen.findByTestId(`extension-reactivate-${INSTALLATION}`)).toBeVisible();
-    expect(screen.queryByText("Configuração salva.")).toBeNull();
+    expect(screen.queryByText(textoEmIndonesio("Konfigurasi disimpan."))).toBeNull();
   });
 
   it.each([
@@ -870,10 +872,10 @@ describe("ExtensionsManager", () => {
       const user = userEvent.setup();
       renderManager();
 
-      await user.click(await screen.findByRole("switch", { name: "Ativa no CRM" }));
+      await user.click(await screen.findByRole("switch", { name: textoEmIndonesio("Aktif di CRM") }));
       await user.click(screen.getByTestId(`extension-save-${INSTALLATION}`));
 
-      expect(await screen.findByText(mensagem)).toBeVisible();
+      expect(await screen.findByText(traduzir(mensagem, "id"))).toBeVisible();
     },
   );
 
@@ -906,7 +908,7 @@ describe("ExtensionsManager", () => {
     // DESLIGADA, que é a pré-condição do defeito — a remoção só marca vínculo ativo.
     await user.click(await screen.findByTestId(`extension-description-${INSTALLATION}`));
     await user.click(screen.getByTestId(`extension-save-${INSTALLATION}`));
-    expect(await screen.findByText("Configuração salva.")).toBeVisible();
+    expect(await screen.findByText(textoEmIndonesio("Konfigurasi disimpan."))).toBeVisible();
 
     // Removida por quem administra a instalação: esta organização nem vê o card.
     fireEvent(window, new Event("focus"));
@@ -915,7 +917,7 @@ describe("ExtensionsManager", () => {
     // Reinstalada: mesmo id, revisão nova, card novo — sem a frase da vida anterior.
     fireEvent(window, new Event("focus"));
     expect(await screen.findByTestId(`extension-installed-${INSTALLATION}`)).toBeVisible();
-    expect(screen.queryByText("Configuração salva.")).toBeNull();
+    expect(screen.queryByText(textoEmIndonesio("Konfigurasi disimpan."))).toBeNull();
   });
 
   it("a mensagem de um salvamento não atravessa a troca de organização", async () => {
@@ -934,24 +936,24 @@ describe("ExtensionsManager", () => {
     const user = userEvent.setup();
     renderManager();
 
-    await user.click(await screen.findByRole("switch", { name: "Ativa no CRM" }));
+    await user.click(await screen.findByRole("switch", { name: textoEmIndonesio("Aktif di CRM") }));
     await user.click(screen.getByTestId(`extension-save-${INSTALLATION}`));
-    expect(await screen.findByText("Configuração salva.")).toBeVisible();
+    expect(await screen.findByText(textoEmIndonesio("Konfigurasi disimpan."))).toBeVisible();
 
     fireEvent(window, new Event("focus"));
     expect(await screen.findByTestId("extensions-unavailable")).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "Tentar novamente" }));
+    await user.click(screen.getByRole("button", { name: textoEmIndonesio("Coba lagi") }));
 
     expect(await screen.findByTestId(`extension-installed-${INSTALLATION}`)).toBeVisible();
-    expect(screen.queryByText("Configuração salva.")).toBeNull();
+    expect(screen.queryByText(textoEmIndonesio("Konfigurasi disimpan."))).toBeNull();
   });
 
   it("desfazer ou configurar o que outra sessão removeu avisa fora do card e recarrega", async () => {
     const removida = {
       error: {
         code: "extension_removed",
-        message: "O responsável pela instalação removeu esta extensão de todas as organizações.",
+        message: "Pemilik instalasi menghapus ekstensi ini dari semua organisasi.",
       },
     };
     const comAnterior = list(ORG_A, {
@@ -979,13 +981,13 @@ describe("ExtensionsManager", () => {
     await waitFor(() => expect(toast.warning).toHaveBeenCalledTimes(1));
     expect(fetchMock.mock.calls.length).toBeGreaterThanOrEqual(3);
 
-    await user.click(await screen.findByRole("switch", { name: "Ativa no CRM" }));
+    await user.click(await screen.findByRole("switch", { name: textoEmIndonesio("Aktif di CRM") }));
     await user.click(screen.getByTestId(`extension-save-${INSTALLATION}`));
     await waitFor(() => expect(toast.warning).toHaveBeenCalledTimes(2));
     expect(toast.warning).toHaveBeenLastCalledWith(
-      "O responsável pela instalação removeu esta extensão de todas as organizações.",
+      "Pemilik instalasi menghapus ekstensi ini dari semua organisasi.",
     );
-    expect(await screen.findByText("Nenhuma extensão instalada")).toBeVisible();
+    expect(await screen.findByText(textoEmIndonesio("Tidak ada ekstensi yang dipasang"))).toBeVisible();
     expect(toast.error).not.toHaveBeenCalled();
   });
 
@@ -1061,12 +1063,12 @@ describe("ExtensionsManager", () => {
     const user = userEvent.setup();
     renderManager();
 
-    await user.click(await screen.findByRole("tab", { name: "Catálogo" }));
+    await user.click(await screen.findByRole("tab", { name: textoEmIndonesio("Katalog") }));
     await user.click(await screen.findByTestId("extension-install-equipe-exemplo-guia-novo-1.0.0"));
 
     await waitFor(() =>
       expect(toast.info).toHaveBeenCalledWith(
-        "O pedido foi cancelado antes de concluir. Nada foi instalado.",
+        "Pesanan dibatalkan sebelum selesai. Tidak ada yang dipasang.",
       ),
     );
     expect(toast.success).not.toHaveBeenCalled();
@@ -1117,10 +1119,10 @@ describe("ExtensionsManager", () => {
     const user = userEvent.setup();
     renderManager();
 
-    await user.click(await screen.findByRole("tab", { name: "Catálogo" }));
+    await user.click(await screen.findByRole("tab", { name: textoEmIndonesio("Katalog") }));
     await user.click(await screen.findByTestId("extension-install-equipe-exemplo-guia-novo-1.0.0"));
 
-    await waitFor(() => expect(toast.info).toHaveBeenCalledWith(motivo));
+    await waitFor(() => expect(toast.info).toHaveBeenCalledWith(traduzir(motivo, "id")));
     expect(toast.success).not.toHaveBeenCalled();
   });
 
@@ -1157,11 +1159,11 @@ describe("ExtensionsManager", () => {
     const user = userEvent.setup();
     renderManager();
 
-    await user.click(await screen.findByRole("tab", { name: "Catálogo" }));
+    await user.click(await screen.findByRole("tab", { name: textoEmIndonesio("Katalog") }));
     const identidade = "equipe-exemplo-rotina-comercial-1.1.0";
     expect(await screen.findByTestId(`extension-install-${identidade}`)).toBeDisabled();
     expect(screen.getByTestId(`extension-catalog-preparing-${identidade}`)).toHaveTextContent(
-      "Há uma preparação desta extensão em andamento.",
+      textoEmIndonesio("Persiapan ekstensi ini sedang berjalan."),
     );
   });
 
@@ -1184,7 +1186,7 @@ describe("ExtensionsManager", () => {
     renderManager();
 
     expect(await screen.findByTestId(`extension-platform-preparing-${INSTALLATION}`)).toHaveTextContent(
-      "Há uma preparação desta extensão em andamento.",
+      textoEmIndonesio("Ekstensi ini sedang disiapkan."),
     );
     expect(screen.getByTestId(`extension-revert-${INSTALLATION}`)).toBeDisabled();
     expect(screen.getByTestId(`extension-remove-${INSTALLATION}`)).toBeDisabled();
@@ -1239,11 +1241,11 @@ describe("ExtensionsManager", () => {
       // nova no estado, e a ausência do aviso de atualizar prova que as mutações estão liberadas.
       expect(await screen.findByTestId(`extension-platform-preparing-${INSTALLATION}`)).toBeVisible();
       expect(
-        screen.queryByText("Atualize o estado das extensões antes de enviar um novo pedido."),
+        screen.queryByText(textoEmIndonesio("Segarkan status ekstensi sebelum mengirim permintaan baru.")),
       ).toBeNull();
       expect(screen.getByTestId(confirmar)).toBeDisabled();
       expect(screen.getByTestId(motivo)).toHaveTextContent(
-        "Há uma preparação desta extensão em andamento.",
+        textoEmIndonesio("Ekstensi ini sedang disiapkan."),
       );
       expect(fetchMock).toHaveBeenCalledTimes(2);
     },
@@ -1291,7 +1293,7 @@ describe("ExtensionsManager", () => {
     const user = userEvent.setup();
     renderManager();
 
-    await user.click(await screen.findByRole("tab", { name: "Catálogo" }));
+    await user.click(await screen.findByRole("tab", { name: textoEmIndonesio("Katalog") }));
     await user.click(await screen.findByTestId("extension-install-equipe-exemplo-rotina-comercial-1.1.0"));
     const confirmar = "extension-install-confirm-equipe-exemplo-rotina-comercial-1.1.0";
     expect(await screen.findByTestId(confirmar)).toBeEnabled();
@@ -1301,11 +1303,11 @@ describe("ExtensionsManager", () => {
     const identidade = "equipe-exemplo-rotina-comercial-1.1.0";
     expect(await screen.findByTestId(`extension-catalog-preparing-${identidade}`)).toBeVisible();
     expect(
-      screen.queryByText("Atualize o estado das extensões antes de enviar um novo pedido."),
+      screen.queryByText(textoEmIndonesio("Segarkan status ekstensi sebelum mengirim permintaan baru.")),
     ).toBeNull();
     expect(screen.getByTestId(confirmar)).toBeDisabled();
     expect(screen.getByTestId(`extension-install-blocked-${identidade}`)).toHaveTextContent(
-      "Há uma preparação desta extensão em andamento.",
+      textoEmIndonesio("Persiapan ekstensi ini sedang berjalan."),
     );
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
@@ -1355,7 +1357,7 @@ describe("ExtensionsManager", () => {
     const user = userEvent.setup();
     renderManager();
 
-    await user.click(await screen.findByRole("tab", { name: "Catálogo" }));
+    await user.click(await screen.findByRole("tab", { name: textoEmIndonesio("Katalog") }));
     await user.click(await screen.findByTestId("extension-install-equipe-exemplo-rotina-comercial-1.1.0"));
     await user.click(
       screen.getByTestId("extension-install-confirm-equipe-exemplo-rotina-comercial-1.1.0"),
@@ -1372,9 +1374,9 @@ describe("ExtensionsManager", () => {
     expect(screen.getByTestId("extension-install-equipe-exemplo-rotina-comercial-1.2.0")).toBeDisabled();
     expect(
       screen.getByTestId("extension-catalog-preparing-equipe-exemplo-rotina-comercial-1.2.0"),
-    ).toHaveTextContent("Há uma preparação desta extensão em andamento.");
+    ).toHaveTextContent(textoEmIndonesio("Persiapan ekstensi ini sedang berjalan."));
 
-    await user.click(screen.getByRole("tab", { name: "Instaladas" }));
+    await user.click(screen.getByRole("tab", { name: textoEmIndonesio("Terpasang") }));
     expect(await screen.findByTestId(`extension-revert-${INSTALLATION}`)).toBeDisabled();
     expect(screen.getByTestId(`extension-remove-${INSTALLATION}`)).toBeDisabled();
     expect(screen.getByTestId(`extension-platform-preparing-${INSTALLATION}`)).toBeVisible();
@@ -1429,7 +1431,7 @@ describe("ExtensionsManager", () => {
     const user = userEvent.setup();
     renderManager();
 
-    await user.click(await screen.findByRole("tab", { name: "Catálogo" }));
+    await user.click(await screen.findByRole("tab", { name: textoEmIndonesio("Katalog") }));
     await user.click(await screen.findByTestId("extension-install-equipe-exemplo-rotina-comercial-1.1.0"));
     await user.click(
       screen.getByTestId("extension-install-confirm-equipe-exemplo-rotina-comercial-1.1.0"),
@@ -1438,12 +1440,12 @@ describe("ExtensionsManager", () => {
 
     await waitFor(() =>
       expect(toast.success).toHaveBeenCalledWith(
-        "Preparação cancelada. Este pedido não instalará a extensão.",
+        "Persiapan dibatalkan. Permintaan ini tidak akan memasang ekstensi.",
       ),
     );
     const botao = screen.getByTestId("extension-install-equipe-exemplo-rotina-comercial-1.1.0");
     expect(botao).toBeDisabled();
-    expect(botao).toHaveTextContent("Preparando…");
+    expect(botao).toHaveTextContent(textoEmIndonesio("Menyiapkan…"));
   });
 
   it("pedido de outro responsável pela instalação não oferece retomar, só cancelar", async () => {
@@ -1471,7 +1473,7 @@ describe("ExtensionsManager", () => {
     renderManager();
 
     expect(await screen.findByTestId(`extension-local-receipt-${RECEIPT.id}`)).toHaveTextContent(
-      "Remoção da instalação · equipe-exemplo/rotina-comercial@1.1.0",
+      textoEmIndonesio("Penghapusan dari instalasi · equipe-exemplo/rotina-comercial@1.1.0"),
     );
   });
 
@@ -1489,7 +1491,7 @@ describe("ExtensionsManager", () => {
     renderManager();
 
     expect(await screen.findByTestId(`extension-local-receipt-${RECEIPT.id}`)).toHaveTextContent(
-      `${titulo}${RECEIPT.label}`,
+      textoEmIndonesio(`${traduzir(titulo.trim().replace(/ ·$/, ""), "id")} · ${RECEIPT.label}`),
     );
   });
 
@@ -1509,15 +1511,15 @@ describe("ExtensionsManager", () => {
     renderManager();
 
     const cancelar = await screen.findByTestId(`extension-operation-cancel-${preparando.id}`);
-    expect(cancelar).toHaveTextContent("Cancelar troca de versão");
+    expect(cancelar).toHaveTextContent(textoEmIndonesio("Batalkan perubahan versi"));
     expect(screen.getByTestId(`extension-operation-verify-${preparando.id}`)).toHaveTextContent(
-      "Verificar troca de versão",
+      textoEmIndonesio("Periksa pergantian versi"),
     );
     await user.click(cancelar);
 
     await waitFor(() =>
       expect(toast.success).toHaveBeenCalledWith(
-        "Troca de versão cancelada. A versão instalada continua a mesma.",
+        "Peralihan versi dibatalkan. Versi yang diinstal tetap sama.",
       ),
     );
   });
@@ -1544,7 +1546,7 @@ describe("ExtensionsManager", () => {
     await user.click(await screen.findByTestId(`extension-operation-cancel-${preparando.id}`));
 
     const chamado = status === "cancelled" ? toast.success : toast.info;
-    await waitFor(() => expect(chamado).toHaveBeenCalledWith(texto));
+    await waitFor(() => expect(chamado).toHaveBeenCalledWith(traduzir(texto, "id")));
   });
 
   it.each([
@@ -1567,7 +1569,7 @@ describe("ExtensionsManager", () => {
 
     await user.click(await screen.findByTestId(`extension-operation-cancel-${preparando.id}`));
 
-    await waitFor(() => expect(toast.info).toHaveBeenCalledWith(texto));
+    await waitFor(() => expect(toast.info).toHaveBeenCalledWith(traduzir(texto, "id")));
     expect(toast.success).not.toHaveBeenCalled();
   });
 
@@ -1588,8 +1590,8 @@ describe("ExtensionsManager", () => {
     renderManager();
 
     const aviso = await screen.findByTestId(`extension-reactivate-${INSTALLATION}`);
-    expect(aviso).toHaveTextContent("A versão reinstalada não pode ser ativada");
-    expect(aviso).not.toHaveTextContent("para ativar de novo");
+    expect(aviso).toHaveTextContent(textoEmIndonesio("Versi yang diinstal ulang tidak dapat diaktifkan"));
+    expect(aviso).not.toHaveTextContent(textoEmIndonesio("untuk mengaktifkan lagi"));
   });
 
   it("um desfazer com nenhuma organização ativa ainda mostra a contagem", async () => {
@@ -1602,7 +1604,7 @@ describe("ExtensionsManager", () => {
     renderManager();
 
     expect(
-      await screen.findByText("equipe-exemplo/rotina-comercial 1.1.0 → 1.0.0 · nenhuma organização com ela ativa"),
+      await screen.findByText(textoEmIndonesio("equipe-exemplo/rotina-comercial 1.1.0 → 1.0.0 · tidak aktif di organisasi mana pun")),
     ).toBeVisible();
   });
 
@@ -1622,8 +1624,8 @@ describe("ExtensionsManager", () => {
     renderManager();
 
     const aviso = await screen.findByTestId(`extension-reactivate-${INSTALLATION}`);
-    expect(aviso).toHaveTextContent("A versão reinstalada não pode ser ativada");
-    expect(aviso).not.toHaveTextContent("Ative de novo");
+    expect(aviso).toHaveTextContent(textoEmIndonesio("Versi yang diinstal ulang tidak dapat diaktifkan"));
+    expect(aviso).not.toHaveTextContent(textoEmIndonesio("Aktifkan lagi"));
   });
 
   it("o diálogo do catálogo fecha quando outra sessão muda a instalação, em vez de confirmar sobre o estado novo", async () => {
@@ -1662,7 +1664,7 @@ describe("ExtensionsManager", () => {
     const user = userEvent.setup();
     renderManager();
 
-    await user.click(await screen.findByRole("tab", { name: "Catálogo" }));
+    await user.click(await screen.findByRole("tab", { name: textoEmIndonesio("Katalog") }));
     const identidade = "equipe-exemplo-rotina-comercial-1.1.0";
     await user.click(await screen.findByTestId(`extension-install-${identidade}`));
     expect(await screen.findByTestId(`extension-install-dialog-${identidade}`)).toBeVisible();
@@ -1693,13 +1695,13 @@ describe("ExtensionsManager", () => {
     renderManager();
 
     const removida = await screen.findByTestId(`extension-installed-${REMOVIDA}`);
-    expect(removida).toHaveTextContent("Removida");
+    expect(removida).toHaveTextContent(textoEmIndonesio("Dihapus"));
     expect(screen.getByTestId(`extension-removed-${REMOVIDA}`)).toHaveTextContent(
-      /O responsável pela instalação removeu esta extensão em .+\. Os guias saíram de todas as organizações/,
+      /Penanggung jawab instalasi menghapus ekstensi ini pada .*\. Panduannya dihapus dari semua organisasi, sedangkan pengaturan organisasi ini tetap tersimpan\./,
     );
     expect(screen.queryByTestId(`extension-save-${REMOVIDA}`)).toBeNull();
     expect(screen.getByTestId(`extension-reactivate-${INSTALLATION}`)).toHaveTextContent(
-      /Estava ativa até ser removida da instalação em .+\. Ative de novo para voltar a mostrar os guias\./,
+      /Itu aktif sampai dihapus dari instalasi di .*\. Aktifkan lagi untuk menampilkan panduan lagi\./,
     );
   });
 
@@ -1749,13 +1751,13 @@ describe("ExtensionsManager", () => {
     const user = userEvent.setup();
     renderManager();
 
-    await user.click(await screen.findByRole("tab", { name: "Catálogo" }));
+    await user.click(await screen.findByRole("tab", { name: textoEmIndonesio("Katalog") }));
     const identidade = "equipe-exemplo-rotina-comercial-1.1.0";
     const botao = await screen.findByTestId(`extension-install-${identidade}`);
-    expect(botao).toHaveTextContent("Atualizar para 1.1.0");
+    expect(botao).toHaveTextContent(textoEmIndonesio("Perbarui ke 1.1.0"));
     await user.click(botao);
     expect(await screen.findByTestId(`extension-install-dialog-${identidade}`)).toHaveTextContent(
-      "1 organização tem esta extensão ativa e continua com ela ativa, com a configuração de hoje.",
+      textoEmIndonesio("1 organisasi memiliki ekstensi ini yang aktif dan terus mengaktifkannya, dengan konfigurasi saat ini."),
     );
     expect(fetchMock).toHaveBeenCalledTimes(1);
     await user.click(screen.getByTestId(`extension-install-confirm-${identidade}`));
@@ -1771,7 +1773,7 @@ describe("ExtensionsManager", () => {
     );
     await waitFor(() =>
       expect(toast.success).toHaveBeenCalledWith(
-        "Extensão atualizada. As organizações que a usavam continuam com ela ativa.",
+        "Ekstensi diperbarui. Ekstensi tetap aktif di organisasi yang sudah memakainya.",
       ),
     );
   });
@@ -1807,7 +1809,7 @@ describe("ExtensionsManager", () => {
     vi.stubGlobal("fetch", fetchMock);
     renderManager();
 
-    await userEvent.click(await screen.findByText("Verificar recibo"));
+    await userEvent.click(await screen.findByText(textoEmIndonesio("Periksa tanda terima")));
 
     await waitFor(() => expect(readPendingReceipts(window.localStorage, ACTOR, ORG_A)).toEqual([]));
   });
@@ -1822,7 +1824,7 @@ describe("ExtensionsManager", () => {
     vi.stubGlobal("fetch", fetchMock);
     renderManager();
 
-    await userEvent.click(await screen.findByText("Verificar recibo"));
+    await userEvent.click(await screen.findByText(textoEmIndonesio("Periksa tanda terima")));
 
     await waitFor(() => expect(readPendingReceipts(window.localStorage, ACTOR, ORG_A)).toEqual([]));
   });

@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * A CENTRAL DE AVISOS NÃO DIZ A QUEM NÃO A ALCANÇA QUE NÃO HÁ AVISO NENHUM
  * (issue #3147).
@@ -108,10 +109,10 @@ describe("a Central de avisos não mente para quem não a alcança", () => {
     await waitFor(() => expect(espiao.get).toHaveBeenCalledTimes(1));
     expect(espiao.get.mock.calls[0]?.[0]).toContain("/api/v1/ai/inbox");
 
-    expect(await screen.findByText(FRASE_FALSA)).toBeVisible();
-    expect(screen.getByText(EXPLICACAO_DO_ESTADO_VAZIO)).toBeVisible();
+    expect(await screen.findByText(textoEmIndonesio(FRASE_FALSA))).toBeVisible();
+    expect(screen.getByText(textoEmIndonesio(EXPLICACAO_DO_ESTADO_VAZIO))).toBeVisible();
     expect(
-      screen.queryByText(FRASE_VERDADEIRA),
+      screen.queryByText(textoEmIndonesio(FRASE_VERDADEIRA)),
       "a frase feita para quem NÃO alcança apareceu para quem alcança",
     ).toBeNull();
   });
@@ -119,13 +120,13 @@ describe("a Central de avisos não mente para quem não a alcança", () => {
   it("viewer (rank abaixo do mínimo) NÃO lê 'Nenhum aviso em aberto'", async () => {
     montar("viewer");
 
-    expect(await screen.findByText(FRASE_VERDADEIRA)).toBeVisible();
+    expect(await screen.findByText(textoEmIndonesio(FRASE_VERDADEIRA))).toBeVisible();
     expect(
-      screen.queryByText(FRASE_FALSA),
+      screen.queryByText(textoEmIndonesio(FRASE_FALSA)),
       "a tela afirmou que não há aviso aberto para quem não pode ver aviso nenhum",
     ).toBeNull();
-    expect(screen.queryByText("Nenhum aviso resolvido")).toBeNull();
-    expect(screen.queryByText(EXPLICACAO_DO_ESTADO_VAZIO)).toBeNull();
+    expect(screen.queryByText(textoEmIndonesio("Tidak ada notifikasi yang terselesaikan"))).toBeNull();
+    expect(screen.queryByText(textoEmIndonesio(EXPLICACAO_DO_ESTADO_VAZIO))).toBeNull();
     // Sem abas: as duas mostrariam a mesma frase, porque não há lista a alternar
     // (a leitura está desabilitada). Controle que não controla nada é a mesma
     // família do defeito — a tela oferecendo o que ela não faz.

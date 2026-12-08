@@ -1,3 +1,5 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
+import { nomeEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * Central de Conexões — o que a tela PROMETE antes de uma ação irreversível.
  *
@@ -98,7 +100,11 @@ beforeEach(() => {
   listagem.isError = false;
   listagem.schemaOutdated = false;
 });
-afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
 
 describe("listagem que falhou não vira 'primeira instalação'", () => {
   it("erro de carregamento aparece como erro, e não como zero número", () => {
@@ -107,10 +113,20 @@ describe("listagem que falhou não vira 'primeira instalação'", () => {
 
     render(wrap(<ConnectionsClient wahaConfigured />));
 
-    expect(screen.getByText("Não foi possível carregar seus números.")).toBeInTheDocument();
-    expect(screen.getByText(/esta lista não está mostrando o que existe/)).toBeInTheDocument();
-    expect(screen.queryByText(/Conecte seu primeiro número/)).not.toBeInTheDocument();
-    expect(screen.queryByText(/Nenhum número conectado ainda/)).not.toBeInTheDocument();
+    expect(
+      screen.getByText(textoEmIndonesio("Tidak dapat memuat nomor kamu.")),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(nomeEmIndonesio(/esta lista não está mostrando o que existe/)),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText(
+        new RegExp("Hubungkan nomor pertama kamu ke WhatsApp untuk mulai menjawab\\.", ""),
+      ),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByText(nomeEmIndonesio(/Nenhum número conectado ainda/)),
+    ).not.toBeInTheDocument();
   });
 
   it("org realmente sem número continua vendo o convite de primeira conexão", () => {
@@ -118,7 +134,11 @@ describe("listagem que falhou não vira 'primeira instalação'", () => {
 
     render(wrap(<ConnectionsClient wahaConfigured />));
 
-    expect(screen.getByText(/Conecte seu primeiro número/)).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        new RegExp("Hubungkan nomor pertama kamu ke WhatsApp untuk mulai menjawab\\.", ""),
+      ),
+    ).toBeInTheDocument();
   });
 
   it("banco sem a migration: avisa que canal excluído volta à lista", () => {
@@ -126,7 +146,9 @@ describe("listagem que falhou não vira 'primeira instalação'", () => {
 
     render(wrap(<ConnectionsClient wahaConfigured />));
 
-    expect(screen.getByText(/continua aparecendo nesta lista/)).toBeInTheDocument();
+    expect(
+      screen.getByText(nomeEmIndonesio(/continua aparecendo nesta lista/)),
+    ).toBeInTheDocument();
   });
 
   it("bolinha da sidebar não diz 'Nenhuma conexão' quando a lista falhou", () => {
@@ -135,7 +157,9 @@ describe("listagem que falhou não vira 'primeira instalação'", () => {
 
     render(wrap(<ConnectionHealthDot />));
 
-    expect(screen.getByLabelText("Não foi possível verificar as conexões")).toBeInTheDocument();
+    expect(
+      screen.getByLabelText(textoEmIndonesio("Tidak dapat memeriksa koneksi")),
+    ).toBeInTheDocument();
   });
 });
 
@@ -143,7 +167,7 @@ describe("Excluir sem o serviço de WhatsApp ativo", () => {
   it("fica desabilitado para o número pareado por QR, dizendo por quê", () => {
     render(wrap(<ConnectionsClient wahaConfigured={false} />));
 
-    const botao = screen.getByRole("button", { name: /^Excluir Vendas — indisponível/ });
+    const botao = screen.getByRole("button", { name: /^Hapus Vendas — tidak tersedia/ });
     expect(botao).toBeDisabled();
   });
 
@@ -152,7 +176,7 @@ describe("Excluir sem o serviço de WhatsApp ativo", () => {
 
     render(wrap(<ConnectionsClient wahaConfigured={false} />));
 
-    expect(screen.getByRole("button", { name: "Excluir Oficial" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Hapus Oficial" })).toBeEnabled();
   });
 });
 
@@ -168,15 +192,17 @@ describe("Reconectar não é oferecido a quem não vive no transporte", () => {
 
     render(wrap(<ConnectionsClient wahaConfigured />));
 
-    expect(screen.queryByRole("button", { name: /Reconectar/ })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: new RegExp("Hubungkan ulang", "") }),
+    ).not.toBeInTheDocument();
     // Não-vacuidade: o card É o do canal oficial, e as ações dele continuam lá.
-    expect(screen.getByRole("button", { name: "Excluir Oficial" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Hapus Oficial" })).toBeInTheDocument();
   });
 
   it("número pareado por QR continua recebendo o botão", () => {
     render(wrap(<ConnectionsClient wahaConfigured />));
 
-    expect(screen.getByRole("button", { name: /Reconectar/ })).toBeEnabled();
+    expect(screen.getByRole("button", { name: new RegExp("Hubungkan ulang", "") })).toBeEnabled();
   });
 });
 
@@ -185,18 +211,20 @@ describe("diálogo de exclusão diz a verdade antes do clique", () => {
     getMock.mockResolvedValue({ data: { deletion_impact: IMPACTO_ARQUIVA } });
 
     render(wrap(<ConnectionsClient wahaConfigured />));
-    fireEvent.click(screen.getByRole("button", { name: "Excluir Vendas" }));
+    fireEvent.click(screen.getByRole("button", { name: "Hapus Vendas" }));
 
     await waitFor(() =>
       expect(getMock).toHaveBeenCalledWith("/api/v1/channel-sessions/canal-1?impact=1"),
     );
-    expect(await screen.findByText("Continua no inbox: 12 conversas e 340 mensagens.")).toBeInTheDocument();
     expect(
-      screen.getByText("Fica salvo, mas sem número — para de atender: 1 roteador de IA."),
+      await screen.findByText("Tetap di inbox: 12 percakapan dan 340 pesan."),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("Tersimpan, tetapi tanpa nomor — berhenti melayani: 1 router AI."),
     ).toBeInTheDocument();
     // A promessa antiga: valia só para o número pareado por QR, e mesmo nele
     // dizia que "só o canal é removido".
-    expect(screen.queryByText(/escanear o QR de novo/)).not.toBeInTheDocument();
+    expect(screen.queryByText(nomeEmIndonesio(/escanear o QR de novo/))).not.toBeInTheDocument();
     expect(screen.queryByText(/só o canal é removido/)).not.toBeInTheDocument();
   });
 
@@ -204,21 +232,30 @@ describe("diálogo de exclusão diz a verdade antes do clique", () => {
     getMock.mockReturnValue(new Promise(() => {}));
 
     render(wrap(<ConnectionsClient wahaConfigured />));
-    fireEvent.click(screen.getByRole("button", { name: "Excluir Vendas" }));
+    fireEvent.click(screen.getByRole("button", { name: "Hapus Vendas" }));
 
-    const confirmar = await screen.findByRole("button", { name: "Excluir" });
+    const confirmar = await screen.findByRole("button", { name: textoEmIndonesio("Hapus") });
     expect(confirmar).toBeDisabled();
-    expect(screen.getByText(/Verificando o que está ligado/)).toBeInTheDocument();
+    expect(
+      screen.getByText(new RegExp("Memeriksa apa yang ditautkan ke nomor ini…", "")),
+    ).toBeInTheDocument();
   });
 
   it("preflight que falhou não vira promessa: admite que não sabe", async () => {
     getMock.mockRejectedValue(new Error("500"));
 
     render(wrap(<ConnectionsClient wahaConfigured />));
-    fireEvent.click(screen.getByRole("button", { name: "Excluir Vendas" }));
+    fireEvent.click(screen.getByRole("button", { name: "Hapus Vendas" }));
 
-    expect(await screen.findByText(/Não foi possível verificar o que está ligado/)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Excluir" })).toBeEnabled();
+    expect(
+      await screen.findByText(
+        new RegExp(
+          "Data yang terhubung ke nomor ini belum bisa diperiksa\\. Kamu tetap bisa menghapusnya\\. Server akan menentukan apakah nomor dihapus atau diarsipkan, dan menyimpan riwayat yang ada\\.",
+          "",
+        ),
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: textoEmIndonesio("Hapus") })).toBeEnabled();
   });
 
   it("confirmar usa o impacto que o DELETE devolve para contar a conversa preservada", async () => {
@@ -228,16 +265,14 @@ describe("diálogo de exclusão diz a verdade antes do clique", () => {
     });
 
     render(wrap(<ConnectionsClient wahaConfigured />));
-    fireEvent.click(screen.getByRole("button", { name: "Excluir Vendas" }));
-    fireEvent.click(await screen.findByRole("button", { name: "Excluir" }));
+    fireEvent.click(screen.getByRole("button", { name: "Hapus Vendas" }));
+    fireEvent.click(await screen.findByRole("button", { name: textoEmIndonesio("Hapus") }));
 
     await waitFor(() =>
       expect(deleteMock).toHaveBeenCalledWith("/api/v1/channel-sessions/canal-1"),
     );
     await waitFor(() =>
-      expect(toastSuccess).toHaveBeenCalledWith(
-        "Canal removido. 12 conversas continuam no inbox.",
-      ),
+      expect(toastSuccess).toHaveBeenCalledWith("Kanal dihapus. 12 percakapan tetap di inbox."),
     );
   });
 });
@@ -300,24 +335,32 @@ describe("frasesDoImpacto", () => {
   });
 });
 
-
 describe("copiar detalhes de conexão no self-host HTTP", () => {
-  it.each([true, false])("fallback execCommand=%s dá feedback e preserva detalhe", async (copied) => {
-    listagem.data = [];
-    getMock.mockResolvedValue({ data: { channels: [], members: [] } });
-    postMock.mockRejectedValue(new ApiError(502, "connection_repair_required", { operation: "start" }, "request-owned"));
-    vi.stubGlobal("navigator", {});
-    document.execCommand = vi.fn().mockReturnValue(copied);
-    render(wrap(<ConnectionsClient wahaConfigured />));
-    fireEvent.click(screen.getByRole("button", { name: "Conectar novo WhatsApp" }));
-    const details = await screen.findByText(/request-owned/);
-    fireEvent.click(screen.getByText("Detalhes para suporte"));
-    fireEvent.click(screen.getByRole("button", { name: "Copiar detalhes" }));
-    await waitFor(() => expect(document.execCommand).toHaveBeenCalledWith("copy"));
-    await waitFor(() => expect(copied ? toastSuccess : toastError).toHaveBeenCalledWith(
-      copied ? "Copiado!" : "Não foi possível copiar. Selecione e copie manualmente.",
-    ));
-    expect(details).toHaveTextContent("connection_repair_required");
-    expect(details).toHaveTextContent("request-owned");
-  });
+  it.each([true, false])(
+    "fallback execCommand=%s dá feedback e preserva detalhe",
+    async (copied) => {
+      listagem.data = [];
+      getMock.mockResolvedValue({ data: { channels: [], members: [] } });
+      postMock.mockRejectedValue(
+        new ApiError(502, "connection_repair_required", { operation: "start" }, "request-owned"),
+      );
+      vi.stubGlobal("navigator", {});
+      document.execCommand = vi.fn().mockReturnValue(copied);
+      render(wrap(<ConnectionsClient wahaConfigured />));
+      fireEvent.click(
+        screen.getByRole("button", { name: textoEmIndonesio("Hubungkan WhatsApp baru") }),
+      );
+      const details = await screen.findByText(/request-owned/);
+      fireEvent.click(screen.getByText(textoEmIndonesio("Detail untuk dukungan")));
+      fireEvent.click(screen.getByRole("button", { name: textoEmIndonesio("Salin detail") }));
+      await waitFor(() => expect(document.execCommand).toHaveBeenCalledWith("copy"));
+      await waitFor(() =>
+        expect(copied ? toastSuccess : toastError).toHaveBeenCalledWith(
+          copied ? "Disalin!" : "Tidak dapat menyalin. Pilih dan salin secara manual.",
+        ),
+      );
+      expect(details).toHaveTextContent(textoEmIndonesio("connection_repair_required"));
+      expect(details).toHaveTextContent(textoEmIndonesio("request-owned"));
+    },
+  );
 });

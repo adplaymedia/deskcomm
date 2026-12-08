@@ -65,7 +65,7 @@ function abrir(qtd: number) {
 
 const escolher = (...files: File[]) =>
   fireEvent.change(document.getElementById("tpl-midias")!, { target: { files } });
-const salvar = () => fireEvent.click(screen.getByRole("button", { name: /^salvar$/i }));
+const salvar = () => fireEvent.click(screen.getByRole("button", { name: new RegExp("^Simpan$", "i") }));
 
 beforeEach(() => {
   h.ordem = [];
@@ -78,7 +78,7 @@ describe("edição das imagens da resposta rápida (#2526)", () => {
     abrir(5);
     h.upload.mockResolvedValue([midia(2), midia(3), midia(4), midia(5), midia(6)]);
 
-    fireEvent.click(screen.getAllByRole("button", { name: /remover imagem/i })[0]!);
+    fireEvent.click(screen.getAllByRole("button", { name: new RegExp("Hapus gambar", "i") })[0]!);
     escolher(png("nova.png"));
     salvar();
 
@@ -96,7 +96,7 @@ describe("edição das imagens da resposta rápida (#2526)", () => {
       .mockRejectedValueOnce(new Error("upload_failed"))
       .mockResolvedValueOnce([midia(2), midia(7), midia(8)]);
 
-    fireEvent.click(screen.getAllByRole("button", { name: /remover imagem/i })[0]!);
+    fireEvent.click(screen.getAllByRole("button", { name: new RegExp("Hapus gambar", "i") })[0]!);
     escolher(png("a.png"), png("b.png"));
     salvar();
     await waitFor(() => expect(h.ordem).toEqual(["patch", "upload:a.png", "upload:b.png"]));

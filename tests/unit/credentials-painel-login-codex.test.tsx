@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * O PAINEL DE LOGIN DO CODEX MUDA DE LUGAR — e a conta vira DA EMPRESA.
  *
@@ -34,11 +35,11 @@ describe("o painel de conexão da empresa", () => {
     );
     expect(screen.getByTestId("painel-login-codex")).toBeTruthy();
     expect(screen.getByTestId("aviso-login-codex").textContent).toContain(
-      "termos e limites de uso da assinatura",
+      textoEmIndonesio("termos e limites de uso da assinatura"),
     );
-    expect(screen.getByLabelText("Endereço em que o navegador parou")).toBeTruthy();
+    expect(screen.getByLabelText(textoEmIndonesio("Alamat tempat browser berhenti"))).toBeTruthy();
     expect(screen.getByTestId("estado-login-codex").textContent).toContain(
-      "Nenhuma conta conectada nesta empresa ainda.",
+      textoEmIndonesio("Belum ada akun yang terhubung di perusahaan ini."),
     );
     cleanup();
   });
@@ -48,9 +49,9 @@ describe("o painel de conexão da empresa", () => {
       <PainelDeLoginCodex url="u" codeVerifier={"v".repeat(60)} conectado={true} validada={true} siwcAutorizado={true} />,
     );
     expect(screen.getByTestId("estado-login-codex").textContent).toContain(
-      "Conta conectada nesta empresa",
+      textoEmIndonesio("Conta conectada nesta empresa"),
     );
-    expect(screen.getByRole("button", { name: "Desconectar" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: textoEmIndonesio("Putuskan") })).toBeTruthy();
     cleanup();
   });
 
@@ -59,7 +60,7 @@ describe("o painel de conexão da empresa", () => {
       <PainelDeLoginCodex url="u" codeVerifier={"v".repeat(60)} conectado={true} validada={true} siwcAutorizado={false} />,
     );
     expect(screen.getByTestId("estado-login-codex").textContent).toContain(
-      "ainda não autorizou o uso do plano ChatGPT",
+      textoEmIndonesio("ainda não autorizou o uso do plano ChatGPT"),
     );
     cleanup();
   });
@@ -68,13 +69,13 @@ describe("o painel de conexão da empresa", () => {
     render(
       <PainelDeLoginCodex url="u" codeVerifier={"v".repeat(60)} conectado={true} validada={true} siwcAutorizado={true} />,
     );
-    await userEvent.type(screen.getByLabelText("Endereço em que o navegador parou"), "abc");
-    await userEvent.click(screen.getByRole("button", { name: "Conectar" }));
+    await userEvent.type(screen.getByLabelText(textoEmIndonesio("Alamat tempat browser berhenti")), "abc");
+    await userEvent.click(screen.getByRole("button", { name: textoEmIndonesio("Hubungkan") }));
     await vi.waitFor(() => expect(conectar).toHaveBeenCalled());
     const chamada = conectar.mock.calls[0]![0] as { codeVerifier: string };
     expect(chamada.codeVerifier).toHaveLength(60);
 
-    await userEvent.click(screen.getByRole("button", { name: "Desconectar" }));
+    await userEvent.click(screen.getByRole("button", { name: textoEmIndonesio("Putuskan") }));
     await vi.waitFor(() => expect(desconectar).toHaveBeenCalled());
     cleanup();
   });

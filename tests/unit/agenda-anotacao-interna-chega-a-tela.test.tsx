@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 import { readFileSync } from "node:fs";
 
 import { cleanup, render, screen } from "@testing-library/react";
@@ -101,12 +102,12 @@ describe("a anotação interna do compromisso chega à tela de quem atende", () 
     api.get.mockResolvedValue({ data: { ...compromisso, notes: ANOTACAO } });
     abrir();
     const bloco = await screen.findByTestId("compromisso-anotacao");
-    expect(bloco.textContent).toContain("Reunião — Clalber / Cloudtracking / SaaS / De 71 a 100 mil");
+    expect(bloco.textContent).toContain(textoEmIndonesio("Reunião — Clalber / Cloudtracking / SaaS / De 71 a 100 mil"));
     // As duas quebras de linha sobrevivem: o resumo é lido, não embaralhado.
-    expect(bloco.textContent).toContain("Decisor: o próprio Clalber");
+    expect(bloco.textContent).toContain(textoEmIndonesio("Decisor: o próprio Clalber"));
     // Com rótulo, e não o texto solto: a observação publicável pode estar logo
     // acima, e sem rótulo ninguém sabe qual das duas é interna.
-    expect(bloco.textContent).toContain("Anotação");
+    expect(bloco.textContent).toContain(textoEmIndonesio("Catatan"));
   });
 
   it("sem anotação, o painel não inventa um rótulo órfão", async () => {

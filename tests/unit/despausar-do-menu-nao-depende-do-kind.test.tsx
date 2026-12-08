@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * O "DESPAUSAR" DO MENU DA LISTA NÃO PODE DEPENDER DO `kind` (issue #1141).
  *
@@ -118,7 +119,7 @@ async function abrirMenu(over: Partial<AgentRow>) {
       <AgentRowMenu agent={{ ...AGENTE, ...over } as AgentRow} />
     </IdiomaProvider>,
   );
-  await user.click(screen.getByRole("button", { name: "Menu de ações" }));
+  await user.click(screen.getByRole("button", { name: textoEmIndonesio("Menu tindakan") }));
   return user;
 }
 
@@ -142,7 +143,7 @@ describe("menu do agente — Despausar na lista (issue #1141)", () => {
       paused_at: "2026-09-10T12:00:00Z",
     });
 
-    const item = await screen.findByRole("menuitem", { name: "Despausar" });
+    const item = await screen.findByRole("menuitem", { name: textoEmIndonesio("Lanjutkan") });
     expect(estaBloqueado(item)).toBe(false);
 
     await user.click(item);
@@ -165,7 +166,7 @@ describe("menu do agente — Despausar na lista (issue #1141)", () => {
       paused_at: "2026-09-10T12:00:00Z",
     });
 
-    const item = await screen.findByRole("menuitem", { name: "Despausar" });
+    const item = await screen.findByRole("menuitem", { name: textoEmIndonesio("Lanjutkan") });
     expect(estaBloqueado(item)).toBe(false);
 
     await user.click(item);
@@ -183,7 +184,7 @@ describe("menu do agente — Despausar na lista (issue #1141)", () => {
       paused_at: "2026-09-10T12:00:00Z",
     });
 
-    const item = await screen.findByRole("menuitem", { name: "Despausar" });
+    const item = await screen.findByRole("menuitem", { name: textoEmIndonesio("Lanjutkan") });
     expect(estaBloqueado(item)).toBe(false);
 
     await user.click(item);
@@ -195,8 +196,8 @@ describe("menu do agente — Despausar na lista (issue #1141)", () => {
     // bloqueado de verdade: sem ele, "não está bloqueado" poderia estar medindo o nada.
     const user = await abrirMenu({ archived_at: "2026-09-01T00:00:00Z" });
 
-    const pausarItem = await screen.findByRole("menuitem", { name: "Pausar" });
-    const arquivarItem = await screen.findByRole("menuitem", { name: "Arquivar" });
+    const pausarItem = await screen.findByRole("menuitem", { name: textoEmIndonesio("Jeda") });
+    const arquivarItem = await screen.findByRole("menuitem", { name: textoEmIndonesio("Arsipkan") });
     expect(estaBloqueado(pausarItem)).toBe(true);
     expect(estaBloqueado(arquivarItem)).toBe(true);
 
@@ -208,7 +209,7 @@ describe("menu do agente — Despausar na lista (issue #1141)", () => {
   it("CONTROLE: mcp_agent ativo pausa pela lista — o par Pausar/Despausar ficou simétrico", async () => {
     const user = await abrirMenu({ kind: "mcp_agent", published_version_id: "v7", paused_at: null });
 
-    const item = await screen.findByRole("menuitem", { name: "Pausar" });
+    const item = await screen.findByRole("menuitem", { name: textoEmIndonesio("Jeda") });
     expect(estaBloqueado(item)).toBe(false);
 
     await user.click(item);

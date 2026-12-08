@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
@@ -34,9 +35,9 @@ describe("seletor de modelo mostra por que a lista não veio", () => {
     renderizar("openai-assinatura");
 
     const aviso = await screen.findByRole("alert");
-    expect(aviso.textContent).toContain("A conta continua conectada");
-    expect(aviso.textContent).toContain("(http_403)");
-    expect(screen.getByRole("textbox", { name: "Modelo" })).toBeTruthy();
+    expect(aviso.textContent).toContain(textoEmIndonesio("A conta continua conectada"));
+    expect(aviso.textContent).toContain(textoEmIndonesio("(http_403)"));
+    expect(screen.getByRole("textbox", { name: textoEmIndonesio("Model") })).toBeTruthy();
   });
 
   it("409 da assinatura: pede para conectar em IA › Credenciais", async () => {
@@ -46,7 +47,9 @@ describe("seletor de modelo mostra por que a lista não veio", () => {
     renderizar("openai-assinatura");
 
     const aviso = await screen.findByRole("alert");
-    expect(aviso.textContent).toContain("Conecte a assinatura do ChatGPT em IA › Credenciais");
+    expect(aviso.textContent).toContain(
+      textoEmIndonesio("Conecte a assinatura do ChatGPT em IA › Credenciais"),
+    );
   });
 
   it("falha de outro provedor: avisa sem falar de assinatura", async () => {
@@ -56,7 +59,9 @@ describe("seletor de modelo mostra por que a lista não veio", () => {
     renderizar("openrouter");
 
     const aviso = await screen.findByRole("alert");
-    expect(aviso.textContent).toContain("Não consegui carregar a lista de modelos");
+    expect(aviso.textContent).toContain(
+      textoEmIndonesio("Não consegui carregar a lista de modelos"),
+    );
     expect(aviso.textContent).not.toContain("assinatura");
   });
 
@@ -64,7 +69,7 @@ describe("seletor de modelo mostra por que a lista não veio", () => {
     vi.mocked(apiClient.get).mockResolvedValue({ data: { models: [] } });
     renderizar("openrouter");
 
-    await screen.findByRole("textbox", { name: "Modelo" });
+    await screen.findByRole("textbox", { name: textoEmIndonesio("Model") });
     expect(screen.queryByRole("alert")).toBeNull();
   });
 });

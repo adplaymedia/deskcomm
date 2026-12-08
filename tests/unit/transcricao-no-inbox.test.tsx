@@ -1,3 +1,5 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
+import { nomeEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
@@ -55,9 +57,9 @@ const audio = (over: Partial<Message>, agora = CHEGADA + 30_000) =>
 describe("Transcrição do áudio no balão do Inbox (#2133)", () => {
   it("derived pronto mostra a transcrição, identificada, abaixo do player", () => {
     audio({ media_derived_status: "ready", media_derived_text: "  quero agendar amanhã  " });
-    expect(screen.getByTestId("transcricao-de-audio")).toHaveTextContent("quero agendar amanhã");
-    expect(screen.getByTestId("rotulo-transcricao")).toHaveTextContent("Transcrição");
-    const player = screen.getByRole("button", { name: /reproduzir/i });
+    expect(screen.getByTestId("transcricao-de-audio")).toHaveTextContent(textoEmIndonesio("quero agendar amanhã"));
+    expect(screen.getByTestId("rotulo-transcricao")).toHaveTextContent(textoEmIndonesio("Transkrip"));
+    const player = screen.getByRole("button", { name: nomeEmIndonesio(/reproduzir/i) });
     const texto = screen.getByTestId("transcricao-de-audio");
     // Abaixo do player: o nó do texto vem DEPOIS do player na ordem do DOM.
     expect(player.compareDocumentPosition(texto) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -65,7 +67,7 @@ describe("Transcrição do áudio no balão do Inbox (#2133)", () => {
 
   it("enquanto processando, mostra o carregamento discreto e NÃO o texto da transcrição", () => {
     audio({ media_derived_status: null, media_derived_text: null });
-    expect(screen.getByTestId("transcricao-de-audio-pendente")).toHaveTextContent("Transcrevendo…");
+    expect(screen.getByTestId("transcricao-de-audio-pendente")).toHaveTextContent(textoEmIndonesio("Mentranskripsi…"));
     expect(screen.queryByTestId("transcricao-de-audio")).not.toBeInTheDocument();
   });
 
@@ -87,7 +89,7 @@ describe("Transcrição do áudio no balão do Inbox (#2133)", () => {
 
   it("controle — mensagem sem áudio não ganha bloco nenhum de transcrição", () => {
     render(<MessageBubble message={msg({ type: "text", body: "oi, tudo bem", media_url: null })} />);
-    expect(screen.getByText("oi, tudo bem")).toBeInTheDocument();
+    expect(screen.getByText(textoEmIndonesio("oi, tudo bem"))).toBeInTheDocument();
     expect(document.querySelector('[data-testid^="transcricao"]')).toBeNull();
     expect(document.querySelector('[data-testid="rotulo-transcricao"]')).toBeNull();
   });

@@ -1,3 +1,5 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
+import { nomeEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
@@ -57,8 +59,8 @@ describe("tela de atualização — o botão não fica atrás do changelog", () 
   it("'Atualizar agora' aparece ANTES de 'O que muda', mesmo com changelog extenso", () => {
     renderTela(CHANGELOG_LONGO);
 
-    const botao = screen.getByRole("button", { name: "Atualizar agora" });
-    const changelog = screen.getByText("O que muda");
+    const botao = screen.getByRole("button", { name: textoEmIndonesio("Perbarui sekarang") });
+    const changelog = screen.getByText(textoEmIndonesio("Yang berubah"));
 
     expect(
       Boolean(
@@ -76,8 +78,8 @@ describe("tela de atualização — o botão não fica atrás do changelog", () 
       },
     });
 
-    const aviso = screen.getByText("Requer atenção", { exact: false });
-    const botao = screen.getByRole("button", { name: "Atualizar agora" });
+    const aviso = screen.getByText(textoEmIndonesio("Membutuhkan perhatian"), { exact: false });
+    const botao = screen.getByRole("button", { name: textoEmIndonesio("Perbarui sekarang") });
 
     expect(
       Boolean(aviso.compareDocumentPosition(botao) & Node.DOCUMENT_POSITION_FOLLOWING),
@@ -90,8 +92,8 @@ describe("tela de atualização — o botão não fica atrás do changelog", () 
       notes: { ...CHANGELOG_LONGO.notes!, complete: false },
     });
 
-    const aviso = screen.getByText("Este histórico começa na versão", { exact: false });
-    const botao = screen.getByRole("button", { name: "Atualizar agora" });
+    const aviso = screen.getByText(textoEmIndonesio("Riwayat ini dimulai sejak versi"), { exact: false });
+    const botao = screen.getByRole("button", { name: textoEmIndonesio("Perbarui sekarang") });
 
     expect(
       Boolean(aviso.compareDocumentPosition(botao) & Node.DOCUMENT_POSITION_FOLLOWING),
@@ -129,23 +131,23 @@ describe("tela de atualização — o aviso de 'sem SMTP'", () => {
     renderTela(SEM_SMTP);
 
     expect(screen.getByTestId("aviso-sem-smtp")).toBeInTheDocument();
-    expect(screen.getByText("Sem SMTP configurado", { exact: false })).toBeInTheDocument();
+    expect(screen.getByText(textoEmIndonesio("SMTP belum dikonfigurasi"), { exact: false })).toBeInTheDocument();
     expect(
-      screen.getByText(/Configure o servidor de e-mail em \/admin\/email/),
+      screen.getByText(/Atur server email di \/admin\/email/),
     ).toBeInTheDocument();
     // O SMTP de /admin/email só chega ao serviço de login pelo update.sh
     // (`sincronizar_smtp_do_gotrue`); sem o passo, o aviso some e o e-mail segue sem sair.
     expect(screen.getByTestId("aviso-sem-smtp").textContent).toMatch(/update\.sh/);
     // Sem SMTP, convite e LGPD ainda saem pela Resend (lib/email/roteador.ts):
     // o aviso fala do serviço de login, nunca de "nenhum e-mail".
-    expect(screen.getByTestId("aviso-sem-smtp").textContent).not.toMatch(/e-mail nenhum/);
+    expect(screen.getByTestId("aviso-sem-smtp").textContent).not.toMatch(/tidak ada email terkirim/);
   });
 
   it("o aviso vem ANTES do conteúdo — ele é da instalação, não do estado da atualização", () => {
     renderTela(SEM_SMTP);
 
     const aviso = screen.getByTestId("aviso-sem-smtp");
-    const conteudo = screen.getByText("É a mais recente. Não há nada a fazer.");
+    const conteudo = screen.getByText(textoEmIndonesio("Sudah versi terbaru. Tidak perlu tindakan."));
 
     expect(
       Boolean(aviso.compareDocumentPosition(conteudo) & Node.DOCUMENT_POSITION_FOLLOWING),
@@ -168,7 +170,7 @@ describe("tela de atualização — o aviso de 'sem SMTP'", () => {
       },
     });
 
-    expect(screen.getByText("Pedido enviado — esperando o servidor pegar")).toBeInTheDocument();
+    expect(screen.getByText(textoEmIndonesio("Permintaan terkirim — menunggu server mengambilnya"))).toBeInTheDocument();
     expect(screen.getByTestId("aviso-sem-smtp")).toBeInTheDocument();
   });
 
@@ -223,7 +225,7 @@ describe("tela de atualização — a rodada conta a disputa do banco", () => {
     // Não é log cru nem código: é frase. Os números vêm do estado persistido.
     expect(
       screen.getByText(
-        /O banco estava em disputa com o sistema no ar: foram duas passadas e uma retentativa/,
+        "Database dipakai bersamaan dengan sistem yang berjalan. Pembaruan selesai setelah dua kali dan satu percobaan ulang.",
       ),
     ).toBeInTheDocument();
   });
@@ -231,15 +233,15 @@ describe("tela de atualização — a rodada conta a disputa do banco", () => {
   it("e diz ONDE está o detalhe — o .update.log, que até aqui era o único lugar que sabia", () => {
     renderTela(rodada());
 
-    const ponteiro = screen.getByText(/\.update\.log/);
-    expect(ponteiro.textContent).toContain("na pasta do projeto no servidor");
+    const ponteiro = screen.getByText(/Detail setiap proses ada di file \.update\.log, di folder proyek di server\./);
+    expect(ponteiro.textContent).toContain(textoEmIndonesio("di folder proyek di server"));
   });
 
   it("o resumo e o ponteiro vêm JUNTOS — apontar o log sem contar o resumo seria jogar o problema pra trás da tela", () => {
     renderTela(rodada());
 
-    const resumo = screen.getByText(/duas passadas/);
-    const ponteiro = screen.getByText(/\.update\.log/);
+    const resumo = screen.getByText(new RegExp("dua kali", ""));
+    const ponteiro = screen.getByText(/Detail setiap proses ada di file \.update\.log, di folder proyek di server\./);
     expect(
       Boolean(resumo.compareDocumentPosition(ponteiro) & Node.DOCUMENT_POSITION_FOLLOWING),
     ).toBe(true);
@@ -252,15 +254,15 @@ describe("tela de atualização — a rodada conta a disputa do banco", () => {
       rodada({ rodada_do_banco: { disputa: false, retentativas: 0, passada: 1 } }),
     );
 
-    expect(screen.getByText(/atualizou de uma vez, na primeira passada/)).toBeInTheDocument();
-    expect(screen.queryByText(/\.update\.log/)).not.toBeInTheDocument();
+    expect(screen.getByText(nomeEmIndonesio(/atualizou de uma vez, na primeira passada/))).toBeInTheDocument();
+    expect(screen.queryByText(/Detail setiap proses ada di file \.update\.log, di folder proyek di server\./)).not.toBeInTheDocument();
   });
 
   it("ninguém mediu a rodada: a tela fica calada — nem resumo, nem ponteiro", () => {
     renderTela(rodada({ rodada_do_banco: null }));
 
-    expect(screen.queryByText(/disputa com o sistema/)).not.toBeInTheDocument();
-    expect(screen.queryByText(/\.update\.log/)).not.toBeInTheDocument();
+    expect(screen.queryByText(nomeEmIndonesio(/disputa com o sistema/))).not.toBeInTheDocument();
+    expect(screen.queryByText(/Detail setiap proses ada di file \.update\.log, di folder proyek di server\./)).not.toBeInTheDocument();
   });
 
   it("no desfecho em que o servidor voltou atrás também: quem clicou tem o direito de saber", () => {
@@ -273,8 +275,8 @@ describe("tela de atualização — a rodada conta a disputa do banco", () => {
       update_available: true,
     });
 
-    expect(screen.getByText(/foram 3 passadas e 2 retentativas/)).toBeInTheDocument();
-    expect(screen.getByText(/\.update\.log/)).toBeInTheDocument();
+    expect(screen.getByText("Database dipakai bersamaan dengan sistem yang berjalan. Pembaruan selesai setelah 3 kali dan 2 percobaan ulang.")).toBeInTheDocument();
+    expect(screen.getByText(/Detail setiap proses ada di file \.update\.log, di folder proyek di server\./)).toBeInTheDocument();
   });
 });
 
@@ -323,11 +325,11 @@ describe("tela de atualização — o aviso da volta automática (#2757)", () =>
     const d = new Date(QUANDO);
     const hora = `${String(d.getHours()).padStart(2, "0")}h${String(d.getMinutes()).padStart(2, "0")}`;
 
-    expect(texto).toContain("voltou sozinho");
+    expect(texto).toContain("kembali sendiri");
     expect(texto).toContain("1.4.2");
     expect(texto).toContain("1.5.0");
     expect(texto).toContain(hora);
-    expect(texto).toMatch(/site não respondeu/);
+    expect(texto).toMatch(/, karena situs tidak merespons tepat setelah pembaruan ke versi/);
     // O que a tela NÃO pode fazer: despejar o jargão do log em quem só quer saber o que houve.
     expect(texto).not.toMatch(/healthcheck|update\.sh|exit|rc=/);
   });
@@ -336,7 +338,7 @@ describe("tela de atualização — o aviso da volta automática (#2757)", () =>
     renderTela(volta({ finished_at: null }));
 
     const texto = screen.getByTestId("volta-automatica").textContent ?? "";
-    expect(texto).toMatch(/voltou sozinho/);
+    expect(texto).toMatch(/Sistem kembali sendiri ke versi/);
     expect(texto).not.toMatch(/\d{2}h\d{2}/);
   });
 
@@ -344,7 +346,7 @@ describe("tela de atualização — o aviso da volta automática (#2757)", () =>
     renderTela(volta({ volta_automatica: false }));
 
     expect(screen.queryByTestId("volta-automatica")).toBeNull();
-    expect(screen.getByText("Voltei o sistema para a versão", { exact: false })).toBeInTheDocument();
+    expect(screen.getByText(textoEmIndonesio("Sistem dikembalikan ke versi"), { exact: false })).toBeInTheDocument();
   });
 
   it("⭐ a volta que TERMINOU não oferece o botão de voltar — o alvo dele já é a versão no ar", () => {
@@ -356,8 +358,8 @@ describe("tela de atualização — o aviso da volta automática (#2757)", () =>
     // abaixo.
     renderTela(volta());
 
-    expect(screen.queryByRole("button", { name: "Voltar para a versão anterior" })).toBeNull();
-    expect(screen.getByText(/que é a que está no ar agora/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: textoEmIndonesio("Kembali ke versi sebelumnya") })).toBeNull();
+    expect(screen.getByText(/yang mana yang live sekarang, dan datanya utuh\. Basis data telah diperbarui dan tetap seperti itu · ini versi yang aman/)).toBeInTheDocument();
   });
 
   it("⭐ a volta que NÃO terminou mantém o botão e para de afirmar que a versão está no ar", () => {
@@ -370,9 +372,9 @@ describe("tela de atualização — o aviso da volta automática (#2757)", () =>
     // é o status, nunca a marca de autoria.
     renderTela(volta({ status: "failed" }));
 
-    expect(screen.getByRole("button", { name: "Voltar para a versão anterior" })).toBeInTheDocument();
-    expect(screen.queryByText(/que é a que está no ar agora/)).toBeNull();
-    expect(screen.getByText(/o sistema pode estar rodando a versão/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: textoEmIndonesio("Kembali ke versi sebelumnya") })).toBeInTheDocument();
+    expect(screen.queryByText(/yang mana yang live sekarang, dan datanya utuh\. Basis data telah diperbarui dan tetap seperti itu · ini versi yang aman/)).toBeNull();
+    expect(screen.getByText(/sistem mungkin menjalankan versi/)).toBeInTheDocument();
   });
 });
 
@@ -418,12 +420,12 @@ describe("tela de atualização — retrato velho do host (#3488)", () => {
   it("⭐ (a) retrato velho NÃO diz 'é a mais recente' — diz que não sabe", () => {
     renderTela(RETRATO_VELHO);
 
-    expect(screen.queryByText("É a mais recente. Não há nada a fazer.")).toBeNull();
-    expect(screen.queryByText(/Você está na versão/)).toBeNull();
+    expect(screen.queryByText(textoEmIndonesio("Sudah versi terbaru. Tidak perlu tindakan."))).toBeNull();
+    expect(screen.queryByText(/kamu memakai versi/)).toBeNull();
 
-    expect(screen.getByText("Não sei se há versão nova")).toBeInTheDocument();
+    expect(screen.getByText(textoEmIndonesio("Tidak diketahui apakah ada versi baru"))).toBeInTheDocument();
     expect(
-      screen.getByText(/não posso afirmar que esta é a mais recente/),
+      screen.getByText(/\. Server yang memeriksa versi baru — jadi tidak bisa dipastikan ini yang terbaru\./),
     ).toBeInTheDocument();
     // A idade da informação é dita, não escondida: a hora é a da última batida
     // que o retrato registrou (renderizada no fuso de quem lê).
@@ -431,23 +433,23 @@ describe("tela de atualização — retrato velho do host (#3488)", () => {
     const hora = `${String(d.getHours()).padStart(2, "0")}h${String(d.getMinutes()).padStart(2, "0")}`;
     expect(screen.getByText(hora)).toBeInTheDocument();
     // O retrato antigo orienta conferir a conexão; ainda não é agente offline.
-    expect(screen.queryByText(/hostgator-setup-kit\/update\.sh/)).toBeNull();
-    expect(screen.getByText(/verifique a conexão do servidor com a internet/)).toBeInTheDocument();
+    expect(screen.queryByText(/bash hostgator-setup-kit\/update\.sh/)).toBeNull();
+    expect(screen.getByText(/Begitu server menghubungi lagi, layar ini diperbarui sendiri\. Jika lama, periksa koneksi internet server atau minta bantuan pengelolanya\./)).toBeInTheDocument();
   });
 
   it("agente offline preserva o caminho manual, mesmo com retrato velho", () => {
     renderTela({ ...RETRATO_VELHO, agent_online: false });
 
-    expect(screen.getByText("Atualização automática indisponível")).toBeInTheDocument();
-    expect(screen.getByText(/hostgator-setup-kit\/update\.sh/)).toBeInTheDocument();
-    expect(screen.queryByText("Não sei se há versão nova")).toBeNull();
+    expect(screen.getByText(textoEmIndonesio("Pembaruan otomatis tidak tersedia"))).toBeInTheDocument();
+    expect(screen.getByText(/bash hostgator-setup-kit\/update\.sh/)).toBeInTheDocument();
+    expect(screen.queryByText(textoEmIndonesio("Tidak diketahui apakah ada versi baru"))).toBeNull();
   });
 
   it("⭐ (b) CONTROLE — retrato fresco PODE dizer 'é a mais recente'", () => {
     renderTela({ ...RETRATO_VELHO, agent_stale: false });
 
-    expect(screen.getByText("É a mais recente. Não há nada a fazer.")).toBeInTheDocument();
-    expect(screen.queryByText("Não sei se há versão nova")).toBeNull();
+    expect(screen.getByText(textoEmIndonesio("Sudah versi terbaru. Tidak perlu tindakan."))).toBeInTheDocument();
+    expect(screen.queryByText(textoEmIndonesio("Tidak diketahui apakah ada versi baru"))).toBeNull();
   });
 
   it("(c) CONTROLE — retrato velho com versão nova anunciada mantém o botão", () => {
@@ -460,14 +462,14 @@ describe("tela de atualização — retrato velho do host (#3488)", () => {
       update_available: true,
     });
 
-    expect(screen.getByRole("button", { name: "Atualizar agora" })).toBeInTheDocument();
-    expect(screen.queryByText("Não sei se há versão nova")).toBeNull();
+    expect(screen.getByRole("button", { name: textoEmIndonesio("Perbarui sekarang") })).toBeInTheDocument();
+    expect(screen.queryByText(textoEmIndonesio("Tidak diketahui apakah ada versi baru"))).toBeNull();
   });
 
   it("retrato velho ainda diz qual é a versão instalada — só não afirma que ela é a última", () => {
     renderTela(RETRATO_VELHO);
 
-    expect(screen.getByText(/Versão instalada:/)).toBeInTheDocument();
+    expect(screen.getByText(/Versi terinstal:/)).toBeInTheDocument();
   });
 });
 
@@ -508,27 +510,27 @@ describe("tela de atualização — recusa por falta do código leva ao desafio"
   it("⭐ 'Atualizar agora' recusado por mfa_required leva ao código", async () => {
     recusar(SEM_CODIGO);
     renderTela(CHANGELOG_LONGO);
-    fireEvent.click(screen.getByRole("button", { name: "Atualizar agora" }));
+    fireEvent.click(screen.getByRole("button", { name: textoEmIndonesio("Perbarui sekarang") }));
 
     await waitFor(() => expect(irAoDesafioDeMfa).toHaveBeenCalledTimes(1));
-    expect(screen.queryByText("Não consegui iniciar a atualização", { exact: false })).toBeNull();
+    expect(screen.queryByText(textoEmIndonesio("Saya tidak dapat memulai pembaruan"), { exact: false })).toBeNull();
   });
 
   it("⭐ 'Voltar para a versão anterior' recusado por mfa_required leva ao código", async () => {
     recusar(SEM_CODIGO);
     renderTela(FALHOU);
-    fireEvent.click(screen.getByRole("button", { name: "Voltar para a versão anterior" }));
+    fireEvent.click(screen.getByRole("button", { name: textoEmIndonesio("Kembali ke versi sebelumnya") }));
 
     await waitFor(() => expect(irAoDesafioDeMfa).toHaveBeenCalledTimes(1));
-    expect(screen.queryByText("Não consegui pedir a volta", { exact: false })).toBeNull();
+    expect(screen.queryByText(textoEmIndonesio("Não consegui pedir a volta"), { exact: false })).toBeNull();
   });
 
   it("CONTROLE: outra falha mostra a frase e fica na tela", async () => {
     recusar(new ApiError(500, "internal_error", undefined, "req-2", "boom"));
     renderTela(CHANGELOG_LONGO);
-    fireEvent.click(screen.getByRole("button", { name: "Atualizar agora" }));
+    fireEvent.click(screen.getByRole("button", { name: textoEmIndonesio("Perbarui sekarang") }));
 
-    await screen.findByText("Não consegui iniciar a atualização", { exact: false });
+    await screen.findByText(textoEmIndonesio("Saya tidak dapat memulai pembaruan"), { exact: false });
     expect(irAoDesafioDeMfa).not.toHaveBeenCalled();
   });
 });

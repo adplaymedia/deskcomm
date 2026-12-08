@@ -1,3 +1,5 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
+import { nomeEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -166,7 +168,7 @@ describe("troca rápida de funil", () => {
     // O h1 continua existindo para leitor de tela, escondido do olho.
     expect(screen.getByRole("heading", { name: "Vendas" })).toBeTruthy();
 
-    const seletor = screen.getByRole("combobox", { name: "Trocar de funil: Vendas" });
+    const seletor = screen.getByRole("combobox", { name: "Ganti pipeline: Vendas" });
     await userEvent.click(seletor);
 
     expect(await screen.findByRole("option", { name: "Vendas" })).toBeTruthy();
@@ -186,7 +188,7 @@ describe("troca rápida de funil", () => {
       />,
     );
 
-    await userEvent.click(screen.getByRole("combobox", { name: "Trocar de funil: Vendas" }));
+    await userEvent.click(screen.getByRole("combobox", { name: "Ganti pipeline: Vendas" }));
     await userEvent.click(await screen.findByRole("option", { name: "Suporte" }));
 
     expect(push).toHaveBeenCalledTimes(1);
@@ -205,7 +207,7 @@ describe("troca rápida de funil", () => {
       />,
     );
 
-    await userEvent.click(screen.getByRole("combobox", { name: "Trocar de funil: Vendas" }));
+    await userEvent.click(screen.getByRole("combobox", { name: "Ganti pipeline: Vendas" }));
     await userEvent.click(await screen.findByRole("option", { name: "Vendas" }));
 
     expect(push).not.toHaveBeenCalled();
@@ -257,15 +259,15 @@ describe("a terceira aba do funil (Lista)", () => {
     // A página 1 é o que a lista pede ao montar; sem `?page=` a lista não é
     // paginada — é o quadro com outra cara.
     expect(useLeadsPaginados).toHaveBeenLastCalledWith("p-1", 1);
-    expect(screen.getByText("Negócio A")).toBeTruthy();
-    expect(screen.getByText("Negócio B")).toBeTruthy();
+    expect(screen.getByText(textoEmIndonesio("Negócio A"))).toBeTruthy();
+    expect(screen.getByText(textoEmIndonesio("Negócio B"))).toBeTruthy();
   });
 
   it("`Próxima` avança a página — o pedido ao banco muda, não o filtro da lista", async () => {
     montar();
 
     await userEvent.click(screen.getByTestId("visao-lista"));
-    await userEvent.click(screen.getByRole("button", { name: "Próxima" }));
+    await userEvent.click(screen.getByRole("button", { name: textoEmIndonesio("Berikutnya") }));
 
     expect(useLeadsPaginados).toHaveBeenLastCalledWith("p-1", 2);
   });
@@ -278,8 +280,8 @@ describe("a terceira aba do funil (Lista)", () => {
     // "página 1", e só: o "de {total}" saiu porque a rota parou de contar (a
     // contagem exata varria o funil inteiro — ver o cabeçalho da rota). O que
     // não pode voltar é a promessa de um total que ninguém mediu.
-    expect(screen.getByText("página 1")).toBeTruthy();
-    expect(screen.queryByText(/de \d/)).toBeNull();
+    expect(screen.getByText(textoEmIndonesio("página 1"))).toBeTruthy();
+    expect(screen.queryByText(nomeEmIndonesio(/de \d/))).toBeNull();
   });
 
   it("sem `has_more` não há botão de Próxima — a última página não promete outra", async () => {
@@ -292,7 +294,7 @@ describe("a terceira aba do funil (Lista)", () => {
 
     await userEvent.click(screen.getByTestId("visao-lista"));
 
-    expect(screen.queryByRole("button", { name: "Próxima" })).toBeNull();
+    expect(screen.queryByRole("button", { name: textoEmIndonesio("Berikutnya") })).toBeNull();
   });
 
   it("voltar para o Quadro desmonta a lista (a visão é um olhar, não uma pilha)", async () => {

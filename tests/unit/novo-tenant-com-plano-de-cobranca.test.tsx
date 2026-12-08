@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * /admin/tenants/new (spec da cobrança §9). Desligada: o formulário de sempre,
  * com o rótulo "Plano". Ligada: "Plano de cobrança" no lugar, o padrão é
@@ -25,9 +26,9 @@ beforeEach(() => {
 
 async function preencherEEnviar(): Promise<Record<string, unknown>> {
   const u = userEvent.setup();
-  await u.type(screen.getByLabelText(/Nome de exibição/), "Loja Teste");
-  await u.type(screen.getByLabelText(/E-mail do responsável/), "dono@loja.test");
-  await u.click(screen.getByRole("button", { name: "Criar organização" }));
+  await u.type(screen.getByLabelText(new RegExp("Nama tampilan", "")), "Loja Teste");
+  await u.type(screen.getByLabelText(new RegExp("Email penanggung jawab", "")), "dono@loja.test");
+  await u.click(screen.getByRole("button", { name: textoEmIndonesio("Buat organisasi") }));
   await waitFor(() => expect(h.criar).toHaveBeenCalledTimes(1));
   return h.criar.mock.calls[0]![0] as Record<string, unknown>;
 }
@@ -35,8 +36,8 @@ async function preencherEEnviar(): Promise<Record<string, unknown>> {
 describe("/admin/tenants/new — os dois modos", () => {
   it("cobrança desligada: o formulário de sempre, com o rótulo de plano", async () => {
     render(<NewTenantForm cobranca={{ ligada: false, planos: [] }} />);
-    expect(screen.getByRole("combobox", { name: "Plano" })).toBeTruthy();
-    expect(screen.queryByRole("combobox", { name: "Plano de cobrança" })).toBeNull();
+    expect(screen.getByRole("combobox", { name: textoEmIndonesio("Paket") })).toBeTruthy();
+    expect(screen.queryByRole("combobox", { name: textoEmIndonesio("Paket penagihan") })).toBeNull();
     const enviado = await preencherEEnviar();
     expect(enviado.plan).toBe("standard");
     expect(enviado).not.toHaveProperty("plano_id");
@@ -44,8 +45,8 @@ describe("/admin/tenants/new — os dois modos", () => {
 
   it("cobrança ligada: plano de cobrança no lugar do rótulo; o padrão é isenta e o rótulo não vai", async () => {
     render(<NewTenantForm cobranca={{ ligada: true, planos: [PLANO] }} />);
-    expect(screen.getByRole("combobox", { name: "Plano de cobrança" })).toBeTruthy();
-    expect(screen.queryByRole("combobox", { name: "Plano" })).toBeNull();
+    expect(screen.getByRole("combobox", { name: textoEmIndonesio("Paket penagihan") })).toBeTruthy();
+    expect(screen.queryByRole("combobox", { name: textoEmIndonesio("Paket") })).toBeNull();
     const enviado = await preencherEEnviar();
     expect(enviado).not.toHaveProperty("plan");
     expect(enviado.plano_id).toBeUndefined();

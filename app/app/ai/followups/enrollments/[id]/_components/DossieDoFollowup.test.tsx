@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * O DOSSIÊ DO FOLLOW-UP NÃO LÊ FALHA DO MOTOR COMO CONTATO (#2014).
  *
@@ -85,11 +86,11 @@ describe("o dossiê não lê falha do motor como contato com o cliente (#2014)",
     dados.data.attempts = 2;
     dados.data.max_attempts = 5;
     render(<DossieDoFollowup id={dados.data.id} canWrite={true} />);
-    const aviso = screen.getByText(/Falha ao processar a etapa/);
-    expect(aviso.textContent).toContain('wait node "n1" has no outbound edge after elapsing');
-    expect(aviso.textContent).toContain("nova tentativa automática");
-    expect(aviso.textContent).toContain("2");
-    expect(aviso.textContent).toContain("5");
+    const aviso = screen.getByText(new RegExp("Gagal memproses tahap", ""));
+    expect(aviso.textContent).toContain(textoEmIndonesio('wait node "n1" has no outbound edge after elapsing'));
+    expect(aviso.textContent).toContain(textoEmIndonesio("coba lagi secara otomatis"));
+    expect(aviso.textContent).toContain(textoEmIndonesio("2"));
+    expect(aviso.textContent).toContain(textoEmIndonesio("5"));
     expect(aviso.textContent).not.toMatch(/Última falha|envio/i);
   });
 
@@ -97,16 +98,16 @@ describe("o dossiê não lê falha do motor como contato com o cliente (#2014)",
     dados.data.last_error = null;
     dados.data.outcome = null;
     render(<DossieDoFollowup id={dados.data.id} canWrite={true} />);
-    expect(screen.queryByText("Passos dados")).toBeNull();
-    expect(screen.getByText("Etapas executadas")).toBeTruthy();
+    expect(screen.queryByText(textoEmIndonesio("Langkah-langkah yang diambil"))).toBeNull();
+    expect(screen.getByText(textoEmIndonesio("Langkah dijalankan"))).toBeTruthy();
   });
 
   it("o desfecho sai legível em vez do valor cru do wire", () => {
     dados.data.last_error = null;
     dados.data.outcome = "exhausted";
     render(<DossieDoFollowup id={dados.data.id} canWrite={true} />);
-    const desfecho = screen.getByText(/Desfecho/);
-    expect(desfecho.textContent).toContain("Encerrado sem conversão");
+    const desfecho = screen.getByText(new RegExp("Hasil", ""));
+    expect(desfecho.textContent).toContain(textoEmIndonesio("Dihentikan tanpa konversi"));
     expect(desfecho.textContent).not.toContain("exhausted");
   });
 });

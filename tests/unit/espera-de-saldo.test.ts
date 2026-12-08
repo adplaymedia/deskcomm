@@ -160,8 +160,8 @@ describe("o que vai para o banco", () => {
     const { db, consultas } = bancoFalso([[/from organizations/, [{ locale: null }]]]);
     await avisarFaltaDeSaldo(db, "org-1", new Error(ANTHROPIC));
     expect(consultas[2]?.params.slice(3, 7)).toEqual([
-      "A IA está sem saldo no provedor",
-      expect.stringContaining("Provedor: anthropic"),
+      "Saldo AI di penyedia habis",
+      expect.stringContaining("Provider: anthropic"),
       null,
       null,
     ]);

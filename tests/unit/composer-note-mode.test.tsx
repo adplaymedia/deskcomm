@@ -56,7 +56,7 @@ function renderComposer() {
 
 /** Abre o menu "+" e escolhe um arquivo — o caminho que o operador usa. */
 async function escolherArquivo(nome: string, tipo: string) {
-  fireEvent.click(screen.getByRole("button", { name: /anexar/i }));
+  fireEvent.click(screen.getByRole("button", { name: new RegExp("Lampirkan", "i") }));
   const input = document.querySelector('input[accept^="image"]') as HTMLInputElement;
   const file = new File([new Uint8Array([1, 2, 3])], nome, { type: tipo });
   fireEvent.change(input, { target: { files: [file] } });
@@ -73,8 +73,10 @@ describe("Composer + modo nota interna", () => {
 
   it("modo reply (default): envia normal via useSendMessage", () => {
     renderComposer();
-    fireEvent.change(screen.getByLabelText(/mensagem/i), { target: { value: "oi cliente" } });
-    fireEvent.click(screen.getByRole("button", { name: /^enviar$/i }));
+    fireEvent.change(screen.getByLabelText(new RegExp("pesan", "i")), {
+      target: { value: "oi cliente" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: new RegExp("^Kirim$", "i") }));
 
     expect(sendMock).toHaveBeenCalledWith(
       expect.objectContaining({ conversation_id: "conv-1", body: "oi cliente", type: "text" }),
@@ -88,35 +90,43 @@ describe("Composer + modo nota interna", () => {
       /* simula request lento — onSuccess não é chamado */
     });
     renderComposer();
-    const input = screen.getByLabelText(/mensagem/i);
+    const input = screen.getByLabelText(new RegExp("pesan", "i"));
     fireEvent.change(input, { target: { value: "oi cliente" } });
-    fireEvent.click(screen.getByRole("button", { name: /^enviar$/i }));
+    fireEvent.click(screen.getByRole("button", { name: new RegExp("^Kirim$", "i") }));
 
     expect(input).toHaveValue("");
   });
 
   it("alterna pra modo nota interna: some rascunho/áudio, muda placeholder — e o ANEXO FICA", () => {
     renderComposer();
-    expect(screen.getByRole("button", { name: /anexar/i })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /sugerir resposta/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: new RegExp("Lampirkan", "i") })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: new RegExp("Sarankan balasan", "i") }),
+    ).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: /nota interna/i }));
+    fireEvent.click(screen.getByRole("button", { name: new RegExp("Catatan internal", "i") }));
 
     // F3 (#1863): o "+" deixou de ser exclusivo da resposta — a nota passou a
     // aceitar anexo. O que continua sumindo é o que sairia para o cliente:
     // rascunho sugerido (é uma mensagem) e áudio (grava mensagem).
-    expect(screen.getByRole("button", { name: /anexar/i })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /sugerir resposta/i })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /gravar áudio/i })).not.toBeInTheDocument();
-    expect(screen.getByPlaceholderText(/nota interna/i)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: new RegExp("Lampirkan", "i") })).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: new RegExp("Sarankan balasan", "i") }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: new RegExp("Rekam audio", "i") }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByPlaceholderText(new RegExp("Catatan internal", "i"))).toBeInTheDocument();
   });
 
   it("modo nota interna: enviar chama useCreateNote e NÃO useSendMessage", () => {
     renderComposer();
-    fireEvent.click(screen.getByRole("button", { name: /nota interna/i }));
+    fireEvent.click(screen.getByRole("button", { name: new RegExp("Catatan internal", "i") }));
 
-    fireEvent.change(screen.getByPlaceholderText(/nota interna/i), { target: { value: "cliente ligou reclamando" } });
-    fireEvent.click(screen.getByRole("button", { name: /^enviar$/i }));
+    fireEvent.change(screen.getByPlaceholderText(new RegExp("Catatan internal", "i")), {
+      target: { value: "cliente ligou reclamando" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: new RegExp("^Kirim$", "i") }));
 
     expect(createNoteMock).toHaveBeenCalledWith(
       expect.objectContaining({ conversation_id: "conv-1", body: "cliente ligou reclamando" }),
@@ -127,13 +137,15 @@ describe("Composer + modo nota interna", () => {
 
   it("ANEXO em modo NOTA: upload em notes/media + useCreateNote — e NÃO vai para o cliente", async () => {
     renderComposer();
-    fireEvent.click(screen.getByRole("button", { name: /nota interna/i }));
+    fireEvent.click(screen.getByRole("button", { name: new RegExp("Catatan internal", "i") }));
     const dialog = await escolherArquivo("print.png", "image/png");
 
-    fireEvent.click(within(dialog).getByRole("button", { name: /^enviar$/i }));
+    fireEvent.click(within(dialog).getByRole("button", { name: new RegExp("^Kirim$", "i") }));
 
     await waitFor(() =>
-      expect(uploadMock).toHaveBeenCalledWith(expect.objectContaining({ conversationId: "conv-1", destino: "nota" })),
+      expect(uploadMock).toHaveBeenCalledWith(
+        expect.objectContaining({ conversationId: "conv-1", destino: "nota" }),
+      ),
     );
     await waitFor(() =>
       expect(createNoteMock).toHaveBeenCalledWith(
@@ -156,9 +168,11 @@ describe("Composer + modo nota interna", () => {
   it("ANEXO em modo REPLY: upload em media + useSendMessage — o comportamento de antes", async () => {
     renderComposer();
     const dialog = await escolherArquivo("foto.jpg", "image/jpeg");
-    fireEvent.change(within(dialog).getByLabelText(/legenda/i), { target: { value: "olha isso" } });
+    fireEvent.change(within(dialog).getByLabelText(new RegExp("Keterangan", "i")), {
+      target: { value: "olha isso" },
+    });
 
-    fireEvent.click(within(dialog).getByRole("button", { name: /^enviar$/i }));
+    fireEvent.click(within(dialog).getByRole("button", { name: new RegExp("^Kirim$", "i") }));
 
     await waitFor(() =>
       expect(uploadMock).toHaveBeenCalledWith(
@@ -181,7 +195,7 @@ describe("Composer + modo nota interna", () => {
 
   it("escolhido em NOTA e enviado depois em REPLY: continua nota — o destino é o da ESCOLHA", async () => {
     renderComposer();
-    fireEvent.click(screen.getByRole("button", { name: /nota interna/i }));
+    fireEvent.click(screen.getByRole("button", { name: new RegExp("Catatan internal", "i") }));
     const dialog = await escolherArquivo("print.png", "image/png");
 
     // O operador troca de modo com o diálogo aberto. No app o modal bloqueia o
@@ -191,15 +205,17 @@ describe("Composer + modo nota interna", () => {
     // DOM porque o Radix põe o resto da tela em `aria-hidden` com o dialog
     // aberto, e `getByRole` respeita isso.
     const botaoResponder = [...document.querySelectorAll("button")].find(
-      (b) => b.textContent?.trim() === "Responder",
+      (b) => b.textContent?.trim() === "Balas",
     );
     expect(botaoResponder, "o toggle Responder existe, escondido pelo modal").toBeTruthy();
     fireEvent.click(botaoResponder!);
 
-    fireEvent.click(within(dialog).getByRole("button", { name: /^enviar$/i }));
+    fireEvent.click(within(dialog).getByRole("button", { name: new RegExp("^Kirim$", "i") }));
 
     await waitFor(() => expect(createNoteMock).toHaveBeenCalled());
-    expect(uploadMock).toHaveBeenCalledWith(expect.objectContaining({ conversationId: "conv-1", destino: "nota" }));
+    expect(uploadMock).toHaveBeenCalledWith(
+      expect.objectContaining({ conversationId: "conv-1", destino: "nota" }),
+    );
     expect(sendMock).not.toHaveBeenCalled();
   });
 });

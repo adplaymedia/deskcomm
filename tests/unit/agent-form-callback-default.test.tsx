@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
@@ -63,11 +64,11 @@ describe("configuração de callbacks do editor de agentes", () => {
 
     expect(
       screen.getByRole("switch", {
-        name: "Permitir que o agente marque novos retornos por conta própria",
+        name: textoEmIndonesio("Izinkan AI agent menjadwalkan tindak lanjut baru sendiri"),
       }),
     ).toBeChecked();
     expect(
-      screen.getByRole("switch", { name: "Habilitar gatilhos automáticos de follow-up" }),
+      screen.getByRole("switch", { name: textoEmIndonesio("Aktifkan pemicu follow-up otomatis") }),
     ).not.toBeChecked();
   });
 });

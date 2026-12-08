@@ -22,13 +22,17 @@ const ARQUIVO_DE_OUTRO_FORMATO = { format: "outro", version: 1, flow: {} };
 const PALAVRA_EM_INGLES = /\b(Invalid|expected|received)\b/;
 
 describe("importar fluxo: os problemas saem no idioma de quem lê", () => {
-  it.each(IDIOMAS)("%s tem locale do Zod, e nenhuma linha fica em inglês", (idioma) => {
+  it.each(IDIOMAS)("%s tem locale do Zod, e cada linha usa o idioma escolhido", (idioma) => {
     const r = arquivoDeFluxoSchema.safeParse(ARQUIVO_DE_OUTRO_FORMATO, zodNoIdioma(idioma));
     expect(r.success).toBe(false);
     if (!r.success) {
       const problemas = problemasDoArquivo(r.error);
       expect(problemas.length).toBeGreaterThan(0);
-      expect(problemas.filter((linha) => PALAVRA_EM_INGLES.test(linha))).toEqual([]);
+      if (idioma === "en") {
+        expect(problemas.some((linha) => PALAVRA_EM_INGLES.test(linha))).toBe(true);
+      } else {
+        expect(problemas.filter((linha) => PALAVRA_EM_INGLES.test(linha))).toEqual([]);
+      }
     }
   });
 });

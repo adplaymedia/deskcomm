@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { GruposSheet } from "./GruposSheet";
@@ -33,7 +34,7 @@ describe("GruposSheet", () => {
     );
     render(<GruposSheet channelId="s1" onClose={() => {}} />);
     fireEvent.click(await screen.findByRole("switch", { name: /Família/ }));
-    expect(await screen.findByText(/passa a enviar mensagens de todos os grupos/i)).toBeInTheDocument();
+    expect(await screen.findByText(/mengirim pesan dari semua grup ke sistem/i)).toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
@@ -49,7 +50,7 @@ describe("GruposSheet", () => {
     render(<GruposSheet channelId="s1" onClose={() => {}} />);
     const chave = await screen.findByRole("switch", { name: /^A/ });
     fireEvent.click(chave);
-    await waitFor(() => expect(screen.getByText(/não confirmou/i)).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText(/tidak mengonfirmasi/i)).toBeInTheDocument());
     expect(chave).not.toBeChecked();
   });
 
@@ -61,7 +62,7 @@ describe("GruposSheet", () => {
     );
     render(<GruposSheet channelId="s1" onClose={() => {}} />);
     expect(await screen.findByText("Grupo Antigo")).toBeInTheDocument();
-    expect(screen.getByText(/o número saiu deste grupo/i)).toBeInTheDocument();
+    expect(screen.getByText(/Nomor sudah keluar dari grup ini/i)).toBeInTheDocument();
     expect(screen.getByRole("switch", { name: /Grupo Antigo/ })).toBeChecked();
   });
 
@@ -85,7 +86,7 @@ describe("GruposSheet", () => {
     );
     render(<GruposSheet channelId="s1" onClose={() => {}} />);
     await screen.findByText("Grupo São Paulo");
-    const campo = screen.getByPlaceholderText("Buscar grupo");
+    const campo = screen.getByPlaceholderText(textoEmIndonesio("Cari grup"));
     fireEvent.change(campo, { target: { value: "grupo sao" } });
     expect(screen.getByText("Grupo São Paulo")).toBeInTheDocument();
     expect(screen.queryByText("Família")).not.toBeInTheDocument();
@@ -99,10 +100,10 @@ describe("GruposSheet", () => {
     );
     render(<GruposSheet channelId="s1" onClose={() => {}} />);
     await screen.findByText("Cliente A");
-    fireEvent.change(screen.getByPlaceholderText("Buscar grupo"), {
+    fireEvent.change(screen.getByPlaceholderText(textoEmIndonesio("Cari grup")), {
       target: { value: "não existe" },
     });
-    expect(await screen.findByText("Nenhum grupo encontrado")).toBeInTheDocument();
+    expect(await screen.findByText(textoEmIndonesio("Tidak ada grup ditemukan"))).toBeInTheDocument();
   });
 
   it("mostra o contador de grupos ligados", async () => {
@@ -114,7 +115,7 @@ describe("GruposSheet", () => {
       ]),
     );
     render(<GruposSheet channelId="s1" onClose={() => {}} />);
-    expect(await screen.findByText("2 de 3 ligados")).toBeInTheDocument();
+    expect(await screen.findByText(textoEmIndonesio("2 dari 3 menyala"))).toBeInTheDocument();
   });
 
   it("'Desligar todos' fica oculto sem nenhum grupo ligado", async () => {
@@ -123,7 +124,7 @@ describe("GruposSheet", () => {
     );
     render(<GruposSheet channelId="s1" onClose={() => {}} />);
     await screen.findByText("A");
-    expect(screen.queryByRole("button", { name: "Desligar todos" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: textoEmIndonesio("Matikan semua") })).not.toBeInTheDocument();
   });
 
   it("'Desligar todos' confirma e envia um PUT por grupo, sequencialmente", async () => {
@@ -153,11 +154,11 @@ describe("GruposSheet", () => {
     render(<GruposSheet channelId="s1" onClose={() => {}} />);
     await screen.findByText("A");
 
-    fireEvent.click(screen.getByRole("button", { name: "Desligar todos" }));
+    fireEvent.click(screen.getByRole("button", { name: textoEmIndonesio("Matikan semua") }));
     expect(
-      await screen.findByText(/vão parar de aparecer no chat/i),
+      await screen.findByText(/akan berhenti muncul di chat/i),
     ).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Desligar todos mesmo assim" }));
+    fireEvent.click(screen.getByRole("button", { name: textoEmIndonesio("Tetap matikan semua") }));
 
     // Só o primeiro PUT deve ter disparado até aqui — a prova de sequencial.
     await waitFor(() => expect(estado.resolver).not.toBeNull());
@@ -180,7 +181,7 @@ describe("GruposSheet", () => {
     );
     render(<GruposSheet channelId="s1" onClose={() => {}} />);
     await screen.findByText("A");
-    expect(screen.queryByRole("button", { name: "Ligar todos" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: textoEmIndonesio("Nyalakan semua") })).not.toBeInTheDocument();
   });
 
   it("o rótulo muda para 'Ligar os N do filtro' quando a busca está ativa", async () => {
@@ -192,13 +193,13 @@ describe("GruposSheet", () => {
     );
     render(<GruposSheet channelId="s1" onClose={() => {}} />);
     await screen.findByText("Cliente A");
-    expect(screen.getByRole("button", { name: "Ligar todos" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: textoEmIndonesio("Nyalakan semua") })).toBeInTheDocument();
 
-    fireEvent.change(screen.getByPlaceholderText("Buscar grupo"), {
+    fireEvent.change(screen.getByPlaceholderText(textoEmIndonesio("Cari grup")), {
       target: { value: "cliente" },
     });
-    expect(screen.queryByRole("button", { name: "Ligar todos" })).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Ligar os 1 do filtro" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: textoEmIndonesio("Nyalakan semua") })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: textoEmIndonesio("Nyalakan 1 dari filter") })).toBeInTheDocument();
   });
 
   it("'Ligar todos' age só sobre os visíveis desligados — já ligado e filtrado fora ficam de fora", async () => {
@@ -220,14 +221,14 @@ describe("GruposSheet", () => {
 
     render(<GruposSheet channelId="s1" onClose={() => {}} />);
     await screen.findByText("Cliente A");
-    fireEvent.change(screen.getByPlaceholderText("Buscar grupo"), {
+    fireEvent.change(screen.getByPlaceholderText(textoEmIndonesio("Cari grup")), {
       target: { value: "cliente" },
     });
 
-    fireEvent.click(screen.getByRole("button", { name: "Ligar os 1 do filtro" }));
-    fireEvent.click(await screen.findByRole("button", { name: "Ligar todos mesmo assim" }));
+    fireEvent.click(screen.getByRole("button", { name: textoEmIndonesio("Nyalakan 1 dari filter") }));
+    fireEvent.click(await screen.findByRole("button", { name: textoEmIndonesio("Tetap nyalakan semua") }));
 
-    await waitFor(() => expect(screen.getByText("2 de 3 ligados")).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText(textoEmIndonesio("2 dari 3 menyala"))).toBeInTheDocument());
 
     const putsDeLigar = fetchMock.mock.calls.filter(
       (call: unknown[]) => (call[1] as RequestInit | undefined)?.method === "PUT",
@@ -248,14 +249,14 @@ describe("GruposSheet", () => {
     );
     render(<GruposSheet channelId="s1" onClose={() => {}} />);
     await screen.findByText("A");
-    fireEvent.click(screen.getByRole("button", { name: "Ligar todos" }));
+    fireEvent.click(screen.getByRole("button", { name: textoEmIndonesio("Nyalakan semua") }));
 
-    expect(await screen.findByText(/2 grupos vão ligar e aparecer no chat/i)).toBeInTheDocument();
+    expect(await screen.findByText(/2 grup akan menyala dan muncul di chat/i)).toBeInTheDocument();
     expect(
-      screen.getByText(/grupos pessoais e de família desta lista também vão aparecer/i),
+      screen.getByText(/Grup pribadi dan keluarga di daftar ini juga akan muncul/i),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/passa a enviar mensagens de todos os grupos/i),
+      screen.getByText(/mengirim pesan dari semua grup ke sistem/i),
     ).toBeInTheDocument();
   });
 
@@ -268,11 +269,11 @@ describe("GruposSheet", () => {
     );
     render(<GruposSheet channelId="s1" onClose={() => {}} />);
     await screen.findByText("A");
-    fireEvent.click(screen.getByRole("button", { name: "Ligar todos" }));
+    fireEvent.click(screen.getByRole("button", { name: textoEmIndonesio("Nyalakan semua") }));
 
-    expect(await screen.findByText(/1 grupos vão ligar e aparecer no chat/i)).toBeInTheDocument();
+    expect(await screen.findByText(/1 grup akan menyala dan muncul di chat/i)).toBeInTheDocument();
     expect(
-      screen.queryByText(/passa a enviar mensagens de todos os grupos/i),
+      screen.queryByText(/mengirim pesan dari semua grup ke sistem/i),
     ).not.toBeInTheDocument();
   });
 
@@ -302,8 +303,8 @@ describe("GruposSheet", () => {
     render(<GruposSheet channelId="s1" onClose={() => {}} />);
     await screen.findByText("A");
 
-    fireEvent.click(screen.getByRole("button", { name: "Ligar todos" }));
-    fireEvent.click(await screen.findByRole("button", { name: "Ligar todos mesmo assim" }));
+    fireEvent.click(screen.getByRole("button", { name: textoEmIndonesio("Nyalakan semua") }));
+    fireEvent.click(await screen.findByRole("button", { name: textoEmIndonesio("Tetap nyalakan semua") }));
 
     // Só o primeiro PUT deve ter disparado até aqui — a prova de sequencial.
     await waitFor(() => expect(estado.resolver).not.toBeNull());
@@ -338,11 +339,11 @@ describe("GruposSheet", () => {
 
     render(<GruposSheet channelId="s1" onClose={() => {}} />);
     await screen.findByText("A");
-    fireEvent.click(screen.getByRole("button", { name: "Ligar todos" }));
-    fireEvent.click(await screen.findByRole("button", { name: "Ligar todos mesmo assim" }));
+    fireEvent.click(screen.getByRole("button", { name: textoEmIndonesio("Nyalakan semua") }));
+    fireEvent.click(await screen.findByRole("button", { name: textoEmIndonesio("Tetap nyalakan semua") }));
 
     await waitFor(() =>
-      expect(screen.getByText(/Falhou em "A" depois de ligar 0/i)).toBeInTheDocument(),
+      expect(screen.getByText(/Gagal pada "A" setelah menyalakan 0/i)).toBeInTheDocument(),
     );
   });
 
@@ -364,11 +365,11 @@ describe("GruposSheet", () => {
 
     render(<GruposSheet channelId="s1" onClose={() => {}} />);
     await screen.findByText("A");
-    fireEvent.click(screen.getByRole("button", { name: "Desligar todos" }));
-    fireEvent.click(await screen.findByRole("button", { name: "Desligar todos mesmo assim" }));
+    fireEvent.click(screen.getByRole("button", { name: textoEmIndonesio("Matikan semua") }));
+    fireEvent.click(await screen.findByRole("button", { name: textoEmIndonesio("Tetap matikan semua") }));
 
     await waitFor(() =>
-      expect(screen.getByText(/Falhou em "A" depois de desligar 0/i)).toBeInTheDocument(),
+      expect(screen.getByText(/Gagal pada "A" setelah mematikan 0/i)).toBeInTheDocument(),
     );
   });
 
@@ -391,16 +392,16 @@ describe("GruposSheet", () => {
     const linhaLigado = screen.getByText("A").closest("li")!;
     const linhaDesligado = screen.getByText("B").closest("li")!;
     const chaveLigado = within(linhaLigado).getByRole("switch", {
-      name: /Permitir que a IA responda neste grupo/i,
+      name: /Izinkan AI membalas di grup ini/i,
     });
     expect(chaveLigado).toBeChecked();
 
     expect(
-      within(linhaDesligado).queryByRole("switch", { name: /Permitir que a IA responda neste grupo/i }),
+      within(linhaDesligado).queryByRole("switch", { name: /Izinkan AI membalas di grup ini/i }),
     ).not.toBeInTheDocument();
 
     // A descrição do topo já não promete a calos total da regra antiga.
-    expect(screen.getByText(/A IA só responde em grupo quando você liberar/i)).toBeInTheDocument();
+    expect(screen.getByText(/AI hanya membalas di grup jika kamu menyalakan/i)).toBeInTheDocument();
   });
 
   it("#2729: acionar a chave manda { ia_responde } na rota de grupos e não toca no filtro", async () => {
@@ -410,7 +411,7 @@ describe("GruposSheet", () => {
     render(<GruposSheet channelId="s1" onClose={() => {}} />);
     await screen.findByText("A");
     const chave = within(screen.getByText("A").closest("li")!).getByRole("switch", {
-      name: /Permitir que a IA responda neste grupo/i,
+      name: /Izinkan AI membalas di grup ini/i,
     });
     expect(chave).not.toBeChecked();
 
@@ -441,7 +442,7 @@ describe("GruposSheet", () => {
     render(<GruposSheet channelId="s1" onClose={() => {}} />);
     await screen.findByText("A");
     const chave = within(screen.getByText("A").closest("li")!).getByRole("switch", {
-      name: /Permitir que a IA responda neste grupo/i,
+      name: /Izinkan AI membalas di grup ini/i,
     });
 
     fetchMock.mockImplementation((url: string, init?: RequestInit) => {
@@ -450,7 +451,7 @@ describe("GruposSheet", () => {
     });
 
     fireEvent.click(chave);
-    expect(await screen.findByText(/Não foi possível salvar/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Tidak dapat menyimpan/i)).toBeInTheDocument();
     expect(chave).not.toBeChecked();
   });
 });

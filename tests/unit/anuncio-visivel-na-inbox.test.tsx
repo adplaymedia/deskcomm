@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * O anúncio que trouxe a pessoa aparece na inbox: na bolha da mensagem nascida
  * do clique e no painel ao lado.
@@ -179,12 +180,12 @@ describe("a bolha da mensagem nascida do clique mostra o anúncio", () => {
   it("título, texto, imagem e link no topo da bolha, acima do texto do cliente", () => {
     render(<MessageBubble message={mensagem({ metadata: metadataDoAnuncio(atribuicao()) })} />);
     const cartao = screen.getByTestId("anuncio-card");
-    expect(cartao).toHaveTextContent("FRETE GRÁTIS");
-    expect(cartao).toHaveTextContent("Lavadora de alta pressão. Pague na entrega.");
-    expect(screen.getByRole("link", { name: /Ver anúncio/ })).toHaveAttribute("href", "https://fb.me/lavadora");
+    expect(cartao).toHaveTextContent(textoEmIndonesio("FRETE GRÁTIS"));
+    expect(cartao).toHaveTextContent(textoEmIndonesio("Lavadora de alta pressão. Pague na entrega."));
+    expect(screen.getByRole("link", { name: new RegExp("Lihat iklan", "") })).toHaveAttribute("href", "https://fb.me/lavadora");
     expect(cartao.querySelector("img")).toHaveAttribute("src", "https://scontent.example.fbcdn.net/lavadora.jpg");
     // Acima do que o cliente escreveu, como o WhatsApp mostra no celular.
-    const texto = screen.getByText("Qual é o preço?");
+    const texto = screen.getByText(textoEmIndonesio("Qual é o preço?"));
     expect(cartao.compareDocumentPosition(texto) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
@@ -194,8 +195,8 @@ describe("a bolha da mensagem nascida do clique mostra o anúncio", () => {
         message={mensagem({ metadata: { anuncio: { titulo: "ENTREGA RÁPIDA", texto: "Protetor solar.", ad_id: "1" } } })}
       />,
     );
-    expect(screen.getByTestId("anuncio-card")).toHaveTextContent("ENTREGA RÁPIDA");
-    expect(screen.queryByRole("link", { name: /Ver anúncio/ })).toBeNull();
+    expect(screen.getByTestId("anuncio-card")).toHaveTextContent(textoEmIndonesio("ENTREGA RÁPIDA"));
+    expect(screen.queryByRole("link", { name: new RegExp("Lihat iklan", "") })).toBeNull();
     expect(screen.getByTestId("anuncio-card").querySelector("img")).toBeNull();
   });
 

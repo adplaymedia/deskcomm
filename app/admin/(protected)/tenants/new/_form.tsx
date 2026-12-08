@@ -340,9 +340,9 @@ export function NewTenantForm({
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="standard">Standard</SelectItem>
-                  <SelectItem value="pro">Pro</SelectItem>
-                  <SelectItem value="enterprise">Enterprise</SelectItem>
+                  <SelectItem value="standard">{t("Standard")}</SelectItem>
+                  <SelectItem value="pro">{t("Pro")}</SelectItem>
+                  <SelectItem value="enterprise">{t("Enterprise")}</SelectItem>
                 </SelectContent>
               </Select>
               {errors.plan && (

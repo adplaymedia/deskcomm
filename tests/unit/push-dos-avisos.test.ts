@@ -108,11 +108,11 @@ describe("aviso da Central → celular", () => {
   it("passagem de clone antigo (ref no contato) abre o contato", async () => {
     vi.mocked(createAdminClient).mockReturnValue(banco({
       agent_inbox_items: { id: "i3", kind: "handoff", ref_kind: "contact", ref_id: "k1", title: "Handoff", body: null },
-      organizations: { locale: "pt-BR" },
+      organizations: { locale: "id" },
     }) as never);
     await webPushInboundHandler.handle(evento("central.aviso_criado", { item_id: "i3" }));
     expect(vi.mocked(enviarPushDaOrg).mock.calls[0]![1]).toMatchObject({
-      title: "A IA passou uma conversa para a equipe",
+      title: "AI menyampaikan percakapan kepada tim",
       href: "/app/contacts/k1",
     });
   });
@@ -143,7 +143,7 @@ describe("aviso da Central → celular", () => {
         title: "Proposta «Site» de Maria Souza está pronta para revisão",
         body: "A IA rascunhou esta proposta. Confirme o modelo e confira os preços antes de enviar.",
       },
-      organizations: { locale: "pt-BR" },
+      organizations: { locale: "id" },
     }) as never);
     const r = await webPushInboundHandler.handle(evento("central.aviso_criado", { item_id: "i7" }));
     expect(r.status).toBe("ok");
@@ -157,9 +157,9 @@ describe("aviso da Central → celular", () => {
       // escreveu por extenso. Antes, este aviso caía no ramo `pessoa` e saía
       // como "A IA passou uma conversa para a equipe" — falso, e mandava quem
       // atendia procurar uma conversa que não existe.
-      body: "A IA preparou uma proposta. Confira antes de enviar.",
+      body: "AI sudah menyiapkan penawaran. Periksa sebelum dikirim.",
       // Frase fixa, sem dado de cliente: pode aparecer no modo "só quem mandou".
-      corpoSemPrevia: "A IA preparou uma proposta. Confira antes de enviar.",
+      corpoSemPrevia: "AI sudah menyiapkan penawaran. Periksa sebelum dikirim.",
       tag: "aviso:i7",
       href: "/app/proposals/prop-1",
     });
@@ -197,7 +197,7 @@ describe("aviso da Central → celular", () => {
         id: "i6", kind: "other", ref_kind: "lead", ref_id: "l1",
         title: "O assistente quis mover um negócio — o funil exige campos antes", body: "…",
       },
-      organizations: { locale: "pt-BR" },
+      organizations: { locale: "id" },
     }) as never);
     const r = await webPushInboundHandler.handle(evento("central.aviso_criado", { item_id: "i6" }));
     expect(r.status).toBe("skipped");
@@ -207,7 +207,7 @@ describe("aviso da Central → celular", () => {
   it("o push segue o papel de quem recebe: aviso da empresa vai a quem vê a Central", async () => {
     vi.mocked(createAdminClient).mockReturnValue(banco({
       agent_inbox_items: { id: "i9", kind: "handoff", ref_kind: "conversation", ref_id: "c1", title: "Handoff", body: null, para_user_id: null },
-      organizations: { locale: "pt-BR" },
+      organizations: { locale: "id" },
     }) as never);
     await webPushInboundHandler.handle(evento("central.aviso_criado", { item_id: "i9" }));
     expect(PAPEL_MINIMO_DA_CENTRAL).toBe("agent");
@@ -217,7 +217,7 @@ describe("aviso da Central → celular", () => {
   it("aviso com destinatário vai só a ele, com o mesmo papel mínimo da Central", async () => {
     vi.mocked(createAdminClient).mockReturnValue(banco({
       agent_inbox_items: { id: "i10", kind: "handoff", ref_kind: "conversation", ref_id: "c1", title: "Handoff", body: null, para_user_id: "u-dono" },
-      organizations: { locale: "pt-BR" },
+      organizations: { locale: "id" },
     }) as never);
     await webPushInboundHandler.handle(evento("central.aviso_criado", { item_id: "i10" }));
     expect(vi.mocked(enviarPushDaOrg).mock.calls[0]![2]).toEqual({

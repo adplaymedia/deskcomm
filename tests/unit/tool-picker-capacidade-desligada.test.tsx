@@ -55,10 +55,12 @@ function abrir(value: string[]) {
 describe("ToolPicker — capacidade desligada pela organização", () => {
   it("não chama de 'não existe mais' e diz onde se liga", async () => {
     abrir(["crm_search_contacts", "crm_draft_proposal"]);
-    await waitFor(() => expect(screen.getByTestId("capacidades-desligadas-pela-organizacao")).toBeTruthy());
+    await waitFor(() =>
+      expect(screen.getByTestId("capacidades-desligadas-pela-organizacao")).toBeTruthy(),
+    );
     expect(screen.queryByTestId("capacidades-orfas")).toBeNull();
     expect(screen.getByTestId("capacidades-desligadas-pela-organizacao").textContent).toContain(
-      "Configurações › Propostas",
+      "Pengaturan › Proposal",
     );
   });
 

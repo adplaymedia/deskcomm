@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * O botão de excluir mora na casca do painel, não em cada formulário — um
  * único lugar cobre os 8 tipos. O loop abaixo é a prova de que nenhum tipo
@@ -73,7 +74,7 @@ describe("NodeConfigPanel — excluir nó", () => {
   it.each(NODE_TYPES)("oferece Excluir nó para o tipo %s e dispara onDelete", async (type) => {
     const onDelete = montar(type);
     const botao = screen.getByTestId("delete-node");
-    expect(botao).toHaveTextContent("Excluir nó");
+    expect(botao).toHaveTextContent(textoEmIndonesio("Hapus node"));
     await userEvent.setup({ delay: null }).click(botao);
     expect(onDelete).toHaveBeenCalledOnce();
   });
@@ -118,13 +119,13 @@ describe("NodeConfigPanel — o formulário do lembrete interno", () => {
   it("⭐ oferece título, prazo, atribuição e prioridade para o tipo internal_task", () => {
     const onChange = montarCom("internal_task");
 
-    const titulo = screen.getByLabelText("Título da tarefa");
+    const titulo = screen.getByLabelText(textoEmIndonesio("Judul tugas"));
     expect(titulo, "o campo que quem arrasta a caixa não conseguia alcançar").toHaveValue(
       "Ligar para {{contact.name}}",
     );
-    expect(screen.getByLabelText("Vence em (dias)")).toBeInTheDocument();
-    expect(screen.getByLabelText("Prioridade")).toBeInTheDocument();
-    expect(screen.getByLabelText("Atribuir a")).toBeInTheDocument();
+    expect(screen.getByLabelText(textoEmIndonesio("Jatuh tempo dalam (hari)"))).toBeInTheDocument();
+    expect(screen.getByLabelText(textoEmIndonesio("Prioritas"))).toBeInTheDocument();
+    expect(screen.getByLabelText(textoEmIndonesio("Tetapkan ke"))).toBeInTheDocument();
 
     fireEvent.change(titulo, { target: { value: "Ligar antes do fim do dia" } });
 
@@ -138,7 +139,7 @@ describe("NodeConfigPanel — o formulário do lembrete interno", () => {
   it("recusa título vazio e mantém a última configuração válida", () => {
     const onChange = montarCom("internal_task");
 
-    fireEvent.change(screen.getByLabelText("Título da tarefa"), { target: { value: "" } });
+    fireEvent.change(screen.getByLabelText(textoEmIndonesio("Judul tugas")), { target: { value: "" } });
 
     expect(screen.getByRole("alert"), "a recusa fica visível em vez de calada").toBeInTheDocument();
     expect(

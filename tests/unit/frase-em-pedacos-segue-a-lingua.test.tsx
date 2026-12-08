@@ -63,9 +63,9 @@ describe("a conjunção entre as duas variáveis do laço passa por t()", () => 
     expect(dicaDaAcaoDeTexto("es")).toContain("{{volta}} y {{voltas}}");
   });
 
-  it("em português, a dica segue igual", () => {
+  it("em indonésio, a dica preserva as duas variáveis", () => {
     expect(dicaDaAcaoDeTexto("pt-BR")).toContain(
-      "Sai exatamente assim, sem IA. No laço, {{volta}} e {{voltas}} viram o número da volta.",
+      "Dikirim persis seperti ini, tanpa AI. Dalam perulangan, {{volta}} dan {{voltas}} berubah menjadi nomor putaran.",
     );
   });
 });
@@ -76,9 +76,9 @@ describe("'há' + duração é uma chave com lacuna", () => {
     expect(DICIONARIO["há"]).toBeUndefined();
   });
 
-  it("em português, a faixa de suspensão sai como antes", () => {
-    expect(faixaDeSuspensao("pt-BR", 3)).toContain("há 3 dias");
-    expect(faixaDeSuspensao("pt-BR", 14)).toContain("há 2 semanas");
+  it("em indonésio, a duração vem antes do marcador", () => {
+    expect(faixaDeSuspensao("pt-BR", 3)).toContain("3 hari yang lalu");
+    expect(faixaDeSuspensao("pt-BR", 14)).toContain("2 minggu yang lalu");
   });
 
   it("em espanhol, o marcador continua antes do número", () => {

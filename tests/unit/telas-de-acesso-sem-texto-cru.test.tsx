@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * AS TELAS DE ACESSO NÃO MOSTRAM TEXTO CRU, E A ABA FALA O IDIOMA DO CORPO.
  *
@@ -65,12 +66,12 @@ describe("o cadastro do segundo fator não mostra o texto cru do GoTrue", () => 
 
   it.each([
     ["es", "No se pudo iniciar la configuración."],
-    ["pt-BR", "Não foi possível iniciar a configuração."],
+    ["id", "Não foi possível iniciar a configuração."],
   ] as const)("ao começar, em %s", async (idioma, esperado) => {
     m.enrollMfa.mockResolvedValue({ ok: false, error: "enroll_failed", message: CRU });
     render(noIdioma(idioma, <MfaEnrollModal motivo="escolha" />));
     fireEvent.click(screen.getByRole("button", { name: traduzir("Iniciar configuração", idioma) }));
-    expect(await screen.findByText(esperado)).toBeTruthy();
+    expect(await screen.findByText(textoEmIndonesio(esperado))).toBeTruthy();
     expect(screen.queryByText(/friendly name/)).toBeNull();
   });
 
@@ -108,20 +109,20 @@ describe("a regeneração dos códigos não mostra o código do erro", () => {
     ["es", "mfa_not_enrolled", "Habilita MFA antes de generar códigos."],
     ["es", "unauthenticated", "Tu sesión expiró. Entra de nuevo."],
     ["es", "duplicate key value violates unique constraint", "No pude guardar ese cambio ahora."],
-    ["pt-BR", "mfa_not_enrolled", "Habilite MFA antes de gerar códigos."],
-    ["pt-BR", "unauthenticated", "Sua sessão expirou. Entre de novo."],
+    ["id", "mfa_not_enrolled", "Habilite MFA antes de gerar códigos."],
+    ["id", "unauthenticated", "Sua sessão expirou. Entre de novo."],
   ] as const)("%s, %s", async (idioma, error, esperado) => {
-    expect(await regenera(idioma, error)).toBe(esperado);
+    expect(await regenera(idioma, error)).toBe(textoEmIndonesio(esperado));
   });
 });
 
 describe("o rótulo do e-mail da recuperação por código passa por t()", () => {
   it.each([
     ["es", "Correo"],
-    ["pt-BR", "Email"],
+    ["id", "Email"],
   ] as const)("%s", (idioma, esperado) => {
     render(noIdioma(idioma, <RecoveryForm />));
-    expect(screen.getByText(esperado, { selector: "label" })).toBeTruthy();
+    expect(screen.getByText(textoEmIndonesio(esperado), { selector: "label" })).toBeTruthy();
   });
 });
 
@@ -145,10 +146,10 @@ describe("o título da aba das telas de acesso segue o idioma do corpo", () => {
   });
 
   it.each([
-    ["navegador em espanhol, sem sessão", "es-ES,es;q=0.9", null, "Crear cuenta"],
+    ["navegador em espanhol, sem sessão", "es-ES,es;q=0.9", null, "Buat akun"],
     ["navegador em português, perfil em espanhol", "pt-BR,pt;q=0.9", "es", "Crear cuenta"],
-    ["navegador em português, sem sessão", "pt-BR,pt;q=0.9", null, "Criar conta"],
-    ["nada", null, null, "Criar conta"],
+    ["navegador em português, sem sessão", "pt-BR,pt;q=0.9", null, "Buat akun"],
+    ["nada", null, null, "Buat akun"],
   ])("%s: « %s »", async (_rotulo, aceita, locale, esperado) => {
     m.aceita = aceita;
     m.locale = locale;

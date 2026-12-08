@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * A VISÃO DE CALENDÁRIO DO FUNIL (#2770) MOSTRA O NEGÓCIO NO DIA DA SUA DATA —
  * e só ele.
@@ -147,7 +148,7 @@ describe("a visão de mês", () => {
     montar([negocio("l1", "Embarque da Silva", { data_inicio: dia })]);
 
     const celula = screen.getByTestId(`calendario-dia-${dia}`);
-    expect(within(celula).getByText("Embarque da Silva")).toBeInTheDocument();
+    expect(within(celula).getByText(textoEmIndonesio("Embarque da Silva"))).toBeInTheDocument();
   });
 
   it("não mostra o lead SEM data — ele não tem dia na grade", () => {
@@ -157,8 +158,8 @@ describe("a visão de mês", () => {
       negocio("l2", "Sem data marcada", {}),
     ]);
 
-    expect(screen.queryByText("Sem data marcada")).not.toBeInTheDocument();
-    expect(screen.getByText("Embarque da Silva")).toBeInTheDocument();
+    expect(screen.queryByText(textoEmIndonesio("Sem data marcada"))).not.toBeInTheDocument();
+    expect(screen.getByText(textoEmIndonesio("Embarque da Silva"))).toBeInTheDocument();
   });
 
   it("mostra um lead cuja data cai em OUTRO mês só depois de navegar até ele", async () => {
@@ -166,10 +167,10 @@ describe("a visão de mês", () => {
     montar([negocio("l1", "Embarque do mês que vem", { data_inicio: dia })]);
 
     await userEvent.click(screen.getByTestId("calendario-proximo"));
-    expect(screen.queryByText("Embarque do mês que vem")).not.toBeInTheDocument();
+    expect(screen.queryByText(textoEmIndonesio("Embarque do mês que vem"))).not.toBeInTheDocument();
 
     await userEvent.click(screen.getByTestId("calendario-anterior"));
-    expect(screen.getByText("Embarque do mês que vem")).toBeInTheDocument();
+    expect(screen.getByText(textoEmIndonesio("Embarque do mês que vem"))).toBeInTheDocument();
   });
 });
 
@@ -183,8 +184,8 @@ describe("a visão de semana", () => {
 
     await userEvent.click(screen.getByTestId("calendario-semana"));
 
-    expect(screen.getByText("Retorno de hoje")).toBeInTheDocument();
-    expect(screen.queryByText("Sem data marcada")).not.toBeInTheDocument();
+    expect(screen.getByText(textoEmIndonesio("Retorno de hoje"))).toBeInTheDocument();
+    expect(screen.queryByText(textoEmIndonesio("Sem data marcada"))).not.toBeInTheDocument();
     expect(screen.getByTestId("calendario-mes")).toHaveAttribute("aria-pressed", "false");
     expect(screen.getByTestId("calendario-semana")).toHaveAttribute("aria-pressed", "true");
   });
@@ -199,14 +200,14 @@ describe("a escolha do campo de data", () => {
     ]);
 
     // Padrão: primeiro campo de data do funil (`data_inicio`).
-    expect(screen.getByText("Tem data de início")).toBeInTheDocument();
-    expect(screen.queryByText("Tem data de fim")).not.toBeInTheDocument();
+    expect(screen.getByText(textoEmIndonesio("Tem data de início"))).toBeInTheDocument();
+    expect(screen.queryByText(textoEmIndonesio("Tem data de fim"))).not.toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole("combobox", { name: "Campo de data" }));
+    await userEvent.click(screen.getByRole("combobox", { name: textoEmIndonesio("Kolom tanggal") }));
     await userEvent.click(await screen.findByRole("option", { name: "Data de fim" }));
 
-    expect(screen.getByText("Tem data de fim")).toBeInTheDocument();
-    expect(screen.queryByText("Tem data de início")).not.toBeInTheDocument();
+    expect(screen.getByText(textoEmIndonesio("Tem data de fim"))).toBeInTheDocument();
+    expect(screen.queryByText(textoEmIndonesio("Tem data de início"))).not.toBeInTheDocument();
   });
 });
 
@@ -217,7 +218,7 @@ describe("clicar no negócio", () => {
 
     await userEvent.click(screen.getByTestId("calendario-negocio-l1"));
 
-    expect(screen.getByTestId("ficha-aberta")).toHaveTextContent("Embarque da Silva");
+    expect(screen.getByTestId("ficha-aberta")).toHaveTextContent(textoEmIndonesio("Embarque da Silva"));
   });
 });
 

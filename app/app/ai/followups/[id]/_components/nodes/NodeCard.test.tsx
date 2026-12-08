@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * O card do nó é onde o dono do fluxo lê o que cada saída faz sem abrir nada.
  * Estes casos guardam as duas propriedades que ele perdeu na prática: o texto
@@ -26,9 +27,16 @@ const LONGA = "O desfecho do passo anterior não foi “respondeu com interesse�
 
 describe("NodeCard — o texto não é cortado em uma linha", () => {
   it("o subtítulo quebra em duas linhas e guarda o texto inteiro no title", () => {
-    render(<NodeCard id="c1" visual={NODE_VISUALS.condition} label="Verificar condição" subtitle={LONGA} />);
+    render(
+      <NodeCard
+        id="c1"
+        visual={NODE_VISUALS.condition}
+        label="Verificar condição"
+        subtitle={LONGA}
+      />,
+    );
 
-    const subtitulo = screen.getByTitle(LONGA);
+    const subtitulo = screen.getByTitle(textoEmIndonesio(LONGA));
     expect(subtitulo.className).toContain("line-clamp-2");
     expect(subtitulo.className).not.toContain("truncate");
   });
@@ -41,8 +49,20 @@ describe("NodeCard — o texto não é cortado em uma linha", () => {
         label="Verificar condição"
         subtitle="2 regras"
         branches={[
-          { id: "regra-1", label: LONGA, check: null, kind: "match", condition: { type: "branch", branch_id: "regra-1" } },
-          { id: "else", label: "Nenhuma delas", check: null, kind: "fallback", condition: { type: "always" } },
+          {
+            id: "regra-1",
+            label: LONGA,
+            check: null,
+            kind: "match",
+            condition: { type: "branch", branch_id: "regra-1" },
+          },
+          {
+            id: "else",
+            label: "Nenhuma delas",
+            check: null,
+            kind: "fallback",
+            condition: { type: "always" },
+          },
         ]}
       />,
     );
@@ -70,7 +90,13 @@ describe("NodeCard — regra que não aponta para etapa nenhuma se acusa no card
         subtitle="2 regras"
         branches={[
           regraDeEtapa(valor),
-          { id: "else", label: "Nenhuma delas", check: null, kind: "fallback", condition: { type: "always" } },
+          {
+            id: "else",
+            label: "Nenhuma delas",
+            check: null,
+            kind: "fallback",
+            condition: { type: "always" },
+          },
         ]}
       />,
     );
@@ -81,17 +107,22 @@ describe("NodeCard — regra que não aponta para etapa nenhuma se acusa no card
 
     const linha = screen.getByTestId("node-branch-c1-regra-1");
     expect(linha.dataset.regraSemEtapa).toBe("true");
-    expect(linha.getAttribute("title")).toContain("escolha a etapa na lista");
+    expect(linha.getAttribute("title")).toContain(textoEmIndonesio("escolha a etapa na lista"));
   });
 
   it("etapa existente não acusa nada e aparece pelo nome", () => {
     const ID = "6f1d2c3b-4a5e-4f60-8a7b-9c0d1e2f3a4b";
-    etapasDoFluxo = { etapas: [], carregando: false, falhou: false, nomes: { etapa: (id) => (id === ID ? "Pago · Vendas" : null) } };
+    etapasDoFluxo = {
+      etapas: [],
+      carregando: false,
+      falhou: false,
+      nomes: { etapa: (id) => (id === ID ? "Pago · Vendas" : null) },
+    };
     cartao(ID);
 
     const linha = screen.getByTestId("node-branch-c1-regra-1");
     expect(linha.dataset.regraSemEtapa).toBeUndefined();
-    expect(linha).toHaveTextContent("O lead está na etapa “Pago · Vendas”");
+    expect(linha).toHaveTextContent(textoEmIndonesio("O lead está na etapa “Pago · Vendas”"));
   });
 
   it("enquanto as etapas carregam, o card não acusa uma etapa que existe", () => {
@@ -108,6 +139,6 @@ describe("NodeCard — regra que não aponta para etapa nenhuma se acusa no card
 
     const linha = screen.getByTestId("node-branch-c1-regra-1");
     expect(linha.dataset.regraSemEtapa).toBeUndefined();
-    expect(linha).not.toHaveTextContent("(não encontrada)");
+    expect(linha).not.toHaveTextContent(textoEmIndonesio("(não encontrada)"));
   });
 });

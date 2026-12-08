@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * A TELA DO APP DA META: O TOKEN APARECE UMA VEZ, E NENHUM SEGREDO VAI AO NAVEGADOR.
  *
@@ -179,24 +180,24 @@ describe("/admin/meta — o formulário", () => {
   it("sem nada configurado: pede a chave, explica que o token nasce sozinho e não oferece rotação", async () => {
     render(<FormularioDaMeta {...NADA_CONFIGURADO} />);
 
-    expect(screen.getByTestId("meta-token-estado").textContent).toMatch(/Ainda não existe/);
+    expect(screen.getByTestId("meta-token-estado").textContent).toMatch(/belum ada/);
     expect(screen.queryByTestId("meta-gerar-token")).toBeNull();
     expect(screen.queryByTestId("meta-token-gerado")).toBeNull();
 
     const salvar = screen.getByTestId("meta-salvar") as HTMLButtonElement;
     expect(salvar.disabled).toBe(true);
-    await userEvent.type(screen.getByLabelText("Chave secreta do aplicativo"), "curta");
+    await userEvent.type(screen.getByLabelText(textoEmIndonesio("Kunci rahasia aplikasi")), "curta");
     expect(salvar.disabled).toBe(true);
   });
 
   it("configurado: diz que existe e quando nasceu, sem mostrar valor nenhum", () => {
     render(<FormularioDaMeta {...TUDO_CONFIGURADO} />);
 
-    expect(screen.getByLabelText("Chave secreta do aplicativo").getAttribute("placeholder")).toMatch(
-      /já cadastrada/,
+    expect(screen.getByLabelText(textoEmIndonesio("Kunci rahasia aplikasi")).getAttribute("placeholder")).toMatch(
+      /sudah terdaftar/,
     );
-    expect(screen.getByTestId("meta-token-estado").textContent).toBe("Gerado em 15/09/2026, 10:00.");
-    expect(screen.getByTestId("meta-gerar-token").textContent).toBe("Gerar novo token");
+    expect(screen.getByTestId("meta-token-estado").textContent).toBe(textoEmIndonesio("Gerado em 15/09/2026, 10:00."));
+    expect(screen.getByTestId("meta-gerar-token").textContent).toBe(textoEmIndonesio("Buat token baru"));
     expect(screen.queryByTestId("meta-token-gerado")).toBeNull();
   });
 
@@ -206,7 +207,7 @@ describe("/admin/meta — o formulário", () => {
     render(<FormularioDaMeta {...NADA_CONFIGURADO} />);
 
     await userEvent.type(
-      screen.getByLabelText("Chave secreta do aplicativo"),
+      screen.getByLabelText(textoEmIndonesio("Kunci rahasia aplikasi")),
       "0123456789abcdef0123456789abcdef",
     );
     await userEvent.click(screen.getByTestId("meta-salvar"));
@@ -214,7 +215,7 @@ describe("/admin/meta — o formulário", () => {
     const campo = (await screen.findByTestId("meta-token-gerado")) as HTMLInputElement;
     expect(campo.value).toBe(TOKEN_GERADO);
     expect(updateMetaApp).toHaveBeenCalledWith({ app_secret: "0123456789abcdef0123456789abcdef" });
-    expect(screen.getByText("Copie agora.")).toBeTruthy();
+    expect(screen.getByText(textoEmIndonesio("Salin sekarang."))).toBeTruthy();
 
     await userEvent.click(screen.getByTestId("meta-copiar-token"));
     expect(copiar).toHaveBeenCalledWith(TOKEN_GERADO);
@@ -235,7 +236,7 @@ describe("/admin/meta — o formulário", () => {
 
     await userEvent.click(screen.getByTestId("meta-gerar-token"));
 
-    expect(await screen.findByText(/O token atual deixa de valer na hora/)).toBeTruthy();
+    expect(await screen.findByText(new RegExp("token saat ini segera berhenti bekerja\\. Pesan yang sudah masuk akan tetap berdatangan, karena diverifikasi menggunakan kunci rahasia\\. Apa yang berubah: Meta hanya bisa mengonfirmasi alamat webhook lagi setelah kamu menempelkan token baru ke dasbornya\\.", ""))).toBeTruthy();
     expect(rotacionarVerifyTokenDaMeta).not.toHaveBeenCalled();
 
     await userEvent.click(screen.getByTestId("meta-confirmar-novo-token"));
@@ -248,10 +249,10 @@ describe("/admin/meta — o formulário", () => {
     updateMetaApp.mockResolvedValue({ ok: false, error: "invalid_input" });
     render(<FormularioDaMeta {...NADA_CONFIGURADO} />);
 
-    await userEvent.type(screen.getByLabelText("Chave secreta do aplicativo"), "0123456789abcdef-x");
+    await userEvent.type(screen.getByLabelText(textoEmIndonesio("Kunci rahasia aplikasi")), "0123456789abcdef-x");
     await userEvent.click(screen.getByTestId("meta-salvar"));
 
-    await waitFor(() => expect(toastErro).toHaveBeenCalledWith(expect.stringMatching(/32 caracteres/)));
+    await waitFor(() => expect(toastErro).toHaveBeenCalledWith(expect.stringMatching(/32 karakter/)));
     expect(screen.queryByTestId("meta-token-gerado")).toBeNull();
   });
 });

@@ -1,3 +1,5 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
+import { nomeEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -69,33 +71,33 @@ describe("estado inicial", () => {
     // que um segundo parceiro não exija mudar este componente.
     getMock.mockResolvedValue(desconectado);
     render(<CanalParceiroClient />);
-    expect(await screen.findByText(/Conectar por Zernio/)).toBeInTheDocument();
+    expect(await screen.findByText(/Hubungkan lewat Zernio/)).toBeInTheDocument();
   });
 
   it("diz que não está conectado quando não está", async () => {
     getMock.mockResolvedValue(desconectado);
     render(<CanalParceiroClient />);
-    expect(await screen.findByText("Não conectado")).toBeInTheDocument();
+    expect(await screen.findByText(textoEmIndonesio("Tidak terhubung"))).toBeInTheDocument();
   });
 
   it("mostra o número quando já está conectado", async () => {
     getMock.mockResolvedValue(conectado);
     render(<CanalParceiroClient />);
-    expect(await screen.findByText("Conectado")).toBeInTheDocument();
+    expect(await screen.findByText(textoEmIndonesio("Terhubung"))).toBeInTheDocument();
     expect(screen.getByText(/\+19392301037/)).toBeInTheDocument();
   });
 
   it("com chave gravada, o campo diz que existe — nunca mostra qual é", async () => {
     getMock.mockResolvedValue(conectado);
     render(<CanalParceiroClient />);
-    const campo = await screen.findByLabelText(/Chave de API/);
+    const campo = await screen.findByLabelText(new RegExp("API key", ""));
     // O campo existe no PRIMEIRO render, antes de a leitura do estado voltar —
     // e é só depois dela que o placeholder passa a dizer "gravada". Afirmar
     // isso na linha seguinte ao `findByLabelText` é uma corrida: ela é ganha
     // quase sempre, e perdida quando a máquina está carregada (medido: duas
     // rodadas da suíte inteira, mesma árvore, desfechos diferentes).
     await waitFor(() =>
-      expect(campo).toHaveAttribute("placeholder", expect.stringMatching(/gravada/i)),
+      expect(campo).toHaveAttribute("placeholder", expect.stringMatching(/tersimpan/i)),
     );
     expect((campo as HTMLInputElement).value).toBe("");
     expect(campo).toHaveAttribute("type", "password");
@@ -104,22 +106,22 @@ describe("estado inicial", () => {
   it("falha ao ler o estado não trava a tela — o formulário continua servindo", async () => {
     getMock.mockRejectedValue(new Error("500"));
     render(<CanalParceiroClient />);
-    expect(await screen.findByLabelText(/Chave de API/)).toBeInTheDocument();
+    expect(await screen.findByLabelText(new RegExp("API key", ""))).toBeInTheDocument();
   });
 });
 
 describe("conectar", () => {
   const preencher = async () => {
-    fireEvent.change(await screen.findByLabelText("Conta"), { target: { value: "acc_1" } });
-    fireEvent.change(screen.getByLabelText(/Chave de API/), { target: { value: "sk_live_x" } });
+    fireEvent.change(await screen.findByLabelText(textoEmIndonesio("Akun")), { target: { value: "acc_1" } });
+    fireEvent.change(screen.getByLabelText(new RegExp("API key", "")), { target: { value: "sk_live_x" } });
   };
 
   it("o botão fica desabilitado sem os dois campos", async () => {
     getMock.mockResolvedValue(desconectado);
     render(<CanalParceiroClient />);
-    const botao = await screen.findByRole("button", { name: /conectar/i });
+    const botao = await screen.findByRole("button", { name: new RegExp("Hubungkan", "i") });
     expect(botao).toBeDisabled();
-    fireEvent.change(screen.getByLabelText("Conta"), { target: { value: "acc_1" } });
+    fireEvent.change(screen.getByLabelText(textoEmIndonesio("Akun")), { target: { value: "acc_1" } });
     expect(botao).toBeDisabled();
   });
 
@@ -130,7 +132,7 @@ describe("conectar", () => {
     });
     render(<CanalParceiroClient />);
     await preencher();
-    fireEvent.click(screen.getByRole("button", { name: /conectar/i }));
+    fireEvent.click(screen.getByRole("button", { name: new RegExp("Hubungkan", "i") }));
 
     await waitFor(() =>
       expect(postMock).toHaveBeenCalledWith("/api/v1/channels/partner", {
@@ -152,13 +154,13 @@ describe("conectar", () => {
     });
     render(<CanalParceiroClient />);
     await preencher();
-    fireEvent.click(screen.getByRole("button", { name: /conectar/i }));
+    fireEvent.click(screen.getByRole("button", { name: new RegExp("Hubungkan", "i") }));
 
-    expect(await screen.findByText(/Falta ligar a volta/)).toBeInTheDocument();
-    expect(screen.getByText("https://crm.exemplo/api/v1/webhooks/channel/tok123")).toBeInTheDocument();
-    expect(screen.getByText("segredo-do-webhook")).toBeInTheDocument();
+    expect(await screen.findByText(new RegExp("Jalur balik belum dinyalakan", ""))).toBeInTheDocument();
+    expect(screen.getByText(textoEmIndonesio("https://crm.exemplo/api/v1/webhooks/channel/tok123"))).toBeInTheDocument();
+    expect(screen.getByText(textoEmIndonesio("segredo-do-webhook"))).toBeInTheDocument();
     // O aviso é o que impede o operador parar no passo 1 e achar que terminou.
-    expect(screen.getByText(/envia mas não recebe/)).toBeInTheDocument();
+    expect(screen.getByText(new RegExp("mengirim tetapi tidak menerima", ""))).toBeInTheDocument();
   });
 
   it("a chave sai do campo depois de gravada — não deixa uma cópia a mais do segredo", async () => {
@@ -166,10 +168,10 @@ describe("conectar", () => {
     postMock.mockResolvedValue({ data: { webhook_url: "https://x/w/1", webhook_secret: "s" } });
     render(<CanalParceiroClient />);
     await preencher();
-    fireEvent.click(screen.getByRole("button", { name: /conectar/i }));
+    fireEvent.click(screen.getByRole("button", { name: new RegExp("Hubungkan", "i") }));
 
     await waitFor(() =>
-      expect((screen.getByLabelText(/Chave de API/) as HTMLInputElement).value).toBe(""),
+      expect((screen.getByLabelText(new RegExp("API key", "")) as HTMLInputElement).value).toBe(""),
     );
   });
 
@@ -178,17 +180,17 @@ describe("conectar", () => {
     postMock.mockRejectedValue(new Error("Chave recusada pelo provedor."));
     render(<CanalParceiroClient />);
     await preencher();
-    fireEvent.click(screen.getByRole("button", { name: /conectar/i }));
+    fireEvent.click(screen.getByRole("button", { name: new RegExp("Hubungkan", "i") }));
 
     await waitFor(() => expect(toastErro).toHaveBeenCalledWith("Chave recusada pelo provedor."));
     // E NÃO mostra o passo 2: não há webhook a colar se a conexão falhou.
-    expect(screen.queryByText(/Falta ligar a volta/)).not.toBeInTheDocument();
+    expect(screen.queryByText(new RegExp("Jalur balik belum dinyalakan", ""))).not.toBeInTheDocument();
   });
 
   it("já conectado mostra a URL do webhook mas NÃO o segredo", async () => {
     getMock.mockResolvedValue(conectado);
     render(<CanalParceiroClient />);
-    expect(await screen.findByText("https://crm.exemplo/api/v1/webhooks/channel/tok123")).toBeInTheDocument();
-    expect(screen.queryByText(/Segredo \(assinatura\)/)).not.toBeInTheDocument();
+    expect(await screen.findByText(textoEmIndonesio("https://crm.exemplo/api/v1/webhooks/channel/tok123"))).toBeInTheDocument();
+    expect(screen.queryByText(nomeEmIndonesio(/Segredo \(assinatura\)/))).not.toBeInTheDocument();
   });
 });

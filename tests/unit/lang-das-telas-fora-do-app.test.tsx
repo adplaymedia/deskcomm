@@ -61,7 +61,7 @@ vi.mock("@/lib/auth/server", () => ({
     email: "x@exemplo.com",
     is_platform_admin: false,
     support: null,
-    idioma: locale.valor === "es" ? "es" : "pt-BR",
+    idioma: locale.valor === "es" ? "es" : "id",
     organizations: [{ organization_id: "o", organization_name: "Empresa", role: "admin" }],
   }),
   orgAtivaSemPortao: async () => ({ orgId: "o", name: "Empresa", role: "admin", org_status: "suspended" }),
@@ -113,7 +113,7 @@ describe("tela fora do app: o lang do documento é o idioma em que ela foi escri
 
     locale.valor = "pt-BR";
     const emPortugues = render(await montar());
-    expect(document.documentElement.lang).toBe("pt-BR");
+    expect(document.documentElement.lang).toBe("id");
     // Contraprova de que a tela TRADUZ: sem isto, o `lang` poderia estar
     // "certo" numa tela que nem mudou de idioma.
     expect(emPortugues.container.textContent).not.toBe(textoEs);

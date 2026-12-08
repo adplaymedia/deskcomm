@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * QUEM ESCOLHEU "ESQUECI A SENHA" NUMA INSTALAÇÃO SEM SMTP VÊ O MOTIVO — E NÃO
  * "TENTE NOVAMENTE".
@@ -42,7 +43,7 @@ async function enviar(email = "dono@revenda.test") {
   const user = userEvent.setup();
   render(<ForgotPasswordForm />);
   await user.type(screen.getByLabelText(/^Email$/i), email);
-  await user.click(screen.getByRole("button", { name: /enviar link de redefinição/i }));
+  await user.click(screen.getByRole("button", { name: new RegExp("Kirim tautan atur ulang", "i") }));
 }
 
 beforeEach(() => {
@@ -57,9 +58,9 @@ describe("a tela de esqueci a senha", () => {
     await enviar();
 
     const alerta = await screen.findByRole("alert");
-    expect(alerta.textContent).toMatch(AVISO_NOVO);
+    expect(alerta.textContent).toMatch(textoEmIndonesio(AVISO_NOVO));
     expect(alerta.textContent, "mandar repetir um gesto que nunca funciona").not.toMatch(
-      /Tente novamente/i,
+      /Coba lagi/i,
     );
   });
 
@@ -69,8 +70,8 @@ describe("a tela de esqueci a senha", () => {
     await enviar();
 
     const alerta = await screen.findByRole("alert");
-    expect(alerta.textContent).toMatch(GENERICO);
-    expect(alerta.textContent).not.toMatch(AVISO_NOVO);
+    expect(alerta.textContent).toMatch(textoEmIndonesio(GENERICO));
+    expect(alerta.textContent).not.toMatch(textoEmIndonesio(AVISO_NOVO));
   });
 
   it("CONTROLE — rate_limited: a catraca continua dizendo a catraca", async () => {
@@ -79,8 +80,8 @@ describe("a tela de esqueci a senha", () => {
     await enviar();
 
     const alerta = await screen.findByRole("alert");
-    expect(alerta.textContent).toMatch(/Muitas tentativas/i);
-    expect(alerta.textContent).not.toMatch(AVISO_NOVO);
+    expect(alerta.textContent).toMatch(/Terlalu banyak percobaan/i);
+    expect(alerta.textContent).not.toMatch(textoEmIndonesio(AVISO_NOVO));
   });
 
   it("CONTROLE — sucesso: o painel de 'verifique seu e-mail' não muda", async () => {
@@ -88,7 +89,7 @@ describe("a tela de esqueci a senha", () => {
 
     await enviar();
 
-    await waitFor(() => expect(screen.getByText(/Verifique seu e-mail/i)).toBeTruthy());
+    await waitFor(() => expect(screen.getByText(new RegExp("Periksa email kamu", "i"))).toBeTruthy());
     expect(screen.queryByRole("alert")).toBeNull();
   });
 });

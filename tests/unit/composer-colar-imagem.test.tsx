@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -60,7 +61,7 @@ function renderComposer(props: Partial<React.ComponentProps<typeof Composer>> = 
   );
 }
 
-const campo = () => screen.getByLabelText("Mensagem");
+const campo = () => screen.getByLabelText(textoEmIndonesio("Pesan"));
 
 describe("imagemDoClipboard", () => {
   it("acha a imagem em `files` (Chrome num print de tela)", () => {
@@ -120,8 +121,8 @@ describe("Composer — colar imagem", () => {
     fireEvent.paste(campo(), { clipboardData: clipboard({ files: [png()] }) });
 
     expect(await screen.findByRole("dialog")).toBeInTheDocument();
-    fireEvent.change(screen.getByLabelText(/legenda/i), { target: { value: "mirá esto" } });
-    fireEvent.click(screen.getByRole("button", { name: /^enviar$/i }));
+    fireEvent.change(screen.getByLabelText(new RegExp("Keterangan", "i")), { target: { value: "mirá esto" } });
+    fireEvent.click(screen.getByRole("button", { name: new RegExp("^Kirim$", "i") }));
 
     await waitFor(() => expect(uploadMock).toHaveBeenCalled());
     await waitFor(() =>
@@ -145,7 +146,7 @@ describe("Composer — colar imagem", () => {
     // abriu a colagem para a nota; o que não mudou — e é o que este caso passa
     // a guardar — é o Ctrl+V de texto e o DESTINO do arquivo.
     renderComposer();
-    fireEvent.click(screen.getByRole("button", { name: /nota interna/i }));
+    fireEvent.click(screen.getByRole("button", { name: new RegExp("Catatan internal", "i") }));
     const seguiu = fireEvent.paste(campo(), { clipboardData: clipboard({ files: [png()] }) });
 
     // Diferente do caso de texto (logo abaixo): a IMAGEM foi interceptada, e
@@ -155,7 +156,7 @@ describe("Composer — colar imagem", () => {
     expect(seguiu).toBe(false);
     const dialog = await screen.findByRole("dialog");
 
-    fireEvent.click(within(dialog).getByRole("button", { name: /^enviar$/i }));
+    fireEvent.click(within(dialog).getByRole("button", { name: new RegExp("^Kirim$", "i") }));
 
     await waitFor(() =>
       expect(uploadMock).toHaveBeenCalledWith(expect.objectContaining({ conversationId: "conv-1", destino: "nota" })),
@@ -171,17 +172,17 @@ describe("Composer — colar imagem", () => {
 
   it("com anexo já em preview, colar não substitui em silêncio o que o operador escolheu", async () => {
     renderComposer();
-    fireEvent.click(screen.getByRole("button", { name: /anexar/i }));
+    fireEvent.click(screen.getByRole("button", { name: new RegExp("Lampirkan", "i") }));
     const inputDoc = document.querySelector('input[accept^=".pdf"]') as HTMLInputElement;
     const doc = new File([new Uint8Array([1])], "contrato-assinado.pdf", { type: "application/pdf" });
     fireEvent.change(inputDoc, { target: { files: [doc] } });
 
     expect(await screen.findByRole("dialog")).toBeInTheDocument();
-    expect(screen.getByText("contrato-assinado.pdf")).toBeInTheDocument();
+    expect(screen.getByText(textoEmIndonesio("contrato-assinado.pdf"))).toBeInTheDocument();
 
     fireEvent.paste(campo(), { clipboardData: clipboard({ files: [png()] }) });
 
-    expect(screen.getByText("contrato-assinado.pdf")).toBeInTheDocument();
+    expect(screen.getByText(textoEmIndonesio("contrato-assinado.pdf"))).toBeInTheDocument();
   });
 
   it("composer desabilitado ignora a colagem", () => {
@@ -198,7 +199,7 @@ describe("Composer — texto digitado durante o envio", () => {
   it("mantém o novo rascunho quando a resposta anterior confirma", () => {
     renderComposer();
     fireEvent.change(campo(), { target: { value: "Primeira resposta" } });
-    fireEvent.click(screen.getByRole("button", { name: "Enviar" }));
+    fireEvent.click(screen.getByRole("button", { name: textoEmIndonesio("Kirim") }));
     expect(campo()).toHaveValue("");
     fireEvent.change(campo(), { target: { value: "Próxima resposta" } });
     const callbacks = sendMock.mock.calls[0]![1] as { onSuccess: () => void };
@@ -209,7 +210,7 @@ describe("Composer — texto digitado durante o envio", () => {
   it("devolve a resposta com falha sem apagar o novo rascunho", () => {
     renderComposer();
     fireEvent.change(campo(), { target: { value: "Primeira resposta" } });
-    fireEvent.click(screen.getByRole("button", { name: "Enviar" }));
+    fireEvent.click(screen.getByRole("button", { name: textoEmIndonesio("Kirim") }));
     fireEvent.change(campo(), { target: { value: "Próxima resposta" } });
     const callbacks = sendMock.mock.calls[0]![1] as { onError: () => void };
     act(() => callbacks.onError());

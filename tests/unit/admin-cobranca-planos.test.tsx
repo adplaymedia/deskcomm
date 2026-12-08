@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * A aba de Planos de /admin/cobranca (spec da cobrança §9): criar, editar,
  * arquivar e marcar o plano do cadastro, pelas rotas das Tasks 23 e 24. O
@@ -27,11 +28,11 @@ beforeEach(() => {
 afterEach(cleanup);
 
 async function preencher(u: ReturnType<typeof userEvent.setup>, preco: string) {
-  await u.type(screen.getByLabelText("Nome do plano"), "Pro");
-  await u.type(screen.getByLabelText("Preço (R$)"), preco);
-  await u.clear(screen.getByLabelText("Dias de teste grátis"));
-  await u.type(screen.getByLabelText("Dias de teste grátis"), "7");
-  await u.type(screen.getByLabelText("Máximo de pessoas"), "5");
+  await u.type(screen.getByLabelText(textoEmIndonesio("Nama rencana")), "Pro");
+  await u.type(screen.getByLabelText(textoEmIndonesio("Harga (R$)")), preco);
+  await u.clear(screen.getByLabelText(textoEmIndonesio("Hari uji coba gratis")));
+  await u.type(screen.getByLabelText(textoEmIndonesio("Hari uji coba gratis")), "7");
+  await u.type(screen.getByLabelText(textoEmIndonesio("Maksimal anggota")), "5");
 }
 
 describe("Planos da instalação", () => {
@@ -39,7 +40,7 @@ describe("Planos da instalação", () => {
     const u = userEvent.setup();
     render(<PlanosDaInstalacao planos={[]} />);
     await preencher(u, "99,90");
-    await u.click(screen.getByRole("button", { name: "Salvar plano" }));
+    await u.click(screen.getByRole("button", { name: textoEmIndonesio("Simpan rencana") }));
     await waitFor(() => expect(h.post).toHaveBeenCalledTimes(1));
     expect(h.post).toHaveBeenCalledWith("/api/v1/admin/cobranca/planos", {
       nome: "Pro", preco_cents: 9990, intervalo: "mes", trial_dias: 7,
@@ -52,7 +53,7 @@ describe("Planos da instalação", () => {
     const u = userEvent.setup();
     render(<PlanosDaInstalacao planos={[]} />);
     await preencher(u, "4,99");
-    await u.click(screen.getByRole("button", { name: "Salvar plano" }));
+    await u.click(screen.getByRole("button", { name: textoEmIndonesio("Simpan rencana") }));
     expect(h.post).not.toHaveBeenCalled();
     expect(h.erro).toHaveBeenCalled();
   });
@@ -60,19 +61,19 @@ describe("Planos da instalação", () => {
   it("arquivar e usar no cadastro são PATCH do plano", async () => {
     const u = userEvent.setup();
     render(<PlanosDaInstalacao planos={[PLANO]} />);
-    await u.click(screen.getByRole("button", { name: "Arquivar" }));
+    await u.click(screen.getByRole("button", { name: textoEmIndonesio("Arsipkan") }));
     await waitFor(() => expect(h.patch).toHaveBeenCalledWith(`/api/v1/admin/cobranca/planos/${PLANO.id}`, { arquivado: true }));
-    await u.click(screen.getByRole("button", { name: "Usar no cadastro" }));
+    await u.click(screen.getByRole("button", { name: textoEmIndonesio("Gunakan saat pendaftaran") }));
     await waitFor(() => expect(h.patch).toHaveBeenCalledWith(`/api/v1/admin/cobranca/planos/${PLANO.id}`, { padrao_no_cadastro: true }));
   });
 
   it("editar carrega o plano no formulário e salva por PATCH", async () => {
     const u = userEvent.setup();
     render(<PlanosDaInstalacao planos={[PLANO]} />);
-    await u.click(screen.getByRole("button", { name: "Editar" }));
-    expect((screen.getByLabelText("Nome do plano") as HTMLInputElement).value).toBe("Básico");
-    expect((screen.getByLabelText("Preço (R$)") as HTMLInputElement).value).toBe("49,90");
-    await u.click(screen.getByRole("button", { name: "Salvar alterações" }));
+    await u.click(screen.getByRole("button", { name: textoEmIndonesio("Edit") }));
+    expect((screen.getByLabelText(textoEmIndonesio("Nama rencana")) as HTMLInputElement).value).toBe("Básico");
+    expect((screen.getByLabelText(textoEmIndonesio("Harga (R$)")) as HTMLInputElement).value).toBe("49,90");
+    await u.click(screen.getByRole("button", { name: textoEmIndonesio("Simpan perubahan") }));
     await waitFor(() => expect(h.patch).toHaveBeenCalledTimes(1));
     expect(h.patch.mock.calls[0]![0]).toBe(`/api/v1/admin/cobranca/planos/${PLANO.id}`);
     expect(h.patch.mock.calls[0]![1]).toMatchObject({ nome: "Básico", preco_cents: 4990, max_assentos: 3 });
@@ -80,12 +81,12 @@ describe("Planos da instalação", () => {
   it("⭐ esconder um plano das empresas é PATCH, e o plano escondido mostra que só o dono o atribui", async () => {
     const u = userEvent.setup();
     const { rerender } = render(<PlanosDaInstalacao planos={[PLANO]} />);
-    await u.click(screen.getByRole("button", { name: "Esconder das empresas" }));
+    await u.click(screen.getByRole("button", { name: textoEmIndonesio("Sembunyikan dari perusahaan") }));
     await waitFor(() =>
       expect(h.patch).toHaveBeenCalledWith(`/api/v1/admin/cobranca/planos/${PLANO.id}`, { oferecido_ao_cliente: false }),
     );
     rerender(<PlanosDaInstalacao planos={[{ ...PLANO, oferecido_ao_cliente: false }]} />);
-    expect(screen.getByText("Só você atribui")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Mostrar às empresas" })).toBeTruthy();
+    expect(screen.getByText(textoEmIndonesio("Hanya kamu yang menugaskannya"))).toBeTruthy();
+    expect(screen.getByRole("button", { name: textoEmIndonesio("Tunjukkan kepada perusahaan") })).toBeTruthy();
   });
 });

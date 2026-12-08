@@ -1,3 +1,4 @@
+import { nomeEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * O AGENTE SE CONFIGURA ANTES DE HAVER WHATSAPP — e publica com a chave do `.env`.
  *
@@ -137,8 +138,8 @@ function abrirEditor(
       />
     </QueryClientProvider>,
   );
-  const botaoSalvar = () => screen.getByRole("button", { name: /salvar rascunho/i });
-  const botaoPublicar = () => screen.getByRole("button", { name: /publicar/i });
+  const botaoSalvar = () => screen.getByRole("button", { name: new RegExp("Simpan draf", "i") });
+  const botaoPublicar = () => screen.getByRole("button", { name: new RegExp("Publikasikan", "i") });
   return { botaoSalvar, botaoPublicar, container };
 }
 
@@ -177,8 +178,8 @@ describe("editor do agente sem número conectado", () => {
 
   it("explica o que falta sem acusar erro, e aponta onde conectar", () => {
     abrirEditor();
-    expect(screen.getByText(/nenhum número conectado ainda/i)).toBeInTheDocument();
-    const atalho = screen.getByRole("link", { name: /conectar whatsapp/i });
+    expect(screen.getByText(nomeEmIndonesio(/nenhum número conectado ainda/i))).toBeInTheDocument();
+    const atalho = screen.getByRole("link", { name: new RegExp("Hubungkan WhatsApp", "i") });
     expect(atalho).toHaveAttribute("href", "/app/connections");
   });
 
@@ -186,8 +187,8 @@ describe("editor do agente sem número conectado", () => {
     const { botaoPublicar } = abrirEditor();
     expect(botaoPublicar()).toBeDisabled();
     const dica = botaoPublicar().closest("span")?.getAttribute("title") ?? "";
-    expect(dica).toMatch(/número de WhatsApp/i);
-    expect(dica, "a dica não diz que o trabalho está guardado").toMatch(/rascunho está salvo/i);
+    expect(dica).toMatch(/nomor WhatsApp/i);
+    expect(dica, "a dica não diz que o trabalho está guardado").toMatch(/drafnya disimpan/i);
   });
 
   // ─── O defeito 2 ─────────────────────────────────────────────────────────

@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * O HORÁRIO COMERCIAL DO GATILHO NASCE NO FUSO DA ORGANIZAÇÃO.
  *
@@ -34,7 +35,7 @@ function ligarHorario(organizationTimezone?: string): TriggerValue {
       organizationTimezone={organizationTimezone}
     />,
   );
-  fireEvent.click(screen.getByLabelText("Só atender em horário de funcionamento"));
+  fireEvent.click(screen.getByLabelText(textoEmIndonesio("Hanya melayani pada jam operasional")));
   expect(onChange).toHaveBeenCalledTimes(1);
   return onChange.mock.calls[0]![0] as TriggerValue;
 }

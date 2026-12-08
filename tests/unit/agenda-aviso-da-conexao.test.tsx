@@ -96,7 +96,7 @@ describe("aviso da conexão do Google — a sonda enxerga", () => {
       faixa.textContent ?? "",
       "a faixa existe mas sai vazia: a pessoa vê um retângulo colorido sem " +
         "frase e continua sem saber por que a agenda não conectou",
-    ).toMatch(/permiss/i);
+    ).toMatch(/izin/i);
     expect((faixa.textContent ?? "").length).toBeGreaterThan(60);
     expect(
       screen.getByRole("alert"),
@@ -184,6 +184,11 @@ describe("aviso da conexão do Google — a frase é para quem não programa", (
     /\binválid[oa]/i,
     /\bincorret[oa]/i,
     /\bnão autorizad/i,
+    /\bkamu (salah|gagal|lupa|seharusnya tidak)/i,
+    /\bkamu bersalah\b/i,
+    /\btidak valid\b/i,
+    /\btidak benar\b/i,
+    /\btidak diizinkan\b/i,
   ];
 
   it("nenhuma faixa despeja identificador de máquina na tela", () => {
@@ -230,7 +235,7 @@ describe("aviso da conexão do Google — cada desfecho no seu formato", () => {
         "pessoa procurar um problema que não existe",
     ).toBeNull();
     await waitFor(() => expect(toastFalso.success).toHaveBeenCalled(), { timeout: 5_000 });
-    expect(String(toastFalso.success.mock.calls[0]?.[0])).toMatch(/conectada/i);
+    expect(String(toastFalso.success.mock.calls[0]?.[0])).toMatch(/terhubung/i);
   });
 
   it("um `ok` que a tela não conhece continua sendo sucesso, nunca erro", async () => {
@@ -252,7 +257,7 @@ describe("aviso da conexão do Google — cada desfecho no seu formato", () => {
     const primeiroTitulo = String(
       toastFalso.success.mock.calls[0]?.[0] ?? toastFalso.mock.calls[0]?.[0],
     );
-    expect(primeiroTitulo).toMatch(/conectada/i);
+    expect(primeiroTitulo).toMatch(/terhubung/i);
   });
 
   it("cancelar na tela do Google não é tratado como falha", async () => {
@@ -264,7 +269,7 @@ describe("aviso da conexão do Google — cada desfecho no seu formato", () => {
       "dizer 'algo deu errado' a quem só mudou de ideia ensina a pessoa a " +
         "desconfiar dos avisos que, nas outras vezes, são verdadeiros",
     ).not.toHaveBeenCalled();
-    expect(String(toastFalso.mock.calls[0]?.[0])).toMatch(/cancelou/i);
+    expect(String(toastFalso.mock.calls[0]?.[0])).toMatch(/membatalkan/i);
   });
 
   it("problema da INSTALAÇÃO não oferece um botão que não resolveria nada", () => {
@@ -280,14 +285,14 @@ describe("aviso da conexão do Google — cada desfecho no seu formato", () => {
       faixa.textContent ?? "",
       "sem dizer que não foi ela, a pessoa tenta consertar o que não está ao " +
         "alcance dela",
-    ).toMatch(/não é nada que você tenha feito/i);
+    ).toMatch(/bukan karena sesuatu yang kamu lakukan/i);
   });
 
   it("problema transitório oferece reconectar — o outro lado do par", () => {
     abrirAgendaCom("erro=retorno_nao_verificavel");
     const faixa = screen.getByTestId("aviso-conexao-google");
     expect(faixa.getAttribute("data-acao")).toBe("reconectar");
-    expect(screen.getByTestId("reconectar").textContent).toMatch(/conectar de novo/i);
+    expect(screen.getByTestId("reconectar").textContent).toMatch(/Hubungkan lagi/i);
   });
 
   it("faltar permissão diz o que fazer na tela do Google, não só que faltou", () => {
@@ -296,7 +301,7 @@ describe("aviso da conexão do Google — cada desfecho no seu formato", () => {
       screen.getByTestId("aviso-conexao-google").textContent ?? "",
       "sem dizer para manter as caixas marcadas, a segunda tentativa repete a " +
         "primeira e a agenda nunca sincroniza",
-    ).toMatch(/marcad/i);
+    ).toMatch(/dicentang/i);
   });
 });
 
@@ -329,7 +334,7 @@ describe("aviso da conexão do Google — código que a tela não conhece", () =
       screen.getByTestId("aviso-conexao-google").textContent ?? "",
       "sem essa frase, um aviso vermelho no topo faz a pessoa parar de usar a " +
         "agenda inteira por causa de uma integração que ela nem tinha ainda",
-    ).toMatch(/continua funcionando/i);
+    ).toMatch(/tetap berjalan/i);
   });
 });
 

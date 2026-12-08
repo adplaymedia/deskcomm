@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * A ETIQUETA DO FUNIL GRAVA NO NEGÓCIO — E SÓ NELE (#2979).
  *
@@ -83,8 +84,8 @@ describe("ContactTagsEditor no contexto de NEGÓCIO (#2979)", () => {
 
     // O rótulo também diz de QUEM é a etiqueta — "ao contato" num formulário de
     // negócio ensinaria o operador a esperar o destino errado.
-    await userEvent.type(screen.getByLabelText("Adicionar tag ao negócio"), "recompra");
-    await userEvent.click(screen.getByRole("button", { name: "Adicionar tag" }));
+    await userEvent.type(screen.getByLabelText(textoEmIndonesio("Tambah tag ke peluang")), "recompra");
+    await userEvent.click(screen.getByRole("button", { name: textoEmIndonesio("Tambah tag") }));
 
     await waitFor(() => expect(patch).toHaveBeenCalledTimes(1));
     expect(patch).toHaveBeenCalledWith("/api/v1/leads/l-9", { tags: ["recompra"] });
@@ -95,8 +96,8 @@ describe("ContactTagsEditor no contexto de NEGÓCIO (#2979)", () => {
   it("CONTROLE no Inbox: sem entityType o editor continua gravando no contato", async () => {
     montar(<ContactTagsEditor entityId="c-9" orgId={ORG} tags={[]} />);
 
-    await userEvent.type(screen.getByLabelText("Adicionar tag ao contato"), "vip");
-    await userEvent.click(screen.getByRole("button", { name: "Adicionar tag" }));
+    await userEvent.type(screen.getByLabelText(textoEmIndonesio("Tambah tag ke kontak")), "vip");
+    await userEvent.click(screen.getByRole("button", { name: textoEmIndonesio("Tambah tag") }));
 
     await waitFor(() => expect(patch).toHaveBeenCalledTimes(1));
     expect(patch).toHaveBeenCalledWith("/api/v1/contacts/c-9", { tags: ["vip"] });
@@ -118,7 +119,7 @@ describe("ContactTagsEditor no contexto de NEGÓCIO (#2979)", () => {
       />,
     );
 
-    const sugestao = await screen.findByRole("button", { name: "+ vip" }, { timeout: 5000 });
+    const sugestao = await screen.findByRole("button", { name: textoEmIndonesio("+ vip") }, { timeout: 5000 });
     await userEvent.click(sugestao);
 
     await waitFor(() =>
@@ -138,7 +139,7 @@ describe("ContactTagsEditor no contexto de NEGÓCIO (#2979)", () => {
       />,
     );
 
-    await userEvent.click(screen.getByRole("button", { name: "Remover tag recompra" }));
+    await userEvent.click(screen.getByRole("button", { name: textoEmIndonesio("Remover tag recompra") }));
 
     await waitFor(() => expect(patch).toHaveBeenCalledWith("/api/v1/leads/l-9", { tags: ["vip"] }));
     expect(urlsChamadas().some((u) => u.startsWith("/api/v1/contacts/"))).toBe(false);

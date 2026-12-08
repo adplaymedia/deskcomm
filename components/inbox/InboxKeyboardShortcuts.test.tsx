@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useCallback, useState } from "react";
@@ -37,16 +38,16 @@ describe("atalho de teclado 'e' — fechar conversa", () => {
     await user.keyboard("e");
 
     const dialogo = await screen.findByRole("alertdialog");
-    expect(within(dialogo).getByText("Fechar conversa?")).toBeTruthy();
+    expect(within(dialogo).getByText(textoEmIndonesio("Tutup percakapan?"))).toBeTruthy();
     expect(onClose).not.toHaveBeenCalled();
 
-    await user.click(within(dialogo).getByRole("button", { name: "Cancelar" }));
+    await user.click(within(dialogo).getByRole("button", { name: textoEmIndonesio("Batal") }));
     await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
     expect(onClose).not.toHaveBeenCalled();
 
     await user.keyboard("e");
     const dialogo2 = await screen.findByRole("alertdialog");
-    await user.click(within(dialogo2).getByRole("button", { name: "Fechar" }));
+    await user.click(within(dialogo2).getByRole("button", { name: textoEmIndonesio("Tutup") }));
 
     await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
   });
@@ -88,7 +89,7 @@ describe("atalho de teclado 'e' — fechar conversa", () => {
     await user.keyboard("e");
     const dialogo = await screen.findByRole("alertdialog");
     await user.keyboard("j");
-    await user.click(within(dialogo).getByRole("button", { name: "Fechar" }));
+    await user.click(within(dialogo).getByRole("button", { name: textoEmIndonesio("Tutup") }));
 
     await waitFor(() => expect(fechou).toHaveBeenCalledTimes(1));
     expect(fechou).toHaveBeenCalledWith("c1");

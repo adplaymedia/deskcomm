@@ -1,3 +1,5 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
+import { nomeEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * Tarefas › Planos: salvar com a lista AINDA NÃO lida apagava os outros planos.
  *
@@ -63,15 +65,15 @@ describe("Tarefas › Planos não grava uma lista que a tela não leu", () => {
     vi.mocked(apiClient.get).mockRejectedValue(new Error("falha de rede"));
     montar();
 
-    await screen.findByText(/Não foi possível carregar os planos/);
-    expect(screen.queryByText("Nenhum plano cadastrado ainda.")).toBeNull();
+    await screen.findByText(nomeEmIndonesio(/Não foi possível carregar os planos/));
+    expect(screen.queryByText(textoEmIndonesio("Belum ada rencana yang dibuat."))).toBeNull();
 
-    const novo = screen.getByRole("button", { name: "Novo plano" });
+    const novo = screen.getByRole("button", { name: textoEmIndonesio("Rencana baru") });
     expect(novo).toBeDisabled();
 
     // Mesmo se o clique chegar, nada é enviado.
     fireEvent.click(novo);
-    expect(screen.queryByLabelText("Nome do plano")).toBeNull();
+    expect(screen.queryByLabelText(textoEmIndonesio("Nama rencana"))).toBeNull();
     expect(apiClient.patch).not.toHaveBeenCalled();
   });
 
@@ -79,7 +81,7 @@ describe("Tarefas › Planos não grava uma lista que a tela não leu", () => {
     vi.mocked(apiClient.get).mockReturnValue(new Promise(() => undefined) as never);
     montar();
 
-    expect(screen.getByRole("button", { name: "Novo plano" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: textoEmIndonesio("Rencana baru") })).toBeDisabled();
   });
 
   it("controle: com a lista lida, excluir um plano preserva o outro", async () => {
@@ -88,10 +90,10 @@ describe("Tarefas › Planos não grava uma lista que a tela não leu", () => {
     } as never);
     montar();
 
-    await screen.findByText("Plano A");
-    expect(screen.getByRole("button", { name: "Novo plano" })).toBeEnabled();
+    await screen.findByText(textoEmIndonesio("Plano A"));
+    expect(screen.getByRole("button", { name: textoEmIndonesio("Rencana baru") })).toBeEnabled();
 
-    fireEvent.click(screen.getAllByRole("button", { name: "Excluir" })[0]!);
+    fireEvent.click(screen.getAllByRole("button", { name: textoEmIndonesio("Hapus") })[0]!);
     await waitFor(() => expect(apiClient.patch).toHaveBeenCalledTimes(1));
     const [, corpo] = vi.mocked(apiClient.patch).mock.calls[0]!;
     expect((corpo as { planos: Array<{ id: string }> }).planos.map((p) => p.id)).toEqual(["b"]);

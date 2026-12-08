@@ -279,7 +279,7 @@ describe("o aviso da Central: adendo em vez de descarte", () => {
     expect(aviso?.params, "o aviso aponta para a conversa").toContain(CONVERSA);
   });
 
-  it("o corpo do aviso é CURTO: motivo em português e nada da conversa", async () => {
+  it("o corpo do aviso é CURTO: motivo em indonésio e nada da conversa", async () => {
     // A rota da Central lê os avisos com o client de serviço e entrega `body` a
     // qualquer `agent` — inclusive a quem a visibilidade de conversa não deixaria
     // abrir aquele atendimento. Enquanto o resumo morava ali, a Central era uma
@@ -298,13 +298,13 @@ describe("o aviso da Central: adendo em vez de descarte", () => {
     );
     const aviso = chamadas.find((c) => c.sql.includes("agent_inbox_items"));
     const corpo = String(aviso?.params?.[2] ?? "");
-    expect(corpo).toContain("O cliente pediu para falar com uma pessoa");
-    expect(corpo, "rótulo visível é contrato").toContain("JÁ FOI avisado");
+    expect(corpo).toContain("Klien meminta untuk berbicara dengan seseorang");
+    expect(corpo, "rótulo visível é contrato").toContain("TELAH diberitahu");
     expect(corpo, "código de constraint não é texto para uma pessoa ler").not.toContain(
       "requested_human",
     );
     expect(corpo, "o conteúdo da conversa vazou para a Central").not.toContain("quer remarcar");
-    expect(corpo).toContain("Abra a conversa para ver o contexto.");
+    expect(corpo).toContain("Buka percakapan untuk melihat konteksnya.");
   });
 
   it("aviso na fila NÃO afirma entrega — e tem frase própria", async () => {
@@ -326,8 +326,8 @@ describe("o aviso da Central: adendo em vez de descarte", () => {
     );
     const aviso = chamadas.find((c) => c.sql.includes("agent_inbox_items"));
     const corpo = String(aviso?.params?.[2] ?? "");
-    expect(corpo).not.toContain("JÁ FOI avisado");
-    expect(corpo).toContain("ficou na fila");
+    expect(corpo).not.toContain("TELAH diberitahu");
+    expect(corpo).toContain("tetap berada dalam antrean");
   });
 });
 
@@ -374,7 +374,7 @@ describe("o motor do CRM grava a passagem", () => {
     const aviso = inseridos.find((i) => i.tabela === "agent_inbox_items");
     expect(aviso?.linha.ref_kind).toBe("conversation");
     expect(aviso?.linha.ref_id).toBe(CONVERSA);
-    expect(String(aviso?.linha.body)).toContain("O cliente demonstrou irritação");
+    expect(String(aviso?.linha.body)).toContain("Klien menunjukkan kekesalan");
     expect(String(aviso?.linha.body), "código cru na tela de quem opera").not.toContain(
       "low_sentiment",
     );
@@ -391,7 +391,7 @@ describe("o motor do CRM grava a passagem", () => {
     const passagem = inseridos.find((i) => i.tabela === "passagens_de_atendimento");
     const aviso = inseridos.find((i) => i.tabela === "agent_inbox_items");
     expect(String(passagem?.linha.body)).toContain("O cliente demonstrou irritação na conversa (percebido pelo Jev)");
-    expect(String(aviso?.linha.body)).toContain("O cliente demonstrou irritação na conversa (percebido pelo Jev)");
+    expect(String(aviso?.linha.body)).toContain("Klien menunjukkan kekesalan dalam percakapan tersebut (terdeteksi oleh Jev)");
   });
 
   it("D11: sem o Jev na medição, nenhuma marca (controle)", async () => {
@@ -403,7 +403,7 @@ describe("o motor do CRM grava a passagem", () => {
       metadata: { sentiment_score: 0, sentiment_engine: "llm" },
     });
     const aviso = inseridos.find((i) => i.tabela === "agent_inbox_items");
-    expect(String(aviso?.linha.body)).toContain("O cliente demonstrou irritação");
+    expect(String(aviso?.linha.body)).toContain("Klien menunjukkan kekesalan");
     expect(String(aviso?.linha.body)).not.toContain("Jev");
   });
 
@@ -422,7 +422,7 @@ describe("o motor do CRM grava a passagem", () => {
     const adendo = atualizados.find((u) => u.tabela === "agent_inbox_items");
     expect(adendo, "a informação MAIS RICA era justamente a que se perdia").toBeDefined();
     expect(String(adendo?.valores.body)).toContain("O cliente demonstrou irritação na conversa");
-    expect(String(adendo?.valores.body)).toContain("O cliente pediu para falar com uma pessoa");
+    expect(String(adendo?.valores.body)).toContain("Klien meminta untuk berbicara dengan seseorang");
     // E a linha da passagem nasce assim mesmo: o aviso deduplica, o FATO não.
     expect(inseridos.filter((i) => i.tabela === "passagens_de_atendimento")).toHaveLength(1);
   });

@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
@@ -117,7 +118,7 @@ describe("ChatThread: busca nas mensagens carregadas", () => {
     expect(achadas).toHaveLength(2);
     expect(achadas[0]).toContain("Qual o valor do BOLETO?");
     expect(achadas[1]).toContain("segue o boleto");
-    expect(screen.getByRole("status")).toHaveTextContent("Resultados nas mensagens carregadas: 2");
+    expect(screen.getByRole("status")).toHaveTextContent("Hasil dalam pesan yang dimuat: 2");
     // O anel é o que o atendente enxerga; o atributo sozinho não pinta nada.
     const bolha = container.querySelector('[data-search-match="true"] [data-testid="message-bubble"]');
     expect(bolha?.className).toContain("ring-2");
@@ -137,7 +138,7 @@ describe("ChatThread: busca nas mensagens carregadas", () => {
       { wrapper },
     );
     expect(marcadas(container)).toEqual([]);
-    expect(screen.getByRole("status")).toHaveTextContent(": 0");
+    expect(screen.getByRole("status")).toHaveTextContent(textoEmIndonesio(": 0"));
 
     rerender(<ChatThread conversationId="c-1" searchTerm="   " />);
     expect(marcadas(container)).toEqual([]);

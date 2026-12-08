@@ -73,7 +73,7 @@ export function AuditClient() {
             <Input
               value={actionInput}
               onChange={(e) => setActionInput(e.target.value)}
-              placeholder="ex: lead.created"
+              placeholder={t("ex: lead.created")}
             />
           </div>
           <div className="space-y-1">
@@ -81,7 +81,7 @@ export function AuditClient() {
             <Input
               value={resourceType}
               onChange={(e) => setResourceType(e.target.value)}
-              placeholder="ex: contact"
+              placeholder={t("ex: contact")}
             />
           </div>
           <div className="space-y-1">
@@ -108,8 +108,8 @@ export function AuditClient() {
               <TableHead>{t("Ator")}</TableHead>
               <TableHead>{t("Ação")}</TableHead>
               <TableHead>{t("Recurso")}</TableHead>
-              <TableHead>Request ID</TableHead>
-              <TableHead>Metadata</TableHead>
+              <TableHead>{t("Request ID")}</TableHead>
+              <TableHead>{t("Metadata")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>

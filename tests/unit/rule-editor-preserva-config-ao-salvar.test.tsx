@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * O GESTO QUE PERDIA O FILTRO — medido no editor DE VERDADE (issue #2483).
  *
@@ -111,15 +112,15 @@ function montar(rule: AutomationRuleRow) {
 }
 
 async function salvar() {
-  fireEvent.click(await screen.findByRole("button", { name: "Salvar alterações" }));
+  fireEvent.click(await screen.findByRole("button", { name: textoEmIndonesio("Simpan perubahan") }));
   await waitFor(() => expect(h.atualizar).toHaveBeenCalledTimes(1));
   return h.atualizar.mock.calls[0]![0] as { id: string; trigger_config: Record<string, unknown> };
 }
 
 /** Abre um Select do Radix pelo rótulo e escolhe a opção pelo texto. */
 async function escolherNoSelect(rotulo: string, opcao: string) {
-  fireEvent.click(screen.getByRole("combobox", { name: rotulo }));
-  fireEvent.click(await screen.findByRole("option", { name: opcao }));
+  fireEvent.click(screen.getByRole("combobox", { name: textoEmIndonesio(rotulo) }));
+  fireEvent.click(await screen.findByRole("option", { name: ["Todos os funis", "Qualquer etapa"].includes(opcao) ? textoEmIndonesio(opcao) : opcao }));
 }
 
 beforeEach(() => {
@@ -149,7 +150,7 @@ describe("salvar a regra de etapa parada não perde o filtro", () => {
     // Sem este caso, um payload que ignorasse o formulário e devolvesse a
     // configuração guardada inteira passaria no caso acima.
     montar(REGRA_DA_ETAPA);
-    fireEvent.change(screen.getByLabelText("Depois de N dias"), { target: { value: "30" } });
+    fireEvent.change(screen.getByLabelText(textoEmIndonesio("Setelah N hari")), { target: { value: "30" } });
 
     const payload = await salvar();
 
@@ -206,8 +207,8 @@ describe("a tela desenha o funil e a etapa do gatilho de tempo", () => {
   it("abrir uma regra com filtro MOSTRA o filtro gravado (não inventa nem esconde)", async () => {
     montar(REGRA_DA_ETAPA);
 
-    expect(screen.getByRole("combobox", { name: "Funil" })).toHaveTextContent("Funil de vendas");
-    expect(screen.getByRole("combobox", { name: "Etapa" })).toHaveTextContent("Proposta");
+    expect(screen.getByRole("combobox", { name: textoEmIndonesio("Pipeline") })).toHaveTextContent("Funil de vendas");
+    expect(screen.getByRole("combobox", { name: textoEmIndonesio("Tahap") })).toHaveTextContent("Proposta");
   });
 
   it("⭐ 'Todos os funis' limpa o recorte: funil e etapa voltam a `null`", async () => {
@@ -227,7 +228,7 @@ describe("a tela desenha o funil e a etapa do gatilho de tempo", () => {
     montar(REGRA_DA_ETAPA);
 
     await escolherNoSelect("Funil", "Pós-venda");
-    fireEvent.click(screen.getByRole("combobox", { name: "Etapa" }));
+    fireEvent.click(screen.getByRole("combobox", { name: textoEmIndonesio("Tahap") }));
     expect(await screen.findByRole("option", { name: "Onboarding" })).toBeInTheDocument();
     expect(screen.queryByRole("option", { name: "Proposta" }), "listou etapa de outro funil").toBeNull();
     fireEvent.click(screen.getByRole("option", { name: "Onboarding" }));

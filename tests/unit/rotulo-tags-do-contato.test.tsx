@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -54,8 +55,8 @@ describe("painel do inbox — o botão de tags diz de quem é a tag", () => {
       </QueryClientProvider>,
     );
 
-    expect(await screen.findByRole("button", { name: "Tags do contato" })).toBeTruthy();
+    expect(await screen.findByRole("button", { name: textoEmIndonesio("Tag kontak") })).toBeTruthy();
     // Guarda contra a volta do rótulo ambíguo: "Tag" exato, não o prefixo.
-    expect(screen.queryByRole("button", { name: "Tag" })).toBeNull();
+    expect(screen.queryByRole("button", { name: textoEmIndonesio("Tag") })).toBeNull();
   });
 });

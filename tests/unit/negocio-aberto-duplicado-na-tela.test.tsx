@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * O AVISO NA TELA (issue #1751) — mostra, dá link, e quem RECUSA não cria nada.
  *
@@ -91,10 +92,10 @@ function paginaCom(contatos: Contact[]) {
 
 /** Escolhe o contato da base e preenche o título — o caminho até o submit. */
 async function preencherEEnviar(user: ReturnType<typeof userEvent.setup>) {
-  await user.type(await screen.findByLabelText("Contato"), "Michelle");
+  await user.type(await screen.findByLabelText(textoEmIndonesio("Kontak")), "Michelle");
   await user.click(await screen.findByRole("button", { name: /Michelle/ }));
-  await user.type(screen.getByLabelText("Título"), "Segundo negócio");
-  await user.click(screen.getByRole("button", { name: "Criar lead" }));
+  await user.type(screen.getByLabelText(textoEmIndonesio("Judul")), "Segundo negócio");
+  await user.click(screen.getByRole("button", { name: textoEmIndonesio("Buat lead") }));
 }
 
 function renderizar(leads?: Lead[], contactId?: string) {
@@ -132,18 +133,18 @@ describe("Novo Lead — aviso de negócio aberto duplicado, sem bloqueio", () =>
     // O aviso aparece ANTES de qualquer chamada de criação.
     expect(criarLead).not.toHaveBeenCalled();
     expect(
-      await screen.findByText("Este contato já tem um negócio aberto neste funil."),
+      await screen.findByText(textoEmIndonesio("Kontak ini sudah punya peluang terbuka di pipeline ini.")),
     ).toBeTruthy();
-    expect(screen.getByText("Abrir mesmo assim?")).toBeTruthy();
+    expect(screen.getByText(textoEmIndonesio("Tetap buka satu?"))).toBeTruthy();
 
     // O link aponta para o negócio que já está aberto — é ele que a pessoa
     // precisa ver antes de decidir.
     const link = screen.getByRole("link");
     expect(link.getAttribute("href")).toBe(`/app/pipelines/${FUNIL}?lead=${NEGOCIO_ABERTO}`);
-    expect(link.textContent).toBe("Michelle — contrato antigo");
+    expect(link.textContent).toBe(textoEmIndonesio("Michelle — contrato antigo"));
 
     // Confirmar → cria (aviso, nunca bloqueio).
-    await user.click(screen.getByRole("button", { name: "Criar mesmo assim" }));
+    await user.click(screen.getByRole("button", { name: textoEmIndonesio("Tetap buat") }));
     await waitFor(() => expect(criarLead).toHaveBeenCalledTimes(1));
   });
 
@@ -152,9 +153,9 @@ describe("Novo Lead — aviso de negócio aberto duplicado, sem bloqueio", () =>
     renderizar([negocio()]);
 
     await preencherEEnviar(user);
-    expect(await screen.findByText("Abrir mesmo assim?")).toBeTruthy();
+    expect(await screen.findByText(textoEmIndonesio("Tetap buka satu?"))).toBeTruthy();
 
-    await user.click(screen.getByRole("button", { name: "Não criar" }));
+    await user.click(screen.getByRole("button", { name: textoEmIndonesio("Jangan buat") }));
 
     // Nem agora, nem depois: recusar não vira criação adiada.
     await new Promise((r) => setTimeout(r, 50));
@@ -169,7 +170,7 @@ describe("Novo Lead — aviso de negócio aberto duplicado, sem bloqueio", () =>
     await preencherEEnviar(user);
 
     await waitFor(() => expect(criarLead).toHaveBeenCalledTimes(1));
-    expect(screen.queryByText("Abrir mesmo assim?")).toBeNull();
+    expect(screen.queryByText(textoEmIndonesio("Tetap buka satu?"))).toBeNull();
   });
 
   it("sem quadro na mão (Inbox): o aviso vem da meta.avisos da API, com o link", async () => {
@@ -185,8 +186,8 @@ describe("Novo Lead — aviso de negócio aberto duplicado, sem bloqueio", () =>
     const user = userEvent.setup();
     renderizar(undefined, MICHELLE.id);
 
-    await user.type(screen.getByLabelText("Título"), "Segundo negócio");
-    await user.click(screen.getByRole("button", { name: "Criar lead" }));
+    await user.type(screen.getByLabelText(textoEmIndonesio("Judul")), "Segundo negócio");
+    await user.click(screen.getByRole("button", { name: textoEmIndonesio("Buat lead") }));
 
     await waitFor(() => expect(criarLead).toHaveBeenCalledTimes(1));
     await waitFor(() => expect(toast.warning).toHaveBeenCalledTimes(1));

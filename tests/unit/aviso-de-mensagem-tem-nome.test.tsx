@@ -133,7 +133,7 @@ describe("aviso de mensagem nova — quem mandou", () => {
 
     expect(titulo).toBe("Maria Souza");
     expect(opcoes.description).toBe("oi, tudo bem?");
-    expect(opcoes.action?.label).toBe("Abrir conversa");
+    expect(opcoes.action?.label).toBe("Buka percakapan");
     // A leitura do contato foi pela rota, COM a sessão — é isto que a RLS do
     // browser não tinha como enxergar.
     expect(fetchFalso).toHaveBeenCalledWith("/api/v1/contacts/ct-1", { credentials: "include" });
@@ -176,7 +176,7 @@ describe("aviso de mensagem nova — quem mandou", () => {
 
     const [titulo, opcoes] = await avisa(mensagem());
 
-    expect(titulo).toBe("Nova mensagem");
+    expect(titulo).toBe("Pesan baru");
     expect(opcoes.description).toBe("oi, tudo bem?");
   });
 
@@ -189,6 +189,6 @@ describe("aviso de mensagem nova — quem mandou", () => {
 
     const [titulo] = await avisa(mensagem());
 
-    expect(titulo).toBe("Nova mensagem");
+    expect(titulo).toBe("Pesan baru");
   });
 });

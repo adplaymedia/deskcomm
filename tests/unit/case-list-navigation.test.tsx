@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { CaseList } from '@/app/app/ai/cases/_components/CaseList';
@@ -17,31 +18,31 @@ beforeEach(() => { state.selectedInUrl = null; });
 describe('navegação de Casos entre lista e detalhe', () => {
   it('não rouba foco ao carregar a lista', () => {
     render(<CaseList />);
-    expect(screen.getByRole('tab', { name: /Abertos/ })).not.toHaveFocus();
-    expect(screen.getByTestId('selected-case')).toHaveTextContent('Sem seleção');
+    expect(screen.getByRole('tab', { name: new RegExp("Terbuka", "") })).not.toHaveFocus();
+    expect(screen.getByTestId('selected-case')).toHaveTextContent(textoEmIndonesio('Sem seleção'));
   });
   it('abre o caso e volta à lista, devolvendo foco ao botão de origem', () => {
     render(<CaseList />);
     const trigger = screen.getByTestId('case-item'); fireEvent.click(trigger);
-    expect(screen.getByTestId('selected-case')).toHaveTextContent('open-case');
-    fireEvent.click(screen.getByRole('button', { name: 'Voltar aos casos' }));
-    expect(screen.getByTestId('selected-case')).toHaveTextContent('Sem seleção');
+    expect(screen.getByTestId('selected-case')).toHaveTextContent(textoEmIndonesio('open-case'));
+    fireEvent.click(screen.getByRole('button', { name: textoEmIndonesio("Kembali ke kasus") }));
+    expect(screen.getByTestId('selected-case')).toHaveTextContent(textoEmIndonesio('Sem seleção'));
     expect(trigger).toHaveFocus();
   });
   it('o link direto abre seu caso e a volta tem um foco válido sem botão de origem', () => {
     state.selectedInUrl = 'linked-case'; render(<CaseList />);
-    expect(screen.getByTestId('selected-case')).toHaveTextContent('linked-case');
-    fireEvent.click(screen.getByRole('button', { name: 'Voltar aos casos' }));
-    expect(screen.getByTestId('selected-case')).toHaveTextContent('Sem seleção');
-    expect(screen.getByRole('tab', { name: /Abertos/ })).toHaveFocus();
+    expect(screen.getByTestId('selected-case')).toHaveTextContent(textoEmIndonesio('linked-case'));
+    fireEvent.click(screen.getByRole('button', { name: textoEmIndonesio("Kembali ke kasus") }));
+    expect(screen.getByTestId('selected-case')).toHaveTextContent(textoEmIndonesio('Sem seleção'));
+    expect(screen.getByRole('tab', { name: new RegExp("Terbuka", "") })).toHaveFocus();
   });
   it('voltar preserva o filtro de concluídos', () => {
     render(<CaseList />);
-    fireEvent.mouseDown(screen.getByRole('tab', { name: 'Concluídos' }), { button: 0, ctrlKey: false });
+    fireEvent.mouseDown(screen.getByRole('tab', { name: textoEmIndonesio("Selesai") }), { button: 0, ctrlKey: false });
     const trigger = screen.getByTestId('case-item'); fireEvent.click(trigger);
-    expect(screen.getByTestId('selected-case')).toHaveTextContent('closed-case');
-    fireEvent.click(screen.getByRole('button', { name: 'Voltar aos casos' }));
-    expect(screen.getByRole('tab', { name: 'Concluídos' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByTestId('selected-case')).toHaveTextContent(textoEmIndonesio('closed-case'));
+    fireEvent.click(screen.getByRole('button', { name: textoEmIndonesio("Kembali ke kasus") }));
+    expect(screen.getByRole('tab', { name: textoEmIndonesio("Selesai") })).toHaveAttribute('aria-selected', 'true');
     expect(trigger).toHaveFocus();
   });
 });

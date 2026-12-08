@@ -13,10 +13,13 @@ describe("idiomaDelNavegador", () => {
   });
 
   it("usa o primeiro idioma servido na ordem do navegador", () => {
-    expect(idiomaDelNavegador(["en-US", "es-AR"])).toBe("es");
+    expect(idiomaDelNavegador(["en-US", "es-AR"])).toBe("en");
+    expect(idiomaDelNavegador(["id-ID", "en-US"])).toBe("id");
+    expect(idiomaDelNavegador(["fr-FR", "id-ID", "en-US"])).toBe("id");
   });
 
-  it("cai no padrão sem idioma servido ou com lista vazia", () => {
+  it("cai no padrão indonésio sem idioma servido ou com lista vazia", () => {
+    expect(IDIOMA_PADRAO).toBe("id");
     expect(idiomaDelNavegador(["fr-FR", "de"])).toBe(IDIOMA_PADRAO);
     expect(idiomaDelNavegador([])).toBe(IDIOMA_PADRAO);
   });

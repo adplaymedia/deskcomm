@@ -109,7 +109,7 @@ describe("o papel declara o que o pedido precisa provar", () => {
     expect(p).toMatch(/Protocolo #11111111/);
     expect(p).toContain("identificado apenas pelo protocolo do pedido");
     // O ato: quando, quem, de onde.
-    expect(p).toContain("22/10/2026, 12:04:05 (America/Sao_Paulo)");
+    expect(p).toContain("22/10/2026, 12.04.05 (America/Sao_Paulo)");
     expect(p).toContain("Ana Lima");
     expect(p).toContain("203.0.113.7");
     expect(p).toContain("aprovação no painel");
@@ -126,8 +126,8 @@ describe("o papel declara o que o pedido precisa provar", () => {
     const p = papel(d);
     const declaracao = textoDaDeclaracao(d);
 
-    expect(p).toContain("22/10/2026, 16:04:05 (Europe/Lisbon)");
-    expect(declaracao).toContain("em 22/10/2026, 16:04:05 (Europe/Lisbon)");
+    expect(p).toContain("22/10/2026, 16.04.05 (Europe/Lisbon)");
+    expect(declaracao).toContain("em 22/10/2026, 16.04.05 (Europe/Lisbon)");
     for (const impresso of [p, declaracao]) {
       expect(impresso, "o papel voltou a imprimir o ISO em UTC").not.toContain("2026-10-22T15:04:05");
       expect(impresso).not.toMatch(/\d{2}:\d{2}:\d{2}(\.\d+)?Z/);
@@ -138,7 +138,7 @@ describe("o papel declara o que o pedido precisa provar", () => {
 
   it("fuso inválido no cadastro cai para UTC — e diz UTC, não o nome do fuso", () => {
     const p = papel(dados({ fuso: "Marte/Olympus" }));
-    expect(p).toContain("22/10/2026, 15:04:05 (UTC)");
+    expect(p).toContain("22/10/2026, 15.04.05 (UTC)");
     expect(p).not.toContain("Marte/Olympus");
   });
 

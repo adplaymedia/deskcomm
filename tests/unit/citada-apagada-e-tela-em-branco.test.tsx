@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
@@ -66,7 +67,7 @@ describe("a citação de uma mensagem APAGADA não devolve o texto", () => {
     );
     expect(screen.queryByText(/segredo que o cliente apagou/)).toBeNull();
     // Duas ocorrências seria a bolha principal também apagada; aqui só a citada.
-    expect(screen.getAllByText("Esta mensagem foi apagada")).toHaveLength(1);
+    expect(screen.getAllByText(textoEmIndonesio("Pesan ini sudah dihapus"))).toHaveLength(1);
   });
 
   it("CONTROLE: a citada viva continua aparecendo", () => {
@@ -78,8 +79,8 @@ describe("a citação de uma mensagem APAGADA não devolve o texto", () => {
         citada={msg()}
       />,
     );
-    expect(screen.getByText("o segredo que o cliente apagou")).toBeInTheDocument();
-    expect(screen.queryByText("Esta mensagem foi apagada")).toBeNull();
+    expect(screen.getByText(textoEmIndonesio("o segredo que o cliente apagou"))).toBeInTheDocument();
+    expect(screen.queryByText(textoEmIndonesio("Pesan ini sudah dihapus"))).toBeNull();
   });
 
   it("a resposta em si continua legível — o fio some, a resposta não", () => {
@@ -89,7 +90,7 @@ describe("a citação de uma mensagem APAGADA não devolve o texto", () => {
         citada={msg({ revoked_at: "2026-08-21T12:05:00.000Z" })}
       />,
     );
-    expect(screen.getByText("claro, já resolvo")).toBeInTheDocument();
+    expect(screen.getByText(textoEmIndonesio("claro, já resolvo"))).toBeInTheDocument();
   });
 });
 

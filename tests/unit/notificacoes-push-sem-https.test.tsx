@@ -1,3 +1,5 @@
+import { nomeEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 import { render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -29,7 +31,7 @@ describe("tela de Notificações com o par presente", () => {
     vi.stubGlobal("isSecureContext", true);
     vi.stubGlobal("PushManager", function PushManager() {});
     render(await NotificationsPage());
-    expect(screen.getByTestId("push-status-pronto")).toHaveTextContent("inclusive com a aba fechada");
+    expect(screen.getByTestId("push-status-pronto")).toHaveTextContent(textoEmIndonesio("inclusive com a aba fechada"));
     expect(screen.queryByTestId("push-status-sem-https")).toBeNull();
   });
 
@@ -37,6 +39,6 @@ describe("tela de Notificações com o par presente", () => {
     vi.stubGlobal("isSecureContext", false);
     render(await NotificationsPage());
     expect(screen.queryByTestId("push-status-pronto")).toBeNull();
-    expect(screen.getByTestId("push-status-sem-https")).toHaveTextContent(/não usa conexão segura \(https\)/);
+    expect(screen.getByTestId("push-status-sem-https")).toHaveTextContent(nomeEmIndonesio(/não usa conexão segura \(https\)/));
   });
 });

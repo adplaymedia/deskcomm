@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -56,8 +57,8 @@ describe("ConversationTagsEditor — cor na criação (#2718)", () => {
   it("sem cor: o “+” só anexa a tag (nenhum POST de vocabulário)", async () => {
     const user = userEvent.setup();
     renderEditor();
-    await user.type(screen.getByLabelText("Adicionar tag à conversa"), "vip");
-    await user.click(screen.getByRole("button", { name: "Adicionar tag" }));
+    await user.type(screen.getByLabelText(textoEmIndonesio("Tambah tag ke percakapan")), "vip");
+    await user.click(screen.getByRole("button", { name: textoEmIndonesio("Tambah tag") }));
     expect(mutateSpy).toHaveBeenCalledWith({ conversation_id: "c1", tags: ["vip"] });
     expect(apiClient.post).not.toHaveBeenCalled();
   });
@@ -65,10 +66,10 @@ describe("ConversationTagsEditor — cor na criação (#2718)", () => {
   it("com cor: anexa E grava definir_cor com o nome canônico", async () => {
     const user = userEvent.setup();
     renderEditor();
-    await user.click(screen.getByRole("button", { name: "Cor da etiqueta" }));
-    await user.click(screen.getByRole("button", { name: "Roxo" }));
-    await user.type(screen.getByLabelText("Adicionar tag à conversa"), "VIP");
-    await user.click(screen.getByRole("button", { name: "Adicionar tag" }));
+    await user.click(screen.getByRole("button", { name: textoEmIndonesio("Warna label") }));
+    await user.click(screen.getByRole("button", { name: textoEmIndonesio("Ungu") }));
+    await user.type(screen.getByLabelText(textoEmIndonesio("Tambah tag ke percakapan")), "VIP");
+    await user.click(screen.getByRole("button", { name: textoEmIndonesio("Tambah tag") }));
     expect(mutateSpy).toHaveBeenCalledWith({ conversation_id: "c1", tags: ["vip"] });
     expect(apiClient.post).toHaveBeenCalledWith("/api/v1/tags/vocabulario", {
       acao: "definir_cor",
@@ -82,7 +83,7 @@ describe("ConversationTagsEditor — cor na criação (#2718)", () => {
     papel = "agent";
     renderEditor();
     expect(
-      screen.queryByRole("button", { name: "Cor da etiqueta" }),
+      screen.queryByRole("button", { name: textoEmIndonesio("Warna label") }),
     ).not.toBeInTheDocument();
   });
 });
@@ -115,8 +116,8 @@ describe("ConversationTagsEditor — sugestões filtram pelo digitado (#3180)", 
   });
   afterEach(() => cleanup());
 
-  const campo = () => screen.getByLabelText("Adicionar tag à conversa");
-  const sugestao = (tag: string) => screen.queryByRole("button", { name: `+ ${tag}` });
+  const campo = () => screen.getByLabelText(textoEmIndonesio("Tambah tag ke percakapan"));
+  const sugestao = (tag: string) => screen.queryByRole("button", { name: textoEmIndonesio(`+ ${tag}`) });
 
   it("digitar “carteira” acha carteira-* com hífen e acento fora da conta", async () => {
     const user = userEvent.setup();

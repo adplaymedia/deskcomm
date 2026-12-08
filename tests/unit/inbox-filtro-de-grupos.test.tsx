@@ -1,3 +1,5 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
+import { nomeEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * #2103 — o clique em "Grupos" manda `is_group=true`, e o VAZIO explica o que falta.
  *
@@ -60,7 +62,7 @@ function montar() {
 }
 
 async function clicarEmGrupos() {
-  const botao = await screen.findByRole("button", { name: "Grupos" });
+  const botao = await screen.findByRole("button", { name: textoEmIndonesio("Grup") });
   fireEvent.click(botao);
 }
 
@@ -85,7 +87,7 @@ describe("inbox: o filtro Grupos (#2103)", () => {
     await clicarEmGrupos();
     // O vazio tem de EXPLICAR por que não há conversa de grupo nenhuma:
     // nenhuma existe até o operador ligar um grupo do número em Conexões › Grupos.
-    await screen.findByText(/Nenhuma conversa com esses filtros/);
-    await screen.findByText(/Conexões › Grupos/);
+    await screen.findByText(new RegExp("Tidak ada percakapan dengan filter ini", ""));
+    await screen.findByText(nomeEmIndonesio(/Conexões › Grupos/));
   });
 });

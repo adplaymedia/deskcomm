@@ -113,14 +113,14 @@ describe("aviso na Central ao entrar numa etapa marcada", () => {
   });
 
   it("o texto não carrega nada do cliente — só a etapa", async () => {
-    vi.mocked(createAdminClient).mockReturnValue(fakeAdmin({ avisar: true, locale: "pt-BR" }) as never);
+    vi.mocked(createAdminClient).mockReturnValue(fakeAdmin({ avisar: true, locale: "id" }) as never);
 
     await avisoDeEtapaHandler.handle(evento({ to_stage_id: ETAPA, lead_title: "Maria Souza +5511999990000" }));
 
     const texto = JSON.stringify(inseridos[0]);
     expect(texto).not.toContain("Maria");
     expect(texto).not.toContain("99999");
-    expect(inseridos[0]!.title).toBe("Negócio entrou em «Pedido confirmado»");
+    expect(inseridos[0]!.title).toBe("Deal masuk ke «Pedido confirmado»");
   });
 
   it("etapa sem a marca não avisa", async () => {

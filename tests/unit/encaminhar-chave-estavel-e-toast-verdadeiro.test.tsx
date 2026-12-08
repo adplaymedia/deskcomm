@@ -130,7 +130,7 @@ describe("encaminhar: a chave de idempotência é estável POR INTENÇÃO", () =
     });
 
     expect(post).toHaveBeenCalledTimes(2);
-    expect(chaveDa(1)).not.toBe(""); 
+    expect(chaveDa(1)).not.toBe("");
     expect(chaveDa(1)).not.toBe(chaveDa(0));
   });
 
@@ -167,7 +167,7 @@ describe("encaminhar: o toast diz a verdade sobre o desfecho", () => {
     expect(toastSuccess).not.toHaveBeenCalled();
     expect(toastError).toHaveBeenCalledTimes(1);
     expect(toastError.mock.calls[0]![0]).toBe(
-      "Não foi possível encaminhar: Não conseguimos falar com o serviço de WhatsApp. Confira se ele está no ar.",
+      "Belum bisa meneruskan: Kami tidak dapat menjangkau layanan WhatsApp. Periksa apakah sudah aktif dan berjalan.",
     );
   });
 
@@ -179,7 +179,8 @@ describe("encaminhar: o toast diz a verdade sobre o desfecho", () => {
   it("a frase nossa do código vence o texto gravado, sem falar de automação", async () => {
     post.mockResolvedValueOnce({
       data: {
-        status: "failed", error_code: "channel_archived",
+        status: "failed",
+        error_code: "channel_archived",
         error_message: "texto que o envio gravou",
       },
     });
@@ -191,20 +192,24 @@ describe("encaminhar: o toast diz a verdade sobre o desfecho", () => {
 
     expect(toastError).toHaveBeenCalledTimes(1);
     expect(toastError.mock.calls[0]![0]).toBe(
-      "Não foi possível encaminhar: Este número foi excluído da Central de Conexões.",
+      "Belum bisa meneruskan: Nomor ini telah dihapus dari Pusat Koneksi.",
     );
-    expect(toastError.mock.calls[0]![0]).not.toContain("automação");
+    expect(toastError.mock.calls[0]![0]).not.toContain("otomatisasi");
   });
 
   // O texto livre do TRANSPORTE pode trazer o endereço interno do serviço: com
   // frase própria no código, vale a frase; sem ela, a genérica.
   it.each([
-    ["waha_error", "Não foi possível encaminhar: Não conseguimos falar com o serviço de WhatsApp. Confira se ele está no ar."],
-    ["codigo_sem_frase", "Não foi possível encaminhar: Não foi possível enviar esta mensagem."],
+    [
+      "waha_error",
+      "Belum bisa meneruskan: Kami tidak dapat menjangkau layanan WhatsApp. Periksa apakah sudah aktif dan berjalan.",
+    ],
+    ["codigo_sem_frase", "Belum bisa meneruskan: Pesan ini tidak dapat dikirim."],
   ])("o texto cru do canal não chega ao toast (%s)", async (error_code, esperado) => {
     post.mockResolvedValueOnce({
       data: {
-        status: "failed", error_code,
+        status: "failed",
+        error_code,
         error_message: "fetch failed http://servico-interno:3000/api/sendText",
       },
     });
@@ -226,7 +231,7 @@ describe("encaminhar: o toast diz a verdade sobre o desfecho", () => {
       result.current.mutate(vars);
     });
 
-    expect(toastSuccess).toHaveBeenCalledWith("Mensagem encaminhada.");
+    expect(toastSuccess).toHaveBeenCalledWith("Pesan diteruskan.");
     expect(toastError).not.toHaveBeenCalled();
   });
 });

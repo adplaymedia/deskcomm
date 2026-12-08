@@ -35,7 +35,7 @@ describe("Configurações › Propostas", () => {
         <ProposalsSettingsClient />
       </IdiomaProvider>,
     );
-    fireEvent.click(await screen.findByRole("button", { name: /Salvar/ }));
+    fireEvent.click(await screen.findByRole("button", { name: new RegExp("Simpan", "") }));
     await waitFor(() => expect(mocks.refresh).toHaveBeenCalledTimes(1));
   });
 
@@ -47,7 +47,7 @@ describe("Configurações › Propostas", () => {
         <ProposalsSettingsClient />
       </IdiomaProvider>,
     );
-    fireEvent.click(await screen.findByRole("button", { name: /Salvar/ }));
+    fireEvent.click(await screen.findByRole("button", { name: new RegExp("Simpan", "") }));
     await waitFor(() => expect(mocks.patch).toHaveBeenCalled());
     expect(mocks.refresh).not.toHaveBeenCalled();
   });

@@ -1,3 +1,5 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
+import { nomeEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * A PRIMEIRA SEQUÊNCIA IMPORTADA MOSTRA O RESULTADO.
  *
@@ -70,16 +72,16 @@ describe("a primeira sequência importada", () => {
   it("o resultado e o link continuam na tela quando a lista deixa de ser vazia", async () => {
     const user = userEvent.setup({ delay: null });
     const { rerender } = render(tela());
-    await user.click(screen.getByRole("button", { name: "Importar fluxo" }));
-    fireEvent.change(screen.getByLabelText("Ou cole o conteúdo do arquivo"), { target: { value: '{"format":"followup_flow"}' } });
-    await user.click(screen.getByRole("button", { name: "Importar" }));
-    expect(screen.getByRole("link", { name: "Abrir o fluxo" })).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: textoEmIndonesio("Impor alur") }));
+    fireEvent.change(screen.getByLabelText(textoEmIndonesio("Atau tempelkan isi file")), { target: { value: '{"format":"followup_flow"}' } });
+    await user.click(screen.getByRole("button", { name: textoEmIndonesio("Impor") }));
+    expect(screen.getByRole("link", { name: textoEmIndonesio("Buka alurnya") })).toBeTruthy();
 
     // O servidor devolve a lista com a sequência nova: a tela troca o cartão vazio pela lista.
     h.lista = [FLUXO];
     rerender(tela());
 
-    expect(screen.getByRole("link", { name: "Abrir o fluxo" })).toBeTruthy();
-    expect(screen.getByText(/voltou para Manual/)).toBeTruthy();
+    expect(screen.getByRole("link", { name: textoEmIndonesio("Buka alurnya") })).toBeTruthy();
+    expect(screen.getByText(nomeEmIndonesio(/voltou para Manual/))).toBeTruthy();
   });
 });

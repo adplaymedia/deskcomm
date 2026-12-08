@@ -66,7 +66,7 @@ afterEach(() => {
 
 async function clicar() {
   const user = userEvent.setup();
-  await user.click(screen.getByRole("button", { name: /entrar com google/i }));
+  await user.click(screen.getByRole("button", { name: new RegExp("Masuk dengan Google", "i") }));
 }
 
 describe("Entrar com Google com o provedor desligado", () => {
@@ -77,14 +77,14 @@ describe("Entrar com Google com o provedor desligado", () => {
 
     await clicar();
 
-    const aviso = await screen.findByText(/O Google não está habilitado nesta instalação/i);
+    const aviso = await screen.findByText(new RegExp("Google belum diaktifkan di instalasi ini\\. Masuk dengan email dan kata sandi, atau minta pengelola mengaktifkannya\\.", "i"));
     expect(aviso).toBeInTheDocument();
     // Nada de navegador para fora: nem o /authorize montado, nem o redirect.
     expect(redirect).not.toHaveBeenCalled();
     expect(signInWithOAuth).not.toHaveBeenCalled();
     // E a frase genérica de "não foi possível falar com o Google" não pode
     // roubar o lugar da mensagem que diz ONDE está o conserto.
-    expect(screen.queryByText(/Não foi possível falar com o Google agora/i)).toBeNull();
+    expect(screen.queryByText(new RegExp("Tidak dapat terhubung ke Google saat ini\\. Coba lagi sebentar lagi\\.", "i"))).toBeNull();
   });
 
   it("CONTROLE — provedor LIGADO: segue para o Google e nenhuma mensagem aparece", async () => {
@@ -96,7 +96,7 @@ describe("Entrar com Google com o provedor desligado", () => {
 
     await waitFor(() => expect(redirect).toHaveBeenCalledTimes(1));
     expect(signInWithOAuth).toHaveBeenCalledTimes(1);
-    expect(screen.queryByText(/O Google não está habilitado/i)).toBeNull();
+    expect(screen.queryByText(new RegExp("Google belum diaktifkan di instalasi ini\\. Masuk dengan email dan kata sandi, atau minta pengelola mengaktifkannya\\.", "i"))).toBeNull();
   });
 
   it("CONTROLE — leitura falha: o clique continua tentando o fluxo de sempre", async () => {
@@ -112,6 +112,6 @@ describe("Entrar com Google com o provedor desligado", () => {
     await clicar();
 
     await waitFor(() => expect(redirect).toHaveBeenCalledTimes(1));
-    expect(screen.queryByText(/O Google não está habilitado/i)).toBeNull();
+    expect(screen.queryByText(new RegExp("Google belum diaktifkan di instalasi ini\\. Masuk dengan email dan kata sandi, atau minta pengelola mengaktifkannya\\.", "i"))).toBeNull();
   });
 });

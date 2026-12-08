@@ -85,7 +85,7 @@ describe("JanelaFechadaAviso", () => {
       "aviso_debriefing_adv|pt_BR",
     );
 
-    expect(screen.getByRole("button", { name: /Enviar modelo/ })).toBeDisabled();
+    expect(screen.getByRole("button", { name: new RegExp("Kirim template", "") })).toBeDisabled();
     expect(mutate).not.toHaveBeenCalled();
   });
 
@@ -99,7 +99,7 @@ describe("JanelaFechadaAviso", () => {
     );
     await user.type(screen.getByRole("textbox"), "https://exemplo.com/capa.jpg");
 
-    const botao = screen.getByRole("button", { name: /Enviar modelo/ });
+    const botao = screen.getByRole("button", { name: new RegExp("Kirim template", "") });
     expect(botao).toBeEnabled();
     await user.click(botao);
 
@@ -123,7 +123,7 @@ describe("JanelaFechadaAviso", () => {
     );
 
     expect(screen.getByRole("textbox")).toHaveValue("https://exemplo.com/salva.jpg");
-    expect(screen.getByRole("button", { name: /Enviar modelo/ })).toBeEnabled();
+    expect(screen.getByRole("button", { name: new RegExp("Kirim template", "") })).toBeEnabled();
   });
 
   async function enviarERecusar(error_code: string, error_message: string) {
@@ -131,7 +131,7 @@ describe("JanelaFechadaAviso", () => {
     const user = userEvent.setup();
     montar();
     await user.selectOptions(screen.getByRole("combobox"), "aviso_debriefing_adv|pt_BR");
-    await user.click(screen.getByRole("button", { name: /Enviar modelo/ }));
+    await user.click(screen.getByRole("button", { name: new RegExp("Kirim template", "") }));
     const { onSuccess } = mutate.mock.calls[0]![1] as { onSuccess: (r: unknown) => void };
     act(() => onSuccess({ data: { status: "failed", error_code, error_message } }));
     return vi.mocked(toast.error).mock.calls.at(-1) as [string, { description: string }];
@@ -141,20 +141,20 @@ describe("JanelaFechadaAviso", () => {
     const [titulo, opcoes] = await enviarERecusar(
       "canal_x_error", "fetch failed http://servico-interno:3000/api/sendText",
     );
-    expect(titulo).toBe("Não consegui enviar o modelo.");
-    expect(opcoes.description).toBe("Não foi possível enviar esta mensagem.");
+    expect(titulo).toBe("Tidak dapat mengirim templat.");
+    expect(opcoes.description).toBe("Pesan ini tidak dapat dikirim.");
   });
 
   it("o caso de 21/09: falta o valor do cabeçalho, e o aviso diz isso", async () => {
     const [, opcoes] = await enviarERecusar("canal_x_error", "template_missing_values: 1");
-    expect(opcoes.description).toBe("Falta o valor de uma variável do modelo para este contato.");
+    expect(opcoes.description).toBe("Nilai variabel template tidak ada untuk kontak ini.");
   });
 
   it("modelo recusado pela plataforma (132000): a causa, não 'confira a conexão'", async () => {
     const [, opcoes] = await enviarERecusar(
       "meta_error", "meta_132000: (#132000) Number of parameters does not match the expected number of params",
     );
-    expect(opcoes.description).toBe("Os valores enviados não batem com as variáveis do modelo.");
+    expect(opcoes.description).toBe("Nilai yang dikirim tidak cocok dengan variabel template.");
   });
 
   it("modelo recusado com código sem frase nossa (100): o texto da plataforma", async () => {
@@ -166,6 +166,6 @@ describe("JanelaFechadaAviso", () => {
     const [, opcoes] = await enviarERecusar(
       "pre_go_live", "Envio automático bloqueado pelo modo de teste do canal.",
     );
-    expect(opcoes.description).toBe("Envio automático bloqueado pelo modo de teste do canal.");
+    expect(opcoes.description).toBe("Pengiriman otomatis diblokir oleh mode uji channel.");
   });
 });

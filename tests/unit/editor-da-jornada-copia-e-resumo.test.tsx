@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * O DIÁLOGO DA JORNADA: O BOTÃO COPIA NA TELA, E O RESUMO LÊ O QUE GRAVOU.
  *
@@ -68,8 +69,8 @@ function faixasNaTela(): Record<string, string[]> {
   const porDia: Record<string, string[]> = {};
   for (const linha of screen.getAllByTestId("janela")) {
     const dow = linha.getAttribute("data-dow") ?? "?";
-    const inicio = linha.querySelector('input[aria-label="Início"]') as HTMLInputElement | null;
-    const fim = linha.querySelector('input[aria-label="Fim"]') as HTMLInputElement | null;
+    const inicio = linha.querySelector('input[aria-label="Mulai"]') as HTMLInputElement | null;
+    const fim = linha.querySelector('input[aria-label="Selesai"]') as HTMLInputElement | null;
     if (!inicio || !fim) continue;
     (porDia[dow] ??= []).push(`${inicio.value}–${fim.value}`);
   }
@@ -89,7 +90,7 @@ describe("copiar estes horários para os outros dias úteis", () => {
 
     expect(faixasNaTela()["2"]).toBeUndefined();
 
-    await user.click(screen.getByRole("button", { name: /copiar estes horários/i }));
+    await user.click(screen.getByRole("button", { name: new RegExp("Salin jam ini ke hari kerja lainnya", "i") }));
 
     const naTela = faixasNaTela();
     for (const dow of ["2", "3", "4", "5"]) {
@@ -121,15 +122,15 @@ describe("resumo do que foi publicado", () => {
       />,
     );
 
-    await user.click(screen.getByRole("button", { name: "Salvar" }));
+    await user.click(screen.getByRole("button", { name: textoEmIndonesio("Simpan") }));
 
     const resumo = await screen.findByTestId("resumo-publicado");
     expect(onSave).toHaveBeenCalledTimes(1);
     // Veio do retorno, não do formulário.
-    expect(within(resumo).getByText("Seg 14:00–18:00")).toBeInTheDocument();
+    expect(within(resumo).getByText("Sen 14:00–18:00")).toBeInTheDocument();
     // Ficou no formulário e NÃO foi gravado: não pode aparecer no resumo.
     expect(within(resumo).queryByText(/20:00/)).toBeNull();
-    expect(within(resumo).getByText("Seg 08:00–11:30")).toBeInTheDocument();
+    expect(within(resumo).getByText("Sen 08:00–11:30")).toBeInTheDocument();
     // Confere antes de sair: o diálogo continua aberto.
     expect(onOpenChange).not.toHaveBeenCalled();
   });
@@ -144,11 +145,11 @@ describe("resumo do que foi publicado", () => {
     const onSave = vi.fn(async () => gravado);
 
     abrir([{ dow: 1, start: "08:00", end: "11:30" }], onSave);
-    await user.click(screen.getByRole("button", { name: /copiar estes horários/i }));
-    await user.click(screen.getByRole("button", { name: "Salvar" }));
+    await user.click(screen.getByRole("button", { name: new RegExp("Salin jam ini ke hari kerja lainnya", "i") }));
+    await user.click(screen.getByRole("button", { name: textoEmIndonesio("Simpan") }));
 
     const resumo = await screen.findByTestId("resumo-publicado");
-    expect(within(resumo).getByText("Seg–Sex 08:00–11:30")).toBeInTheDocument();
+    expect(within(resumo).getByText("Sen–Jum 08:00–11:30")).toBeInTheDocument();
   });
 
   it("mexer no rascunho depois do resumo devolve o Salvar — senão a edição some no Fechar", async () => {
@@ -156,17 +157,17 @@ describe("resumo do que foi publicado", () => {
     const onSave = vi.fn(async (w: ScheduleWindow[]) => w);
     abrir([{ dow: 1, start: "08:00", end: "11:30" }], onSave);
 
-    await user.click(screen.getByRole("button", { name: "Salvar" }));
+    await user.click(screen.getByRole("button", { name: textoEmIndonesio("Simpan") }));
     await screen.findByTestId("resumo-publicado");
-    expect(screen.queryByRole("button", { name: "Salvar" })).toBeNull();
+    expect(screen.queryByRole("button", { name: textoEmIndonesio("Simpan") })).toBeNull();
 
     // A pessoa confere, vê só a segunda e corrige com o botão de copiar.
-    await user.click(screen.getByRole("button", { name: /copiar estes horários/i }));
+    await user.click(screen.getByRole("button", { name: new RegExp("Salin jam ini ke hari kerja lainnya", "i") }));
     expect(screen.getAllByTestId("janela")).toHaveLength(5);
 
     // O resumo falava do rascunho ANTERIOR: sai, e o Salvar volta.
     expect(screen.queryByTestId("resumo-publicado")).toBeNull();
-    await user.click(screen.getByRole("button", { name: "Salvar" }));
+    await user.click(screen.getByRole("button", { name: textoEmIndonesio("Simpan") }));
     expect(onSave).toHaveBeenCalledTimes(2);
     expect(onSave.mock.calls[1]?.[0]).toHaveLength(5);
   });
@@ -178,12 +179,12 @@ describe("resumo do que foi publicado", () => {
     const regiao = screen.getByRole("status");
     expect(regiao).toBeEmptyDOMElement();
 
-    await user.click(screen.getByRole("button", { name: "Salvar" }));
+    await user.click(screen.getByRole("button", { name: textoEmIndonesio("Simpan") }));
 
     await screen.findByTestId("resumo-publicado");
     // A MESMA região de antes, agora com o conteúdo — não uma nova que nasceu cheia.
     expect(screen.getByRole("status")).toBe(regiao);
-    expect(within(regiao).getByText("Seg 08:00–11:30")).toBeInTheDocument();
+    expect(within(regiao).getByText("Sen 08:00–11:30")).toBeInTheDocument();
   });
 
   it("falhou a gravação não mostra resumo nenhum", async () => {
@@ -193,7 +194,7 @@ describe("resumo do que foi publicado", () => {
     });
     abrir([{ dow: 1, start: "08:00", end: "11:30" }], onSave);
 
-    await user.click(screen.getByRole("button", { name: "Salvar" }));
+    await user.click(screen.getByRole("button", { name: textoEmIndonesio("Simpan") }));
 
     await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
     expect(screen.queryByTestId("resumo-publicado")).toBeNull();
@@ -208,7 +209,7 @@ describe("a linha da janela no celular (ADR-0006, F4)", () => {
     // `Input` sobram ~50px para «08:00» e o relógio do navegador.
     const linha = screen.getByTestId("janela");
     for (const rotulo of ["Início", "Fim"]) {
-      expect(within(linha).getByLabelText(rotulo)).toHaveClass("min-w-0", "max-md:px-2");
+      expect(within(linha).getByLabelText(textoEmIndonesio(rotulo))).toHaveClass("min-w-0", "max-md:px-2");
     }
   });
 });

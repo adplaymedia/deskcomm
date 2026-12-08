@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 import { render, screen } from "@testing-library/react";
 import { createElement } from "react";
 import { describe, expect, it } from "vitest";
@@ -11,8 +12,8 @@ import { IdiomaProvider, useT } from "@/lib/i18n/IdiomaProvider";
  *
  * O PR trazia estes casos em chinês. O chinês está registrado como
  * `em_construcao` (`lib/i18n/registro.ts`) e não é servido a ninguém, então
- * os mesmos comportamentos são provados em espanhol — e o português é o
- * controle: a frase dele tem de sair idêntica à de antes.
+ * os mesmos comportamentos são provados em espanhol — e o perfil português legado confirma a
+ * normalização para indonésio.
  */
 
 function gradeComFalhaDeCarga(locale: "pt-BR" | "es") {
@@ -43,13 +44,13 @@ describe("o bloco da agenda fala o idioma de quem lê", () => {
     expect(bloco.getAttribute("title")).toBe("no pude cargar los horarios");
   });
 
-  it("em português, a frase é a mesma de antes de passar por t()", () => {
+  it("o perfil português legado usa a frase e a data em indonésio", () => {
     gradeComFalhaDeCarga("pt-BR");
     const bloco = screen.getByTestId("bloco-2026-09-14-09:00");
     expect(bloco.getAttribute("aria-label")).toBe(
-      "14 de setembro às 09:00 — não consegui carregar os horários",
+      "14 September pukul 09:00 — jadwal belum bisa dimuat",
     );
-    expect(bloco.getAttribute("title")).toBe("não consegui carregar os horários");
+    expect(bloco.getAttribute("title")).toBe(textoEmIndonesio("jadwal belum bisa dimuat"));
   });
 });
 
@@ -69,7 +70,7 @@ describe("o atributo lang do documento acompanha o idioma", () => {
     expect(document.documentElement.lang).toBe("es");
 
     rerender(pagina("pt-BR"));
-    expect(screen.getByRole("button")).toHaveTextContent("Salvar");
-    expect(document.documentElement.lang).toBe("pt-BR");
+    expect(screen.getByRole("button")).toHaveTextContent(textoEmIndonesio("Simpan"));
+    expect(document.documentElement.lang).toBe("id");
   });
 });

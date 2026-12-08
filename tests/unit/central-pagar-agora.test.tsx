@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -21,13 +22,13 @@ describe("Central — o aviso da cobrança paga em um clique", () => {
   it("⭐ com link: 'Pagar agora' abre a fatura, ao lado de 'Abrir plano e cobrança'", () => {
     h.itens = [{ ...ITEM, link_de_pagamento: "https://invoice.stripe.com/i/x" }];
     render(<AgentInboxList canResolve />);
-    expect(screen.getByRole("link", { name: "Pagar agora" }).getAttribute("href")).toBe("https://invoice.stripe.com/i/x");
-    expect(screen.getByRole("link", { name: "Abrir plano e cobrança" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: textoEmIndonesio("Bayar sekarang") }).getAttribute("href")).toBe("https://invoice.stripe.com/i/x");
+    expect(screen.getByRole("link", { name: textoEmIndonesio("Buka Paket dan penagihan") })).toBeTruthy();
   });
 
   it("sem link: só o caminho para o plano", () => {
     h.itens = [ITEM];
     render(<AgentInboxList canResolve />);
-    expect(screen.queryByRole("link", { name: "Pagar agora" })).toBeNull();
+    expect(screen.queryByRole("link", { name: textoEmIndonesio("Bayar sekarang") })).toBeNull();
   });
 });

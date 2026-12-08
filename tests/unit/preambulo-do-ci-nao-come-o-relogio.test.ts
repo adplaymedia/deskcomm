@@ -39,6 +39,7 @@ import { describe, expect, it } from "vitest";
 
 const DIR_WORKFLOWS = join(process.cwd(), ".github/workflows");
 const ACTION = join(process.cwd(), ".github/actions/preparar-node/action.yml");
+const USO_DA_ACTION = /uses:\s*\.\/(?:delivery\/)?\.github\/actions\/preparar-node\s*$/;
 
 /**
  * O teto de cada job que roda a suíte, com a razão ao lado.
@@ -150,9 +151,7 @@ describe("o preâmbulo do CI não come o orçamento dos testes", () => {
     const arquivos = workflows();
     expect(arquivos.length, "workflows em .github/workflows").toBeGreaterThanOrEqual(4);
 
-    const usos = linhasEfetivas(DIR_WORKFLOWS, arquivos).filter((l) =>
-      /uses:\s*\.\/\.github\/actions\/preparar-node\s*$/.test(l.texto),
-    );
+    const usos = linhasEfetivas(DIR_WORKFLOWS, arquivos).filter((l) => USO_DA_ACTION.test(l.texto));
     expect(usos.length, "pontos que usam ./.github/actions/preparar-node").toBeGreaterThanOrEqual(6);
   });
 
@@ -172,7 +171,7 @@ describe("o preâmbulo do CI não come o orçamento dos testes", () => {
     for (const arquivo of workflows()) {
       const linhas = readFileSync(join(DIR_WORKFLOWS, arquivo), "utf8").split("\n");
       linhas.forEach((texto, i) => {
-        if (!/uses:\s*\.\/\.github\/actions\/preparar-node\s*$/.test(texto)) return;
+        if (!USO_DA_ACTION.test(texto)) return;
         // O passo vai até a próxima linha que abre outro item de lista (`- `)
         // no mesmo recuo, ou até o fim do arquivo.
         const recuo = texto.length - texto.trimStart().length;
@@ -366,5 +365,25 @@ describe("o preâmbulo do CI não come o orçamento dos testes", () => {
     expect(a, "a versão do pnpm tem de entrar na chave do cache").toMatch(
       /key:[^\n]*steps\.pino\.outputs\.versao/,
     );
+  });
+
+  it("a action preserva a raiz por padrão e prepara o checkout selecionado", () => {
+    const a = readFileSync(ACTION, "utf8");
+
+    expect(a).toMatch(/inputs:\n  working-directory:\n(?:    .*\n)*?    default: \.\s*\n/);
+    expect(a.match(/working-directory: \$\{\{ inputs\.working-directory \}\}/g)).toHaveLength(2);
+    expect(a).toContain("package_json_file: ${{ inputs.working-directory }}/package.json");
+    expect(a).toContain("cache-dependency-path: ${{ inputs.working-directory }}/pnpm-lock.yaml");
+
+    const manual = readFileSync(join(DIR_WORKFLOWS, "deskcomm-id-manual.yml"), "utf8");
+    const usos = manual.matchAll(
+      /uses: \.\/delivery\/\.github\/actions\/preparar-node\n([\s\S]*?)(?=      - |$)/g,
+    );
+    const passos = [...usos].map((m) => m[1]!);
+    expect(passos).toHaveLength(3);
+    for (const passo of passos) {
+      expect(passo).toContain("timeout-minutes: 5");
+      expect(passo).toContain("working-directory: product");
+    }
   });
 });

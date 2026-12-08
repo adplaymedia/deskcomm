@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * O WIZARD TEM PORTA DE SAÍDA — para quem tem outra organização, e só.
  *
@@ -65,7 +66,7 @@ describe("a saída do wizard", () => {
     // "Trocar de organização" faria a pessoa abrir um menu para descobrir a
     // única resposta. Quem está preso aqui quer o nome do lugar de onde veio.
     render(<OutrasOrganizacoes outras={[{ id: "o1", nome: "Clínica Vida" }]} />);
-    expect(screen.getByTestId("sair-do-onboarding")).toHaveTextContent("Voltar para Clínica Vida");
+    expect(screen.getByTestId("sair-do-onboarding")).toHaveTextContent(textoEmIndonesio("Voltar para Clínica Vida"));
   });
 
   it("clicar troca a organização E NAVEGA — as duas coisas", async () => {
@@ -92,7 +93,7 @@ describe("a saída do wizard", () => {
       />,
     );
     const gatilho = screen.getByTestId("sair-do-onboarding");
-    expect(gatilho).toHaveTextContent("Ir para outra organização");
+    expect(gatilho).toHaveTextContent(textoEmIndonesio("Buka organisasi lain"));
     await user.click(gatilho);
     // O menu do Radix monta ao abrir; os dois destinos têm testid próprio para a
     // spec em tela poder escolher um deles sem depender da ordem.

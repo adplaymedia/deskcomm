@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { describe, expect, it, vi, beforeEach } from "vitest";
@@ -39,8 +40,8 @@ describe("SnoozeButton", () => {
 
     render(wrap(<SnoozeButton conversationId="conv-1" snoozeUntil={null} />));
 
-    openTrigger(screen.getByRole("button", { name: /lembrar/i }));
-    fireEvent.click(await screen.findByText("Em 3 horas"));
+    openTrigger(screen.getByRole("button", { name: new RegExp("Ingatkan", "i") }));
+    fireEvent.click(await screen.findByText(textoEmIndonesio("Dalam 3 jam")));
 
     await waitFor(() =>
       expect(postMock).toHaveBeenCalledWith("/api/v1/conversations/conv-1/snooze", {
@@ -55,9 +56,9 @@ describe("SnoozeButton", () => {
 
     render(wrap(<SnoozeButton conversationId="conv-1" snoozeUntil={futureIso} />));
 
-    expect(screen.getByRole("button", { name: /lembrete ativo/i })).toBeInTheDocument();
-    openTrigger(screen.getByRole("button", { name: /lembrete ativo/i }));
-    fireEvent.click(await screen.findByText("Cancelar lembrete"));
+    expect(screen.getByRole("button", { name: new RegExp("Pengingat aktif", "i") })).toBeInTheDocument();
+    openTrigger(screen.getByRole("button", { name: new RegExp("Pengingat aktif", "i") }));
+    fireEvent.click(await screen.findByText(textoEmIndonesio("Batalkan pengingat")));
 
     await waitFor(() =>
       expect(deleteMock).toHaveBeenCalledWith("/api/v1/conversations/conv-1/snooze"),
@@ -66,15 +67,15 @@ describe("SnoozeButton", () => {
 
   it("disabled prop desabilita o botão", () => {
     render(wrap(<SnoozeButton conversationId="conv-1" snoozeUntil={null} disabled />));
-    expect(screen.getByRole("button", { name: /lembrar/i })).toBeDisabled();
+    expect(screen.getByRole("button", { name: new RegExp("Ingatkan", "i") })).toBeDisabled();
   });
 
   it("erro na mutation chama showApiError", async () => {
     postMock.mockRejectedValue(new Error("falhou"));
 
     render(wrap(<SnoozeButton conversationId="conv-1" snoozeUntil={null} />));
-    openTrigger(screen.getByRole("button", { name: /lembrar/i }));
-    fireEvent.click(await screen.findByText("Em 1 hora"));
+    openTrigger(screen.getByRole("button", { name: new RegExp("Ingatkan", "i") }));
+    fireEvent.click(await screen.findByText(textoEmIndonesio("Dalam 1 jam")));
 
     await waitFor(() => expect(showApiErrorMock).toHaveBeenCalled());
   });

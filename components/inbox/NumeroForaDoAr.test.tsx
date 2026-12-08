@@ -1,3 +1,5 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
+import { nomeEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * O telefone da conversa cai — e o atendente continua pelo outro número.
  *
@@ -37,16 +39,34 @@ vi.mock("@/hooks/auth/AuthProvider", () => ({ useAuth: () => ({ user: { id: "eu"
 vi.mock("@/components/ui/select", () => {
   const Ctx = React.createContext<(v: string) => void>(() => {});
   return {
-    Select: ({ onValueChange, children }: { onValueChange: (v: string) => void; children: React.ReactNode }) => (
-      <Ctx.Provider value={onValueChange}>{children}</Ctx.Provider>
-    ),
+    Select: ({
+      onValueChange,
+      children,
+    }: {
+      onValueChange: (v: string) => void;
+      children: React.ReactNode;
+    }) => <Ctx.Provider value={onValueChange}>{children}</Ctx.Provider>,
     SelectTrigger: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
     SelectValue: () => null,
     SelectContent: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
-    SelectItem: ({ value, disabled, children }: { value: string; disabled?: boolean; children: React.ReactNode }) => {
+    SelectItem: ({
+      value,
+      disabled,
+      children,
+    }: {
+      value: string;
+      disabled?: boolean;
+      children: React.ReactNode;
+    }) => {
       const escolher = React.useContext(Ctx);
       return (
-        <button type="button" role="option" aria-selected={false} disabled={disabled} onClick={() => escolher(value)}>
+        <button
+          type="button"
+          role="option"
+          aria-selected={false}
+          disabled={disabled}
+          onClick={() => escolher(value)}
+        >
           {children}
         </button>
       );
@@ -88,7 +108,9 @@ describe("NumeroForaDoAr — responder por outro número", () => {
 
   it("com o número caído, abre o Transferir na aba Número e continua pelo escolhido", async () => {
     const onAbrirConversa = montar();
-    await userEvent.click(screen.getByRole("button", { name: "Responder por outro número" }));
+    await userEvent.click(
+      screen.getByRole("button", { name: textoEmIndonesio("Balas dari nomor lain") }),
+    );
 
     expect(screen.getByRole("option", { name: /Número c/ })).toBeDisabled();
     await userEvent.click(screen.getByRole("option", { name: /Número b/ }));
@@ -110,9 +132,11 @@ describe("NumeroForaDoAr — responder por outro número", () => {
 
   it("contato sem telefone: explica e não deixa continuar", async () => {
     montar(null);
-    await userEvent.click(screen.getByRole("button", { name: "Responder por outro número" }));
+    await userEvent.click(
+      screen.getByRole("button", { name: textoEmIndonesio("Balas dari nomor lain") }),
+    );
     await userEvent.click(screen.getByRole("option", { name: /Número b/ }));
     expect(screen.getByTestId("btn-continuar-pelo-numero")).toBeDisabled();
-    expect(screen.getByText(/não tem telefone salvo/)).toBeInTheDocument();
+    expect(screen.getByText(nomeEmIndonesio(/não tem telefone salvo/))).toBeInTheDocument();
   });
 });

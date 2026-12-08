@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { describe, expect, it, vi, beforeEach } from "vitest";
@@ -30,7 +31,7 @@ describe("DraftReplyButton", () => {
     const onDraft = vi.fn();
 
     render(wrap(<DraftReplyButton conversationId="conv-1" onDraft={onDraft} />));
-    const btn = screen.getByRole("button", { name: "Sugerir resposta" });
+    const btn = screen.getByRole("button", { name: textoEmIndonesio("Sarankan balasan") });
     fireEvent.click(btn);
 
     await waitFor(() =>
@@ -48,7 +49,7 @@ describe("DraftReplyButton", () => {
     const onDraft = vi.fn();
 
     render(wrap(<DraftReplyButton conversationId="conv-1" onDraft={onDraft} />));
-    fireEvent.click(screen.getByRole("button", { name: "Sugerir resposta" }));
+    fireEvent.click(screen.getByRole("button", { name: textoEmIndonesio("Sarankan balasan") }));
 
     await waitFor(() => expect(showApiErrorMock).toHaveBeenCalled());
     expect(onDraft).not.toHaveBeenCalled();
@@ -56,6 +57,6 @@ describe("DraftReplyButton", () => {
 
   it("disabled prop desabilita o botão", () => {
     render(wrap(<DraftReplyButton conversationId="conv-1" onDraft={vi.fn()} disabled />));
-    expect(screen.getByRole("button", { name: "Sugerir resposta" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: textoEmIndonesio("Sarankan balasan") })).toBeDisabled();
   });
 });

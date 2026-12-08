@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * O formulário de condição remontava a config com `{ combinator, checks }` e mais
  * nada, então qualquer campo fora dessas duas chaves era descartado na primeira
@@ -50,7 +51,7 @@ describe("ConditionForm — o modo sobrevive a uma edição qualquer", () => {
     const user = usuario();
     const gravados = renderizar(POR_REGRA);
 
-    await user.type(screen.getAllByLabelText("Valor")[0]!, "x");
+    await user.type(screen.getAllByLabelText(textoEmIndonesio("Nilai"))[0]!, "x");
 
     expect(gravados.length).toBeGreaterThan(0);
     expect(gravados.at(-1)!.branching).toBe("per_check");
@@ -60,7 +61,7 @@ describe("ConditionForm — o modo sobrevive a uma edição qualquer", () => {
     const user = usuario();
     const gravados = renderizar(POR_REGRA);
 
-    await user.type(screen.getByLabelText("Nome da saída 1"), "!");
+    await user.type(screen.getByLabelText("Nama keluaran 1"), "!");
 
     expect(gravados.at(-1)!.checks.map((c) => c.id)).toEqual(["regra-1", "regra-2"]);
   });
@@ -69,7 +70,7 @@ describe("ConditionForm — o modo sobrevive a uma edição qualquer", () => {
     const user = usuario();
     const gravados = renderizar(POR_REGRA);
 
-    await user.clear(screen.getByLabelText("Nome da saída 1"));
+    await user.clear(screen.getByLabelText("Nama keluaran 1"));
 
     expect(gravados.at(-1)!.checks[0]!.label).toBeUndefined();
     expect(gravados.at(-1)!.checks[0]!.id).toBe("regra-1");
@@ -83,7 +84,7 @@ describe("ConditionForm — o modo sobrevive a uma edição qualquer", () => {
     };
     const gravados = renderizar(v1);
 
-    await user.type(screen.getByLabelText("Valor"), "x");
+    await user.type(screen.getByLabelText(textoEmIndonesio("Nilai")), "x");
 
     expect(gravados.at(-1)).not.toHaveProperty("branching");
   });
@@ -95,15 +96,15 @@ describe("ConditionForm — trocar de modo avisa antes", () => {
     // As duas regras estão ligadas; no modo combinado esses ramos deixam de existir.
     const gravados = renderizar(POR_REGRA, ["regra-1", "regra-2"]);
 
-    await user.click(screen.getByRole("combobox", { name: "Como as regras decidem o caminho" }));
-    await user.click(await screen.findByRole("option", { name: /Avaliar as regras juntas/ }));
+    await user.click(screen.getByRole("combobox", { name: textoEmIndonesio("Cara aturan menentukan jalur") }));
+    await user.click(await screen.findByRole("option", { name: new RegExp("Evaluasi semua aturan bersama \\(satu keluaran ya dan satu tidak\\)", "") }));
 
     const aviso = screen.getByTestId("cond-troca-aviso");
-    expect(aviso).toHaveTextContent("2 ligações sem saída");
+    expect(aviso).toHaveTextContent(textoEmIndonesio("2 ligações sem saída"));
     // E, principalmente: NADA foi gravado ainda.
     expect(gravados).toEqual([]);
 
-    await user.click(screen.getByRole("button", { name: "Trocar mesmo assim" }));
+    await user.click(screen.getByRole("button", { name: textoEmIndonesio("Tetap ganti") }));
     expect(gravados.at(-1)).not.toHaveProperty("branching");
   });
 
@@ -111,9 +112,9 @@ describe("ConditionForm — trocar de modo avisa antes", () => {
     const user = usuario();
     const gravados = renderizar(POR_REGRA, ["regra-1"]);
 
-    await user.click(screen.getByRole("combobox", { name: "Como as regras decidem o caminho" }));
-    await user.click(await screen.findByRole("option", { name: /Avaliar as regras juntas/ }));
-    await user.click(screen.getByRole("button", { name: "Cancelar" }));
+    await user.click(screen.getByRole("combobox", { name: textoEmIndonesio("Cara aturan menentukan jalur") }));
+    await user.click(await screen.findByRole("option", { name: new RegExp("Evaluasi semua aturan bersama \\(satu keluaran ya dan satu tidak\\)", "") }));
+    await user.click(screen.getByRole("button", { name: textoEmIndonesio("Batal") }));
 
     expect(screen.queryByTestId("cond-troca-aviso")).toBeNull();
     expect(gravados).toEqual([]);
@@ -130,8 +131,8 @@ describe("ConditionForm — trocar de modo avisa antes", () => {
     };
     const gravados = renderizar(v1, []);
 
-    await user.click(screen.getByRole("combobox", { name: "Como as regras decidem o caminho" }));
-    await user.click(await screen.findByRole("option", { name: "Uma saída por regra" }));
+    await user.click(screen.getByRole("combobox", { name: textoEmIndonesio("Cara aturan menentukan jalur") }));
+    await user.click(await screen.findByRole("option", { name: textoEmIndonesio("Satu jalur keluar per aturan") }));
 
     expect(screen.queryByTestId("cond-troca-aviso")).toBeNull();
     const ultimo = gravados.at(-1)!;
@@ -160,7 +161,7 @@ describe("ConditionForm — a regra nasce e muda sem decidir sozinha", () => {
     const user = usuario();
     const gravados = renderizar(POR_REGRA);
 
-    await user.click(screen.getByRole("button", { name: "Condição" }));
+    await user.click(screen.getByRole("button", { name: textoEmIndonesio("Kondisi") }));
 
     expect(gravados.at(-1)!.checks.at(-1)).toEqual({ id: "regra-3", field: "lead_stage", op: "eq", value: "" });
   });
@@ -169,19 +170,19 @@ describe("ConditionForm — a regra nasce e muda sem decidir sozinha", () => {
     const user = usuario();
     const gravados = renderizar({ combinator: "and", checks: [{ field: "lead_stage", op: "eq", value: "" }] });
 
-    await user.click(screen.getByRole("combobox", { name: "Valor" }));
+    await user.click(screen.getByRole("combobox", { name: textoEmIndonesio("Nilai") }));
     await user.click(await screen.findByRole("option", { name: "Pago · Vendas" }));
 
     expect(gravados.at(-1)!.checks[0]!.value).toBe(ID_PAGO);
-    expect(screen.getByText("O lead está na etapa “Pago · Vendas”")).toBeInTheDocument();
+    expect(screen.getByText(textoEmIndonesio("O lead está na etapa “Pago · Vendas”"))).toBeInTheDocument();
   });
 
   it("o nome digitado à mão num fluxo antigo aparece como AVISO, não como etapa escolhida", () => {
     renderizar({ combinator: "and", checks: [{ field: "lead_stage", op: "eq", value: "PAGO" }] });
 
     const aviso = screen.getByTestId("regra-etapa-solta");
-    expect(aviso).toHaveTextContent("“PAGO” foi digitado à mão e não é uma etapa do funil");
-    expect(screen.getByRole("combobox", { name: "Valor" })).toHaveTextContent("Escolha a etapa");
+    expect(aviso).toHaveTextContent("“PAGO” diketik manual dan bukan tahap pipeline");
+    expect(screen.getByRole("combobox", { name: textoEmIndonesio("Nilai") })).toHaveTextContent(textoEmIndonesio("Pilih tahap"));
   });
 
   it("etapa apagada avisa sem mostrar o id", () => {
@@ -189,7 +190,7 @@ describe("ConditionForm — a regra nasce e muda sem decidir sozinha", () => {
     renderizar({ combinator: "and", checks: [{ field: "lead_stage", op: "neq", value: APAGADA }] });
 
     const aviso = screen.getByTestId("regra-etapa-solta");
-    expect(aviso).toHaveTextContent("não está mais na lista de etapas ativas");
+    expect(aviso).toHaveTextContent(textoEmIndonesio("não está mais na lista de etapas ativas"));
     expect(document.body).not.toHaveTextContent(APAGADA);
   });
 
@@ -204,7 +205,7 @@ describe("ConditionForm — a regra nasce e muda sem decidir sozinha", () => {
     etapasDoFluxo = { etapas: [], carregando: false, falhou: true, nomes: { etapa: () => "…" } };
     renderizar({ combinator: "and", checks: [{ field: "lead_stage", op: "eq", value: ID_PAGO }] });
 
-    expect(screen.getByTestId("regra-etapas-indisponiveis")).toHaveTextContent("Não consegui carregar as etapas agora");
+    expect(screen.getByTestId("regra-etapas-indisponiveis")).toHaveTextContent(textoEmIndonesio("Tahap belum bisa dimuat sekarang. Pilihan tetap tersimpan. Muat ulang halaman untuk memilih tahap lain."));
     expect(screen.queryByTestId("regra-etapa-solta")).toBeNull();
   });
 
@@ -213,7 +214,7 @@ describe("ConditionForm — a regra nasce e muda sem decidir sozinha", () => {
     // saída por regra ela leva todo mundo e as outras saídas morrem.
     renderizar({ combinator: "and", checks: [{ field: "steps_taken", op: "gte", value: 0 }] });
 
-    expect(screen.getByTestId("regra-vale-sempre-0")).toHaveTextContent("vale para todo contato");
+    expect(screen.getByTestId("regra-vale-sempre-0")).toHaveTextContent(textoEmIndonesio("vale para todo contato"));
   });
 
   it("passos com valor de verdade não é acusado de valer sempre", () => {
@@ -226,7 +227,7 @@ describe("ConditionForm — a regra nasce e muda sem decidir sozinha", () => {
     const user = usuario();
     const gravados = renderizar(POR_REGRA);
 
-    const campo = screen.getAllByLabelText("Valor")[1]!;
+    const campo = screen.getAllByLabelText(textoEmIndonesio("Nilai"))[1]!;
     await user.clear(campo);
     await user.type(campo, "5");
 
@@ -237,8 +238,8 @@ describe("ConditionForm — a regra nasce e muda sem decidir sozinha", () => {
     const user = usuario();
     const gravados = renderizar(POR_REGRA);
 
-    await user.click(screen.getAllByRole("combobox", { name: "Campo" })[1]!);
-    await user.click(await screen.findByRole("option", { name: "Etiqueta do contato" }));
+    await user.click(screen.getAllByRole("combobox", { name: textoEmIndonesio("Kolom") })[1]!);
+    await user.click(await screen.findByRole("option", { name: textoEmIndonesio("Tag kontak") }));
 
     expect(gravados.at(-1)!.checks[1]).toMatchObject({ id: "regra-2", field: "tag", value: "" });
   });

@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * O GATILHO POR DATA SÓ USA CAMPO DO NEGÓCIO — achado na prova do #2852
  * (@webtecnica, refs #2791).
@@ -167,7 +168,7 @@ describe("os seletores de 'Campo de data' não oferecem campo do contato", () =>
       />,
     );
 
-    const opcoes = await opcoesDoCombobox(screen.getByRole("combobox", { name: "Campo de data" }));
+    const opcoes = await opcoesDoCombobox(screen.getByRole("combobox", { name: textoEmIndonesio("Kolom tanggal") }));
 
     expect(opcoes).toEqual(["Entrega", "Casamento"]);
   });

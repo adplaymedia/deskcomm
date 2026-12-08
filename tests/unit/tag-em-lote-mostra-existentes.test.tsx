@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 import { useEffect } from "react";
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -96,10 +97,10 @@ beforeEach(() => mutate.mockReset());
 describe("BulkActionBar — tag em lote", () => {
   it("o menu mostra as tags existentes e clicar aplica a escolhida aos selecionados", async () => {
     renderBarra();
-    await userEvent.click(screen.getByRole("button", { name: /tag/i }));
+    await userEvent.click(screen.getByRole("button", { name: new RegExp("Tag", "i") }));
 
-    const google = await screen.findByRole("menuitem", { name: "google" });
-    expect(screen.getByRole("menuitem", { name: "vip" })).toBeTruthy();
+    const google = await screen.findByRole("menuitem", { name: textoEmIndonesio("google") });
+    expect(screen.getByRole("menuitem", { name: textoEmIndonesio("vip") })).toBeTruthy();
 
     await userEvent.click(google);
 
@@ -111,10 +112,10 @@ describe("BulkActionBar — tag em lote", () => {
 
   it("digitar filtra as tags existentes", async () => {
     renderBarra();
-    await userEvent.click(screen.getByRole("button", { name: /tag/i }));
-    await screen.findByRole("menuitem", { name: "vip" });
+    await userEvent.click(screen.getByRole("button", { name: new RegExp("Tag", "i") }));
+    await screen.findByRole("menuitem", { name: textoEmIndonesio("vip") });
 
-    const campo = screen.getByPlaceholderText("nova tag") as HTMLInputElement;
+    const campo = screen.getByPlaceholderText(textoEmIndonesio("tag baru")) as HTMLInputElement;
     await userEvent.type(campo, "goo");
 
     // O QUE FOI DIGITADO, e não só o que sobrou na lista. Com ["google",
@@ -122,8 +123,8 @@ describe("BulkActionBar — tag em lote", () => {
     // abaixo — "g", "go" e "goo" seriam indistinguíveis, e é por isso que este
     // caso não acusava o roubo de foco do typeahead do menu.
     expect(campo.value).toBe("goo");
-    expect(screen.getByRole("menuitem", { name: "google" })).toBeTruthy();
-    expect(screen.queryByRole("menuitem", { name: "vip" })).toBeNull();
+    expect(screen.getByRole("menuitem", { name: textoEmIndonesio("google") })).toBeTruthy();
+    expect(screen.queryByRole("menuitem", { name: textoEmIndonesio("vip") })).toBeNull();
   });
 
   it("⭐ digitar uma tag NOVA que começa como uma existente aplica a digitada, não a do menu", async () => {
@@ -133,10 +134,10 @@ describe("BulkActionBar — tag em lote", () => {
     // todos os cards selecionados. Medido em jsdom antes do conserto: o campo
     // recebia "v" ao digitar "verão".
     renderBarra();
-    await userEvent.click(screen.getByRole("button", { name: /tag/i }));
-    await screen.findByRole("menuitem", { name: "vip" });
+    await userEvent.click(screen.getByRole("button", { name: new RegExp("Tag", "i") }));
+    await screen.findByRole("menuitem", { name: textoEmIndonesio("vip") });
 
-    const campo = screen.getByPlaceholderText("nova tag") as HTMLInputElement;
+    const campo = screen.getByPlaceholderText(textoEmIndonesio("tag baru")) as HTMLInputElement;
     await userEvent.type(campo, "verão");
     expect(campo.value).toBe("verão");
 
@@ -175,8 +176,8 @@ describe("a página do funil ENTREGA as tags do quadro à barra", () => {
       />,
     );
 
-    await userEvent.click(await screen.findByRole("button", { name: /tag/i }));
-    expect(await screen.findByRole("menuitem", { name: "google" })).toBeTruthy();
-    expect(screen.getByRole("menuitem", { name: "vip" })).toBeTruthy();
+    await userEvent.click(await screen.findByRole("button", { name: new RegExp("Tag", "i") }));
+    expect(await screen.findByRole("menuitem", { name: textoEmIndonesio("google") })).toBeTruthy();
+    expect(screen.getByRole("menuitem", { name: textoEmIndonesio("vip") })).toBeTruthy();
   });
 });

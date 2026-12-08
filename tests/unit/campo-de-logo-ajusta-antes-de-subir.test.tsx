@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * A FIAÇÃO DO AJUSTE NO UPLOAD — a issue #1655 chegando à tela, não só à função.
  *
@@ -165,7 +166,7 @@ describe("o campo de logo ajusta a imagem antes de subir", () => {
 
     await waitFor(() => expect(toast.error).toHaveBeenCalled());
     expect(vi.mocked(toast.error).mock.calls[0]?.[0], "a frase é a MESMA da rota").toBe(
-      RAZAO_DA_ROTA,
+      textoEmIndonesio(RAZAO_DA_ROTA),
     );
     expect(fetchMock, "não se sobe megabyte para ouvir 'não' do servidor").not.toHaveBeenCalled();
   });

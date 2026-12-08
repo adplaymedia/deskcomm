@@ -1,3 +1,5 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
+import { nomeEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * A porta da rotação na TELA.
  *
@@ -67,18 +69,18 @@ describe("CredentialCard — editar/rotacionar", () => {
   it("mesmo em uso, o botão de editar está disponível e salva a chave nova", async () => {
     montar(3);
 
-    const editar = screen.getByRole("button", { name: /editar credencial/i });
+    const editar = screen.getByRole("button", { name: new RegExp("Edit kredensial", "i") });
     expect(editar).toBeEnabled();
     fireEvent.click(editar);
 
     // Abre com o nome atual — editar não é recriar.
-    const campoNome = await screen.findByLabelText("Nome");
+    const campoNome = await screen.findByLabelText(textoEmIndonesio("Nama"));
     expect((campoNome as HTMLInputElement).value).toBe("Produção");
 
-    fireEvent.change(screen.getByLabelText(/nova chave/i), {
+    fireEvent.change(screen.getByLabelText(nomeEmIndonesio(/nova chave/i)), {
       target: { value: "sk-ant-api03-NOVA-1234567890" },
     });
-    fireEvent.click(screen.getByRole("button", { name: /^salvar$/i }));
+    fireEvent.click(screen.getByRole("button", { name: new RegExp("^Simpan$", "i") }));
 
     await waitFor(() =>
       expect(api.patch).toHaveBeenCalledWith(
@@ -91,10 +93,10 @@ describe("CredentialCard — editar/rotacionar", () => {
   it("só renomear manda apenas o rótulo — não gira a chave", async () => {
     montar(0);
 
-    fireEvent.click(screen.getByRole("button", { name: /editar credencial/i }));
-    const campoNome = await screen.findByLabelText("Nome");
+    fireEvent.click(screen.getByRole("button", { name: new RegExp("Edit kredensial", "i") }));
+    const campoNome = await screen.findByLabelText(textoEmIndonesio("Nama"));
     fireEvent.change(campoNome, { target: { value: "Produção 2" } });
-    fireEvent.click(screen.getByRole("button", { name: /^salvar$/i }));
+    fireEvent.click(screen.getByRole("button", { name: new RegExp("^Simpan$", "i") }));
 
     await waitFor(() =>
       expect(api.patch).toHaveBeenCalledWith(
@@ -106,9 +108,9 @@ describe("CredentialCard — editar/rotacionar", () => {
 
   it("sem mudança, salvar fica desabilitado (não há requisição vazia)", async () => {
     montar(0);
-    fireEvent.click(screen.getByRole("button", { name: /editar credencial/i }));
-    await screen.findByLabelText("Nome");
-    expect(screen.getByRole("button", { name: /^salvar$/i })).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: new RegExp("Edit kredensial", "i") }));
+    await screen.findByLabelText(textoEmIndonesio("Nama"));
+    expect(screen.getByRole("button", { name: new RegExp("^Simpan$", "i") })).toBeDisabled();
     expect(api.patch).not.toHaveBeenCalled();
   });
 });

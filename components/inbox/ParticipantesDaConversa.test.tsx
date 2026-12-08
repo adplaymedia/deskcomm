@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -183,9 +184,9 @@ describe("ParticipantesDaConversa — remoção e saída", () => {
   it("o responsável remove pela tela e o avatar sai após reler o servidor", async () => {
     estado.participantes = [participar("u2")];
     renderTela();
-    const gatilho = await screen.findByRole("button", { name: /Quem participa desta conversa: Bruno/ });
+    const gatilho = await screen.findByRole("button", { name: /Peserta percakapan ini: Bruno/ });
     fireEvent.keyDown(gatilho, { key: "Enter" });
-    fireEvent.click(await screen.findByRole("menuitem", { name: "Remover participante" }));
+    fireEvent.click(await screen.findByRole("menuitem", { name: textoEmIndonesio("Hapus peserta") }));
     await waitFor(() => expect(screen.queryByTestId("participante-u2")).toBeNull());
     expect(apiClient.delete).toHaveBeenCalledWith("/api/v1/conversations/conv-1/participants", { user_id: "u2" });
   });
@@ -193,10 +194,10 @@ describe("ParticipantesDaConversa — remoção e saída", () => {
   it("a convidada pode sair, mas não recebe remoção de outra colega", async () => {
     estado.participantes = [participar("u2"), participar("u3")];
     renderTela(false, "u2");
-    const gatilho = await screen.findByRole("button", { name: /Quem participa desta conversa: Bruno/ });
-    expect(screen.queryByRole("button", { name: /Quem participa desta conversa: Carla/ })).toBeNull();
+    const gatilho = await screen.findByRole("button", { name: /Peserta percakapan ini: Bruno/ });
+    expect(screen.queryByRole("button", { name: /Peserta percakapan ini: Carla/ })).toBeNull();
     fireEvent.keyDown(gatilho, { key: "Enter" });
-    fireEvent.click(await screen.findByRole("menuitem", { name: "Sair do atendimento" }));
+    fireEvent.click(await screen.findByRole("menuitem", { name: textoEmIndonesio("Keluar dari percakapan") }));
     await waitFor(() => expect(screen.queryByTestId("participante-u2")).toBeNull());
   });
 
@@ -265,7 +266,7 @@ describe("ParticipantesDaConversa — o convite", () => {
     // diz POR QUE está fora.
     const jaParticipa = screen.getByRole("option", { name: /Carla/ });
     expect(jaParticipa).toHaveAttribute("aria-disabled", "true");
-    expect(jaParticipa.textContent).toContain("Já participa");
+    expect(jaParticipa.textContent).toContain(textoEmIndonesio("Sudah ikut"));
     expect(screen.getByRole("option", { name: /Bruno/ })).not.toHaveAttribute(
       "aria-disabled",
       "true",

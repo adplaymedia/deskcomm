@@ -1,3 +1,5 @@
+import { nomeEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 import { render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -36,29 +38,29 @@ describe("tela de instalar: o passo a passo de cada aparelho", () => {
   it("Android pelo menu: manda abrir no Chrome se a opção não aparecer", async () => {
     aparelho(ANDROID, "Linux armv8l", 5);
     render(<AplicativoNoCelular />);
-    expect(await screen.findByTestId("app-android-menu")).toHaveTextContent(/WhatsApp.*Abrir no Chrome/);
+    expect(await screen.findByTestId("app-android-menu")).toHaveTextContent(nomeEmIndonesio(/WhatsApp.*Abrir no Chrome/));
   });
 
   it("iPhone no Safari: manda abrir no Safari se a opção não aparecer", async () => {
     aparelho(IPHONE, "iPhone", 5);
     render(<AplicativoNoCelular />);
     const caixa = await screen.findByTestId("app-iphone");
-    expect(caixa).toHaveTextContent(/WhatsApp.*Abrir no Safari/);
-    expect(caixa).toHaveTextContent("barra do Safari");
+    expect(caixa).toHaveTextContent(nomeEmIndonesio(/WhatsApp.*Abrir no Safari/));
+    expect(caixa).toHaveTextContent(textoEmIndonesio("barra do Safari"));
   });
 
   it("Chrome do iPhone: o passo do Compartilhar não fala em Safari", async () => {
     aparelho(IPHONE_CHROME, "iPhone", 5);
     render(<AplicativoNoCelular />);
     const caixa = await screen.findByTestId("app-iphone-outro-navegador");
-    expect(caixa).toHaveTextContent("Compartilhar");
-    expect(caixa).toHaveTextContent("Adicionar à Tela de Início");
+    expect(caixa).toHaveTextContent("Bagikan");
+    expect(caixa).toHaveTextContent(textoEmIndonesio("Adicionar à Tela de Início"));
     expect(caixa).not.toHaveTextContent("Safari");
   });
   it("SW que não registrou: além do modo privado e do certificado, admite falha passageira", async () => {
     aparelho(ANDROID, "Linux armv8l", 5);
     registrar.mockResolvedValue(null);
     render(<AplicativoNoCelular />);
-    expect(await screen.findByTestId("app-sem-sw")).toHaveTextContent(/recarregue a página/);
+    expect(await screen.findByTestId("app-sem-sw")).toHaveTextContent(nomeEmIndonesio(/recarregue a página/));
   });
 });

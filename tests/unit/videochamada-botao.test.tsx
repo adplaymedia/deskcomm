@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -198,7 +199,7 @@ describe("VideoCallButton", () => {
     // A trava não some: sem isto o operador só descobre a regra pelo erro da
     // plataforma (o 131047 silencioso da #1614).
     expect(screen.getByTestId("video-bloqueio").textContent).toContain(
-      "A janela de 24h fechou há",
+      textoEmIndonesio("Jendela 24 jam sudah tertutup selama"),
     );
     // O resto continua de pé: abrir e copiar não dependem do canal.
     expect(screen.getByTestId("btn-abrir-sala")).toBeTruthy();
@@ -217,7 +218,7 @@ describe("VideoCallButton", () => {
 
     expect(screen.getByTestId("btn-enviar-link-video")).toBeDisabled();
     expect(screen.getByTestId("video-bloqueio").textContent).toContain(
-      "a janela de 24h nunca abriu",
+      textoEmIndonesio("a janela de 24h nunca abriu"),
     );
   });
 
@@ -245,7 +246,7 @@ describe("VideoCallButton", () => {
     await abrirDialog();
 
     expect(screen.getByTestId("btn-enviar-link-video")).toBeDisabled();
-    expect(screen.getByTestId("video-bloqueio").textContent).toContain("Contato bloqueado");
+    expect(screen.getByTestId("video-bloqueio").textContent).toContain(textoEmIndonesio("Contato bloqueado"));
   });
 
   it("rede sem modelo aprovado (zernio_social): o texto é o do composer, não oferece modelo", async () => {
@@ -265,9 +266,9 @@ describe("VideoCallButton", () => {
     expect(screen.getByTestId("btn-enviar-link-video")).toBeDisabled();
     const motivo = screen.getByTestId("video-bloqueio").textContent ?? "";
     expect(motivo).toBe(
-      "Aguarde uma nova mensagem do cliente para reabrir o atendimento nesta rede.",
+      "Tunggu pesan baru dari pelanggan untuk membuka lagi layanan di jaringan ini.",
     );
-    expect(motivo).not.toContain("modelo aprovado");
+    expect(motivo).not.toMatch(/templat(?:e)? yang disetujui/i);
   });
 
   it("conversa encerrada: o envio desliga sem texto inventado, como o composer", async () => {

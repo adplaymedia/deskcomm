@@ -1,3 +1,5 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
+import { nomeEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * A ação `send_email` (#2726) NO EDITOR DE REGRAS — a perna da tela.
  *
@@ -96,13 +98,13 @@ describe("ActionConfigForm: o formulário do e-mail", () => {
 
   it("renderiza destinatário, assunto e corpo", () => {
     montar(defaultActionConfig("send_email"));
-    expect(screen.getByText("Destinatário")).toBeInTheDocument();
-    expect(screen.getByText("Assunto")).toBeInTheDocument();
-    expect(screen.getByText("Corpo do e-mail")).toBeInTheDocument();
+    expect(screen.getByText(textoEmIndonesio("Penerima"))).toBeInTheDocument();
+    expect(screen.getByText(textoEmIndonesio("Subjek"))).toBeInTheDocument();
+    expect(screen.getByText(textoEmIndonesio("Badan email"))).toBeInTheDocument();
     // O aviso de POR ONDE sai é o que impede a pessoa de procurar uma
     // credencial nova: o envio usa o e-mail que já está configurado.
     expect(
-      screen.getByText(/e-mail configurado em Admin/i),
+      screen.getByText(nomeEmIndonesio(/e-mail configurado em Admin/i)),
     ).toBeInTheDocument();
   });
 
@@ -112,17 +114,17 @@ describe("ActionConfigForm: o formulário do e-mail", () => {
     expect(gatilho, "o seletor do destinatário não renderizou gatilho").not.toBeNull();
 
     fireEvent.click(gatilho!);
-    fireEvent.click(screen.getByText("Endereço fixo"));
+    fireEvent.click(screen.getByText(textoEmIndonesio("Alamat tetap")));
 
     expect(onChange).toHaveBeenCalledWith(
       expect.objectContaining({ type: "send_email", config: expect.objectContaining({ destinatario: "fixo" }) }),
     );
-    expect(screen.getByText("Endereço de e-mail")).toBeInTheDocument();
+    expect(screen.getByText(textoEmIndonesio("Alamat email"))).toBeInTheDocument();
   });
 
   it("o que a pessoa escreve no assunto chega na regra", () => {
     const { onChange } = montar(defaultActionConfig("send_email"));
-    const assunto = screen.getByPlaceholderText("Sua viagem para {{destino}}");
+    const assunto = screen.getByPlaceholderText(textoEmIndonesio("Perjalanan kamu ke {{destino}}"));
     fireEvent.change(assunto, { target: { value: "Seu voucher" } });
     expect(onChange).toHaveBeenCalledWith(
       expect.objectContaining({ config: expect.objectContaining({ assunto: "Seu voucher" }) }),

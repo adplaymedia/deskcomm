@@ -173,7 +173,7 @@ function abrirEditor() {
 }
 
 async function salvarRascunho() {
-  fireEvent.click(screen.getByRole("button", { name: /salvar rascunho/i }));
+  fireEvent.click(screen.getByRole("button", { name: /simpan draf/i }));
   await waitFor(() => expect(acoes.salvar).toHaveBeenCalled());
   // O cadastro é o SEGUNDO argumento; antes do conserto só existia o primeiro.
   return acoes.salvar.mock.calls[0]?.[2] as Record<string, unknown> | undefined;
@@ -221,9 +221,9 @@ describe("editor de agente — a tela", () => {
     // só reprovaria no servidor, e o aviso chegaria como erro genérico.
     const { campo } = abrirEditor();
     fireEvent.change(campo("priority"), { target: { value: "5000" } });
-    fireEvent.click(screen.getByRole("button", { name: /salvar rascunho/i }));
+    fireEvent.click(screen.getByRole("button", { name: /simpan draf/i }));
     await waitFor(() =>
-      expect(screen.getByText(/ordem de preferência vai de 0 a 1000/i)).toBeInTheDocument(),
+      expect(screen.getByText(/Urutan preferensi mulai dari 0 hingga 1000/i)).toBeInTheDocument(),
     );
     expect(acoes.salvar, "mandou um valor que o servidor recusa").not.toHaveBeenCalled();
   });

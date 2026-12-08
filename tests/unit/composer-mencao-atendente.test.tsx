@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -83,18 +84,18 @@ function renderComposer() {
 
 function abrirModoNota() {
   renderComposer();
-  fireEvent.click(screen.getByRole("button", { name: /nota interna/i }));
-  return screen.getByLabelText(/mensagem/i);
+  fireEvent.click(screen.getByRole("button", { name: new RegExp("Catatan internal", "i") }));
+  return screen.getByLabelText(new RegExp("pesan", "i"));
 }
 
 async function digitar(texto: string) {
-  const campo = screen.getByLabelText(/mensagem/i);
+  const campo = screen.getByLabelText(new RegExp("pesan", "i"));
   fireEvent.change(campo, { target: { value: texto } });
   return campo;
 }
 
 async function listaDeMencao() {
-  return await screen.findByRole("listbox", { name: /atendentes para mencionar/i });
+  return await screen.findByRole("listbox", { name: new RegExp("Petugas untuk disebut", "i") });
 }
 
 describe("Composer — menção de atendentes em nota interna", () => {
@@ -126,10 +127,10 @@ describe("Composer — menção de atendentes em nota interna", () => {
     await digitar("@");
 
     const lista = await listaDeMencao();
-    const opcao = within(lista).getByRole("option", { name: /atendente sem nome/i });
+    const opcao = within(lista).getByRole("option", { name: new RegExp("Petugas tanpa nama", "i") });
     // O rótulo é ESTÁVEL e não carrega `user_id`: nada de `Atendente sem-nome`
     // (o `uuid8` que a #3023 proíbe em qualquer caminho).
-    expect(opcao.textContent).toBe("Atendente sem nome");
+    expect(opcao.textContent).toBe(textoEmIndonesio("Petugas tanpa nama"));
     expect(opcao.textContent).not.toMatch(/sem-nome/);
   });
 
@@ -137,17 +138,17 @@ describe("Composer — menção de atendentes em nota interna", () => {
     abrirModoNota();
     const campo = await digitar("fala com @");
     const lista = await listaDeMencao();
-    fireEvent.click(within(lista).getByRole("option", { name: /atendente sem nome/i }));
+    fireEvent.click(within(lista).getByRole("option", { name: new RegExp("Petugas tanpa nama", "i") }));
 
     // O campo mostra o mesmo rótulo — nada de `mencao:sem-nome…` no texto.
-    expect(campo).toHaveValue("fala com @Atendente sem nome ");
-    fireEvent.click(screen.getByRole("button", { name: /^enviar$/i }));
+    expect(campo).toHaveValue("fala com @Petugas tanpa nama ");
+    fireEvent.click(screen.getByRole("button", { name: new RegExp("^Kirim$", "i") }));
 
     await waitFor(() => expect(createNoteMock).toHaveBeenCalled());
     const enviado = createNoteMock.mock.calls[0]![0] as { body: string };
     // O id viaja no token (é assim que a notificação acerta a pessoa); o RÓTULO
     // que a tela e a nota mostram não é o id.
-    expect(enviado.body).toBe("fala com @[Atendente sem nome](mencao:sem-nome-0004)");
+    expect(enviado.body).toBe("fala com @[Petugas tanpa nama](mencao:sem-nome-0004)");
   });
 
   it("escolher grava no corpo o id da ESCOLHIDA — e o da colega de mesmo nome não", async () => {
@@ -163,7 +164,7 @@ describe("Composer — menção de atendentes em nota interna", () => {
 
     // Continua a frase depois de escolher — o `@` já não está aberto.
     fireEvent.change(campo, { target: { value: "fala com @Ana Lima sobre o orçamento" } });
-    fireEvent.click(screen.getByRole("button", { name: /^enviar$/i }));
+    fireEvent.click(screen.getByRole("button", { name: new RegExp("^Kirim$", "i") }));
 
     await waitFor(() => expect(createNoteMock).toHaveBeenCalled());
     const enviado = createNoteMock.mock.calls[0]![0] as { conversation_id: string; body: string };
@@ -193,7 +194,7 @@ describe("Composer — menção de atendentes em nota interna", () => {
     await listaDeMencao();
 
     fireEvent.keyDown(campo, { key: "Escape" });
-    expect(screen.queryByRole("listbox", { name: /atendentes para mencionar/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("listbox", { name: new RegExp("Petugas untuk disebut", "i") })).not.toBeInTheDocument();
 
     fireEvent.keyDown(campo, { key: "Enter" });
     expect(createNoteMock).toHaveBeenCalledWith(
@@ -204,11 +205,11 @@ describe("Composer — menção de atendentes em nota interna", () => {
 
   it("em RESPOSTA o @ não abre lista nenhuma: menção é assunto de nota", () => {
     renderComposer();
-    const campo = screen.getByLabelText(/mensagem/i);
+    const campo = screen.getByLabelText(new RegExp("pesan", "i"));
     fireEvent.change(campo, { target: { value: "oi @an" } });
 
-    expect(screen.queryByRole("listbox", { name: /atendentes para mencionar/i })).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: /^enviar$/i }));
+    expect(screen.queryByRole("listbox", { name: new RegExp("Petugas untuk disebut", "i") })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: new RegExp("^Kirim$", "i") }));
     expect(sendMock).toHaveBeenCalledWith(
       expect.objectContaining({ conversation_id: "conv-1", body: "oi @an", type: "text" }),
       expect.anything(),
@@ -218,8 +219,8 @@ describe("Composer — menção de atendentes em nota interna", () => {
 
   it("nota sem @ nenhum continua saindo igual, sem token algum", () => {
     abrirModoNota();
-    fireEvent.change(screen.getByLabelText(/mensagem/i), { target: { value: "cliente ligou" } });
-    fireEvent.click(screen.getByRole("button", { name: /^enviar$/i }));
+    fireEvent.change(screen.getByLabelText(new RegExp("pesan", "i")), { target: { value: "cliente ligou" } });
+    fireEvent.click(screen.getByRole("button", { name: new RegExp("^Kirim$", "i") }));
 
     expect(createNoteMock).toHaveBeenCalledWith(
       expect.objectContaining({ conversation_id: "conv-1", body: "cliente ligou" }),
@@ -267,7 +268,7 @@ describe("o rótulo do atendente sem nome, num lugar só (#3023)", () => {
       .getAllByRole("option")
       .map((o) => o.textContent ?? "");
 
-    expect(rotulos.some((r) => r.includes("Atendente sem nome"))).toBe(true);
+    expect(rotulos.some((r) => r.includes("Petugas tanpa nama"))).toBe(true);
     // A régua da issue: NENHUM caminho renderiza os 8 primeiros dígitos.
     for (const rotulo of rotulos) {
       expect(rotulo).not.toMatch(/sem-nome|ana-lima|ana-souza|carlos/);

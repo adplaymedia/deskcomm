@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
@@ -14,8 +15,8 @@ import { InterfaceEditor } from "./InterfaceEditor";
 describe("InterfaceEditor: alvos de toque no celular", () => {
   it("seletor, resumo e cada área marcável têm 44px abaixo de md", () => {
     render(<InterfaceEditor value={INTERFACE_COMPLETA} onChange={vi.fn()} role="manager" />);
-    expect(screen.getByLabelText("Perfil de interface")).toHaveClass("max-md:min-h-11");
-    expect(screen.getByText("Personalizar áreas visíveis").closest("summary")).toHaveClass("max-md:py-3");
+    expect(screen.getByLabelText(textoEmIndonesio("Profil antarmuka"))).toHaveClass("max-md:min-h-11");
+    expect(screen.getByText(textoEmIndonesio("Sesuaikan area yang terlihat")).closest("summary")).toHaveClass("max-md:py-3");
     const caixas = screen.getAllByRole("checkbox");
     expect(caixas.length).toBeGreaterThan(0);
     for (const caixa of caixas) {

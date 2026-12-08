@@ -397,11 +397,7 @@ export function TemplatesParceiroClient({
                 >
                   <option value="quick_reply">{t("Resposta rápida")}</option>
                   <option value="url">{t("Abrir link")}</option>
-                  {/* NÃO usar t("Ligar") aqui: essa chave já existe no dicionário
-                      traduzida como "Activar" (o toggle de automações em
-                      RulesTab.tsx) — mesma palavra fonte, sentido diferente
-                      ("Llamar", não "Activar"). Texto puro evita a tradução errada. */}
-                  <option value="phone_number">Ligar</option>
+                  <option value="phone_number">{t("Chamar")}</option>
                 </select>
                 <input
                   value={b.texto}

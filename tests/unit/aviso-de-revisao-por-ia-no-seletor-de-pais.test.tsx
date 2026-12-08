@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * A TELA DIZ QUE A REVISÃO DE PORTUGAL FOI FEITA POR IA (doc 88).
  *
@@ -44,9 +45,9 @@ describe("aviso de revisão por IA no seletor de país", () => {
     const aviso = screen.getByTestId("aviso-revisao-por-ia");
     expect(aviso.getAttribute("role")).toBe("note");
     const texto = aviso.textContent ?? "";
-    expect(texto).toContain("revisão feita por IA, sem advogado em Portugal");
-    expect(texto).toContain("recusado como NIF inválido");
-    expect(texto).toContain("em regra, exigem consentimento prévio (Lei 41/2004, art. 13.º-A)");
+    expect(texto).toContain("tinjauan yang dilakukan AI, tanpa pengacara di Portugal");
+    expect(texto).toContain("ditolak sebagai NIF tidak valid");
+    expect(texto).toContain("umumnya memerlukan persetujuan sebelumnya (Lei 41/2004, pasal 13.º-A)");
   });
 
   it("Brasil (escrito ou vazio): nenhum aviso", () => {
@@ -61,6 +62,6 @@ describe("aviso de revisão por IA no seletor de país", () => {
 
   it("em espanhol o aviso sai traduzido", () => {
     tela("PT", "es");
-    expect(screen.getByTestId("aviso-revisao-por-ia").textContent).toContain("revisión hecha por IA");
+    expect(screen.getByTestId("aviso-revisao-por-ia").textContent).toContain(textoEmIndonesio("revisión hecha por IA"));
   });
 });

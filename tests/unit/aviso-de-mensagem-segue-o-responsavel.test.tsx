@@ -125,7 +125,7 @@ describe("aviso de mensagem nova — o que a bandeja do sistema mostra", () => {
     servidor(() => resposta(true, { data: { avisar: true, conteudo: "oculto" } }));
     await entrega();
     await waitFor(() => expect(emitNotification).toHaveBeenCalled());
-    expect(vi.mocked(emitNotification).mock.calls.at(-1)![0]).toMatchObject({ title: "Novo aviso", body: "" });
+    expect(vi.mocked(emitNotification).mock.calls.at(-1)![0]).toMatchObject({ title: "Peringatan baru", body: "" });
     expect(vi.mocked(emitNotification).mock.calls.at(-1)![0].icon).toBeUndefined();
     expect(toastFalso.mock.calls.at(-1)![0]).toBe("Maria Souza");
   });
@@ -134,14 +134,14 @@ describe("aviso de mensagem nova — o que a bandeja do sistema mostra", () => {
     servidor(() => resposta(true, { data: { avisar: true, conteudo: "nome" } }));
     await entrega();
     await waitFor(() => expect(emitNotification).toHaveBeenCalled());
-    expect(vi.mocked(emitNotification).mock.calls.at(-1)![0]).toMatchObject({ title: "Maria Souza", body: "Nova mensagem" });
+    expect(vi.mocked(emitNotification).mock.calls.at(-1)![0]).toMatchObject({ title: "Maria Souza", body: "Pesan baru" });
   });
 
   it("conteudo=nome_e_previa → a bandeja mostra o texto", async () => {
     servidor(() => resposta(true, { data: { avisar: true, conteudo: "nome_e_previa" } }));
     await entrega();
     await waitFor(() => expect(emitNotification).toHaveBeenCalled());
-    expect(vi.mocked(emitNotification).mock.calls.at(-1)![0]).toMatchObject({ title: "Maria Souza", body: "oi" });
+    expect(vi.mocked(emitNotification).mock.calls.at(-1)![0]).toMatchObject({ title: "Maria Souza", body: "hai" });
   });
 
   it.each([
@@ -152,6 +152,6 @@ describe("aviso de mensagem nova — o que a bandeja do sistema mostra", () => {
     servidor(veredito);
     await entrega();
     await waitFor(() => expect(emitNotification).toHaveBeenCalled());
-    expect(vi.mocked(emitNotification).mock.calls.at(-1)![0]).toMatchObject({ title: "Novo aviso", body: "" });
+    expect(vi.mocked(emitNotification).mock.calls.at(-1)![0]).toMatchObject({ title: "Peringatan baru", body: "" });
   });
 });

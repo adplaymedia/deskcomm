@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * TenantOverview — o cartão que o admin de plataforma lê sobre um tenant.
  *
@@ -87,7 +88,7 @@ function badgeNuvemshop(status: string | null): HTMLElement {
       integrations={{ nuvemshop_status: status, nuvemshop_connected_at: null }}
     />,
   );
-  const badge = within(container).getByText("Nuvemshop").nextElementSibling
+  const badge = within(container).getByText(textoEmIndonesio("Nuvemshop")).nextElementSibling
     ?.firstElementChild;
   if (!(badge instanceof HTMLElement)) {
     throw new Error("a linha 'Nuvemshop' não renderizou um badge");
@@ -105,14 +106,14 @@ function classeDaVariante(
 describe("TenantOverview — status da Nuvemshop", () => {
   it("integração saudável lê 'Conectado', não a string do banco", () => {
     const badge = badgeNuvemshop("healthy");
-    expect(badge).toHaveTextContent("Conectado");
+    expect(badge).toHaveTextContent(textoEmIndonesio("Terhubung"));
     expect(badge.textContent).not.toContain("healthy");
     expect(badge.className).toBe(classeDaVariante("success"));
   });
 
   it("token vencido é erro visível, o ramo que era inalcançável", () => {
     const badge = badgeNuvemshop("token_expired");
-    expect(badge).toHaveTextContent("Token expirado");
+    expect(badge).toHaveTextContent(textoEmIndonesio("Token kedaluwarsa"));
     expect(badge.className).toBe(classeDaVariante("error"));
     // Antes do conserto, TODO status conhecido caía no ramo final e saía com
     // cara de alerta genérico.
@@ -121,7 +122,7 @@ describe("TenantOverview — status da Nuvemshop", () => {
 
   it("tenant sem integração diz 'Não integrado' em tom neutro", () => {
     const badge = badgeNuvemshop(null);
-    expect(badge).toHaveTextContent("Não integrado");
+    expect(badge).toHaveTextContent(textoEmIndonesio("Tidak terintegrasi"));
     expect(badge.className).toBe(classeDaVariante("neutral"));
   });
 
@@ -150,7 +151,7 @@ describe("TenantOverview — status da Nuvemshop", () => {
     // inalcançável para qualquer valor real — quem garante isso é o teste de
     // cobertura acima. O que ele não pode é ler como "tudo certo".
     const badge = badgeNuvemshop("quota_exceeded");
-    expect(badge).toHaveTextContent("quota_exceeded");
+    expect(badge).toHaveTextContent(textoEmIndonesio("quota_exceeded"));
     expect(STATUS_NO_BANCO).not.toContain("quota_exceeded");
     expect(badge.className).not.toBe(classeDaVariante("success"));
   });

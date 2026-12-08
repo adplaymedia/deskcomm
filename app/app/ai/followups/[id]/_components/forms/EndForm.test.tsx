@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * Os três `<SelectItem>` do nó final deixaram de ser literais e passaram a sair
  * de `opcoes(RESULTADOS_DO_FIM)`. Uma varredura de texto no arquivo não enxerga
@@ -76,12 +77,12 @@ describe("EndForm — seletor de resultado", () => {
       />,
     );
 
-    await user.click(screen.getByRole("combobox", { name: "Resultado" }));
+    await user.click(screen.getByRole("combobox", { name: textoEmIndonesio("Hasil") }));
 
     const itens = await screen.findAllByRole("option");
-    expect(itens.map((i) => i.textContent)).toEqual(["Convertido", "Esgotado", "Personalizado"]);
+    expect(itens.map((i) => i.textContent)).toEqual(["Terkonversi", "Habis", "Kustom"]);
 
-    await user.click(screen.getByRole("option", { name: "Convertido" }));
+    await user.click(screen.getByRole("option", { name: textoEmIndonesio("Terkonversi") }));
 
     // O rótulo é português; o que desce para o grafo continua sendo o wire.
     expect(gravados).toEqual([{ outcome: "converted" }]);
@@ -101,18 +102,18 @@ describe("EndForm — encadear o próximo fluxo de atendimento", () => {
       />,
     );
 
-    await user.click(screen.getByRole("combobox", { name: "Ao concluir, o que fazer" }));
+    await user.click(screen.getByRole("combobox", { name: textoEmIndonesio("Jika sudah selesai, apa yang harus dilakukan") }));
     await user.click(
-      await screen.findByRole("option", { name: "Iniciar outro fluxo de atendimento" }),
+      await screen.findByRole("option", { name: textoEmIndonesio("Mulai alur layanan lain") }),
     );
 
-    await user.click(screen.getByRole("combobox", { name: "Próximo fluxo" }));
+    await user.click(screen.getByRole("combobox", { name: textoEmIndonesio("Alur berikutnya") }));
     const fluxos = await screen.findAllByRole("option");
     // O rascunho não aparece (só fluxo ativo encadeia), nem o próprio roteiro
     // (o motor ignoraria calado — prova prática do #1130, J5).
-    expect(fluxos.map((f) => f.textContent)).toEqual(["Escolha um fluxo", "Financiamento"]);
+    expect(fluxos.map((f) => f.textContent)).toEqual(["Pilih alur", "Financiamento"]);
 
-    await user.click(screen.getByRole("option", { name: "Financiamento" }));
+    await user.click(screen.getByRole("option", { name: textoEmIndonesio("Financiamento") }));
     expect(gravados.at(-1)).toEqual({
       outcome: "converted",
       ao_finalizar: { tipo: "proximo_fluxo", fluxo: "flow-b" },
@@ -123,14 +124,14 @@ describe("EndForm — encadear o próximo fluxo de atendimento", () => {
 describe("EndForm por superfície (PR 3 do port do #1130)", () => {
   it("no FOLLOW-UP não há 'Ao concluir' (não existe para o relógio)", () => {
     render(<EndForm config={{ outcome: "converted" }} onChange={() => {}} />);
-    expect(screen.getByRole("combobox", { name: "Resultado" })).toBeTruthy();
-    expect(screen.queryByRole("combobox", { name: "Ao concluir, o que fazer" })).toBeNull();
+    expect(screen.getByRole("combobox", { name: textoEmIndonesio("Hasil") })).toBeTruthy();
+    expect(screen.queryByRole("combobox", { name: textoEmIndonesio("Jika sudah selesai, apa yang harus dilakukan") })).toBeNull();
   });
 
   it("no ROTEIRO não há 'Resultado' — o desfecho é do motor", () => {
     render(<EndForm config={{ outcome: "converted" }} onChange={() => {}} surface="atendimento" />);
-    expect(screen.queryByRole("combobox", { name: "Resultado" })).toBeNull();
-    expect(screen.getByRole("combobox", { name: "Ao concluir, o que fazer" })).toBeTruthy();
+    expect(screen.queryByRole("combobox", { name: textoEmIndonesio("Hasil") })).toBeNull();
+    expect(screen.getByRole("combobox", { name: textoEmIndonesio("Jika sudah selesai, apa yang harus dilakukan") })).toBeTruthy();
   });
 
   it("não oferece encadear no próprio roteiro", { timeout: TETO_MS }, async () => {
@@ -143,9 +144,9 @@ describe("EndForm por superfície (PR 3 do port do #1130)", () => {
         flowId="flow-b"
       />,
     );
-    await user.click(screen.getByRole("combobox", { name: "Próximo fluxo" }));
+    await user.click(screen.getByRole("combobox", { name: textoEmIndonesio("Alur berikutnya") }));
     const fluxos = await screen.findAllByRole("option");
-    expect(fluxos.map((f) => f.textContent)).toEqual(["Escolha um fluxo"]);
+    expect(fluxos.map((f) => f.textContent)).toEqual(["Pilih alur"]);
   });
 });
 

@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
@@ -13,13 +14,13 @@ describe("ImageMedia", () => {
 
   it("desabilita o botão até a imagem carregar", () => {
     render(<ImageMedia messageId="m1" alt="Imagem recebida" />);
-    const btn = screen.getByRole("button", { name: /ampliar imagem/i });
+    const btn = screen.getByRole("button", { name: new RegExp("Perbesar gambar", "i") });
     expect(btn).toBeDisabled();
   });
 
   it("habilita o botão após a imagem carregar", () => {
     render(<ImageMedia messageId="m1" alt="Imagem recebida" />);
-    const btn = screen.getByRole("button", { name: /ampliar imagem/i });
+    const btn = screen.getByRole("button", { name: new RegExp("Perbesar gambar", "i") });
     fireEvent.load(screen.getByAltText("Imagem recebida"));
     expect(btn).not.toBeDisabled();
   });
@@ -27,14 +28,14 @@ describe("ImageMedia", () => {
   it("abre o lightbox ao clicar depois que carrega", () => {
     render(<ImageMedia messageId="m1" alt="Imagem recebida" />);
     fireEvent.load(screen.getByAltText("Imagem recebida"));
-    fireEvent.click(screen.getByRole("button", { name: /ampliar imagem/i }));
+    fireEvent.click(screen.getByRole("button", { name: new RegExp("Perbesar gambar", "i") }));
     expect(screen.getByRole("dialog")).toBeInTheDocument();
   });
 
   it("mostra fallback quando a imagem falha", () => {
     render(<ImageMedia messageId="m1" alt="Imagem recebida" />);
     fireEvent.error(screen.getByAltText("Imagem recebida"));
-    expect(screen.getByText("Mídia indisponível")).toBeInTheDocument();
+    expect(screen.getByText(textoEmIndonesio("Media tidak tersedia"))).toBeInTheDocument();
   });
 });
 
@@ -59,13 +60,13 @@ describe("StickerMedia", () => {
 
   it("renderiza a figurinha sem moldura de bolha", () => {
     render(<StickerMedia messageId="m2" />);
-    const img = screen.getByAltText("Figurinha");
+    const img = screen.getByAltText("Stiker");
     expect(img).toHaveAttribute("src", "/api/v1/messages/m2/media");
   });
 
   it("remove skeleton após carregar", () => {
     render(<StickerMedia messageId="m2" />);
-    const img = screen.getByAltText("Figurinha");
+    const img = screen.getByAltText("Stiker");
     fireEvent.load(img);
     // `[data-esqueleto]`, e não `.animate-pulse`.
     //
@@ -85,10 +86,10 @@ describe("StickerMedia", () => {
 
   it("mostra caixa estável no erro (h-40 w-40)", () => {
     render(<StickerMedia messageId="m2" />);
-    const img = screen.getByAltText("Figurinha");
+    const img = screen.getByAltText("Stiker");
     fireEvent.error(img);
     const stableBox = document.querySelector(".h-40.w-40");
     expect(stableBox).toBeInTheDocument();
-    expect(screen.getByText("Mídia indisponível")).toBeInTheDocument();
+    expect(screen.getByText(textoEmIndonesio("Media tidak tersedia"))).toBeInTheDocument();
   });
 });

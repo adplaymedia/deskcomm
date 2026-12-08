@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * O SELETOR DE ETIQUETA NÃO PODE SUMIR DEBAIXO DO MENU ABERTO.
  *
@@ -68,7 +69,10 @@ const GATILHO = "Filtrar por tag";
  * (e a tradução no dicionário).
  */
 const gatilho = (comMenuAberto = false) =>
-  screen.queryByRole("button", { name: GATILHO, ...(comMenuAberto ? { hidden: true } : {}) });
+  screen.queryByRole("button", {
+    name: textoEmIndonesio(GATILHO),
+    ...(comMenuAberto ? { hidden: true } : {}),
+  });
 
 beforeEach(() => {
   // Radix Select em jsdom: o gatilho usa captura de ponteiro e o conteúdo rola
@@ -90,7 +94,7 @@ async function abreOMenu() {
   // vermelho que não ensina nada.
   const user = userEvent.setup({ delay: null });
   const tela = render(<InboxFilters value={VALUE} onChange={() => {}} />);
-  await user.click(screen.getByRole("button", { name: GATILHO }));
+  await user.click(screen.getByRole("button", { name: textoEmIndonesio(GATILHO) }));
   expect(screen.getByRole("menuitemcheckbox", { name: /vip/ })).toBeInTheDocument();
   expect(screen.getByRole("menuitemcheckbox", { name: /retorno/ })).toBeInTheDocument();
   return tela;
@@ -161,9 +165,7 @@ describe("não-regressão: o que a condicional protegia", () => {
     // forma de ser desfeita — o pior dos dois: filtro ativo sem como tirá-lo.
     tagsRef.current = ["retorno"];
     tagsDoContatoRef.current = [];
-    render(
-      <InboxFilters value={{ ...VALUE, tag: ["retorno", "apagada"] }} onChange={() => {}} />,
-    );
+    render(<InboxFilters value={{ ...VALUE, tag: ["retorno", "apagada"] }} onChange={() => {}} />);
     expect(gatilho()).toBeInTheDocument();
   });
 });
@@ -177,10 +179,10 @@ describe("o modo E/OU marca só o modo ativo (#1274)", () => {
     render(
       <InboxFilters value={{ ...VALUE, tag: ["vip", "retorno"], tagMode }} onChange={() => {}} />,
     );
-    await user.click(screen.getByRole("button", { name: GATILHO }));
+    await user.click(screen.getByRole("button", { name: textoEmIndonesio(GATILHO) }));
     return {
-      e: screen.getByRole("menuitemradio", { name: "Todas (E)" }),
-      ou: screen.getByRole("menuitemradio", { name: "Qualquer uma (OU)" }),
+      e: screen.getByRole("menuitemradio", { name: textoEmIndonesio("Semua (DAN)") }),
+      ou: screen.getByRole("menuitemradio", { name: textoEmIndonesio("Salah satu (ATAU)") }),
     };
   }
 

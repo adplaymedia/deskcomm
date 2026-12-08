@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
@@ -36,7 +37,7 @@ describe("EdgeConfigPanel — excluir aresta", () => {
     );
 
     const botao = screen.getByTestId("delete-edge");
-    expect(botao).toHaveTextContent("Excluir aresta");
+    expect(botao).toHaveTextContent(textoEmIndonesio("Hapus penghubung"));
     await userEvent.setup({ delay: null }).click(botao);
     expect(onDelete).toHaveBeenCalledOnce();
   });

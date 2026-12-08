@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -103,32 +104,32 @@ describe("ContactsTable — atalho de edição na linha (issue #2715)", () => {
     const botoes = within(linhaDoContato()).getAllByRole("button");
     const rotulos = botoes.map((b) => b.getAttribute("aria-label"));
     expect(rotulos).toHaveLength(3);
-    expect(rotulos[0]).toMatch(/conversa/i);
-    expect(rotulos[1]).toBe("Editar contato Web Speed");
-    expect(rotulos[2]).toBe("Excluir contato Web Speed");
+    expect(rotulos[0]).toMatch(/percakapan/i);
+    expect(rotulos[1]).toBe("Edit kontak Web Speed");
+    expect(rotulos[2]).toBe("Hapus kontak Web Speed");
   });
 
   it("abre o EditContactDialog pré-preenchido com a linha", async () => {
     const user = userEvent.setup();
     renderTabela();
-    await user.click(screen.getByRole("button", { name: "Editar contato Web Speed" }));
+    await user.click(screen.getByRole("button", { name: textoEmIndonesio("Editar contato Web Speed") }));
     // O mesmo diálogo da ficha: título e campo de nome já com o valor da linha.
-    expect(await screen.findByText("Editar contato")).toBeInTheDocument();
+    expect(await screen.findByText(textoEmIndonesio("Edit kontak"))).toBeInTheDocument();
     expect(screen.getByDisplayValue("Web Speed")).toBeInTheDocument();
   });
 
   it("fechar zera o state e o lápis reabre de novo", async () => {
     const user = userEvent.setup();
     renderTabela();
-    const botaoEditar = () => screen.getByRole("button", { name: "Editar contato Web Speed" });
+    const botaoEditar = () => screen.getByRole("button", { name: textoEmIndonesio("Editar contato Web Speed") });
     await user.click(botaoEditar());
-    await screen.findByText("Editar contato");
+    await screen.findByText(textoEmIndonesio("Edit kontak"));
     await user.keyboard("{Escape}");
     await waitFor(() =>
-      expect(screen.queryByText("Editar contato")).not.toBeInTheDocument(),
+      expect(screen.queryByText(textoEmIndonesio("Edit kontak"))).not.toBeInTheDocument(),
     );
     await user.click(botaoEditar());
-    expect(await screen.findByText("Editar contato")).toBeInTheDocument();
+    expect(await screen.findByText(textoEmIndonesio("Edit kontak"))).toBeInTheDocument();
   });
 
   it("contato anonimizado não ganha o lápis, como na ficha; a linha comum segue tendo", () => {
@@ -142,9 +143,9 @@ describe("ContactsTable — atalho de edição na linha (issue #2715)", () => {
     };
     renderTabela([contato, anonimizado]);
     const linhaAnon = screen.getByText("Cliente Anonimizado #7").closest("tr") as HTMLElement;
-    expect(within(linhaAnon).queryByRole("button", { name: /Editar contato/ })).toBeNull();
+    expect(within(linhaAnon).queryByRole("button", { name: new RegExp("Edit kontak", "") })).toBeNull();
     expect(
-      within(linhaDoContato()).getByRole("button", { name: "Editar contato Web Speed" }),
+      within(linhaDoContato()).getByRole("button", { name: textoEmIndonesio("Editar contato Web Speed") }),
     ).toBeInTheDocument();
   });
 });
@@ -209,7 +210,7 @@ describe("ContactsTable — seleção múltipla (#2484, F3)", () => {
       onAlternarSelecao: vi.fn(),
       onSelecionarTodosVisiveis: vi.fn(),
     });
-    expect(screen.getByRole("checkbox", { name: "Selecionar contato Web Speed" })).toBeInTheDocument();
+    expect(screen.getByRole("checkbox", { name: textoEmIndonesio("Selecionar contato Web Speed") })).toBeInTheDocument();
   });
 
   it("a borda da caixa DESMARCADA passa 3:1 contra a linha nos dois temas (WCAG 1.4.11)", () => {

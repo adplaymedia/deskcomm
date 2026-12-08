@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * CATRACA: o RÓTULO do detalhe da captação quebra DENTRO da própria célula.
  *
@@ -113,7 +114,7 @@ function abrir(fields: Record<string, unknown>) {
 
 /** O `<dt>` do rótulo — e a guarda de vacuidade que o nomeia. */
 function dtDoRotulo(rotulo: string): HTMLElement {
-  const el = screen.getByText(rotulo);
+  const el = screen.getByText(textoEmIndonesio(rotulo));
   expect(el.tagName, `o rótulo "${rotulo}" não é um <dt> (achei <${el.tagName.toLowerCase()}>)`).toBe(
     "DT",
   );

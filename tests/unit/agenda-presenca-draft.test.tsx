@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
@@ -48,16 +49,14 @@ function open(locale = "pt-BR") {
       </QueryClientProvider>
     </IdiomaProvider>,
   );
-  return screen.findByLabelText(
-    locale === "es" ? "Motivo de cancelación" : "Motivo do cancelamento",
-  );
+  return screen.findByLabelText(locale === "es" ? "Motivo de cancelación" : "Alasan pembatalan");
 }
 it.each([
   {
     locale: "pt-BR",
     time_zone: "America/Sao_Paulo",
-    interval: "29 de ago. de 2026, 23:30 – 30 de ago. de 2026, 00:30",
-    recorded: "Presença registrada pela equipe: 30 de ago. de 2026, 01:45",
+    interval: "29 Agu 2026, 23.30 – 30 Agu 2026, 00.30",
+    recorded: "Kehadiran dicatat oleh tim: 30 Agu 2026, 01.45",
   },
   {
     locale: "es",
@@ -68,8 +67,8 @@ it.each([
   {
     locale: "pt-BR",
     time_zone: "Asia/Tokyo",
-    interval: "30 de ago. de 2026 11:30 – 12:30",
-    recorded: "Presença registrada pela equipe: 30 de ago. de 2026, 13:45",
+    interval: "30 Agu 2026 11.30–12.30",
+    recorded: "Kehadiran dicatat oleh tim: 30 Agu 2026, 13.45",
   },
 ])(
   "datas em $locale usam $time_zone, inclusive o dia final e o registro",
@@ -97,12 +96,18 @@ it("polling atualiza dados mas bloqueia rascunho iniciado na revisão anterior",
   const reason = await open();
   fireEvent.change(reason, { target: { value: "Não poderei atender" } });
   act(() => client.setQueryData(["agenda", "detalhe", "appointment"], { ...initial, revision: 2 }));
-  expect((await screen.findByRole("alert")).textContent).toContain("O compromisso mudou");
-  const cancel = screen.getByRole("button", { name: "Cancelar agendamento" }) as HTMLButtonElement;
+  expect((await screen.findByRole("alert")).textContent).toContain(
+    textoEmIndonesio("O compromisso mudou"),
+  );
+  const cancel = screen.getByRole("button", {
+    name: textoEmIndonesio("Batalkan janji temu"),
+  }) as HTMLButtonElement;
   expect(cancel.disabled).toBe(true);
   fireEvent.click(cancel);
   expect(api.delete).not.toHaveBeenCalled();
-  fireEvent.click(screen.getByRole("button", { name: "Descartar rascunho e revisar" }));
+  fireEvent.click(
+    screen.getByRole("button", { name: textoEmIndonesio("Buang draf dan tinjau ulang") }),
+  );
   expect((reason as HTMLInputElement).value).toBe("");
   fireEvent.change(reason, { target: { value: "Revisei os novos dados" } });
   fireEvent.click(cancel);
@@ -119,7 +124,7 @@ it("CAS recusado mantém decisão bloqueada após refetch até revisão explíci
   fireEvent.change(reason, { target: { value: "Rascunho antigo" } });
   api.get.mockResolvedValue({ data: { ...initial, revision: 2 } });
   api.delete.mockRejectedValueOnce(new Error("revision_conflict"));
-  fireEvent.click(screen.getByRole("button", { name: "Cancelar agendamento" }));
+  fireEvent.click(screen.getByRole("button", { name: textoEmIndonesio("Batalkan janji temu") }));
   await screen.findByRole("alert");
   await waitFor(() =>
     expect(client.getQueryData(["agenda", "detalhe", "appointment"])).toMatchObject({
@@ -128,7 +133,11 @@ it("CAS recusado mantém decisão bloqueada após refetch até revisão explíci
   );
   expect((reason as HTMLInputElement).value).toBe("Rascunho antigo");
   expect(
-    (screen.getByRole("button", { name: "Cancelar agendamento" }) as HTMLButtonElement).disabled,
+    (
+      screen.getByRole("button", {
+        name: textoEmIndonesio("Batalkan janji temu"),
+      }) as HTMLButtonElement
+    ).disabled,
   ).toBe(true);
   expect(api.delete).toHaveBeenCalledOnce();
   expect(api.delete.mock.calls[0]?.[1]).toMatchObject({ revision: 1 });
@@ -149,7 +158,7 @@ it("resultado assíncrono sem mudança de revisão conserva intenção válida",
     }),
   );
   expect(screen.queryByRole("alert")).toBeNull();
-  fireEvent.click(screen.getByRole("button", { name: "Cancelar agendamento" }));
+  fireEvent.click(screen.getByRole("button", { name: textoEmIndonesio("Batalkan janji temu") }));
   await waitFor(() =>
     expect(api.delete.mock.calls[0]?.[1]).toMatchObject({ revision: 1, reason: "Decisão atual" }),
   );

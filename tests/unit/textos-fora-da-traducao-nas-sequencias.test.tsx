@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * TEXTOS QUE AS TELAS DE SEQUÊNCIA ESCREVIAM CRUS, FORA DE t().
  *
@@ -68,15 +69,15 @@ const FLUXO = {
 describe("criar fluxo", () => {
   it("em espanhol: « Nombre » e « Crear flujo »", () => {
     render(noIdioma("es", <NewFlowDialog open onOpenChange={() => {}} />));
-    expect(screen.getByLabelText("Nombre")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Crear flujo" })).toBeTruthy();
+    expect(screen.getByLabelText(textoEmIndonesio("Nombre"))).toBeTruthy();
+    expect(screen.getByRole("button", { name: textoEmIndonesio("Crear flujo") })).toBeTruthy();
   });
 
   it("em português, como antes", () => {
     render(noIdioma("pt-BR", <NewFlowDialog open onOpenChange={() => {}} />));
-    expect(screen.getByLabelText("Nome")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Cancelar" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Criar fluxo" })).toBeTruthy();
+    expect(screen.getByLabelText(textoEmIndonesio("Nama"))).toBeTruthy();
+    expect(screen.getByRole("button", { name: textoEmIndonesio("Batal") })).toBeTruthy();
+    expect(screen.getByRole("button", { name: textoEmIndonesio("Buat alur") })).toBeTruthy();
   });
 });
 
@@ -86,11 +87,11 @@ describe("excluir fluxo", () => {
     ["pt-BR", "Excluir “Recuperar carrito”?", "Excluir"],
   ] as const)("em %s: o título com o nome e o botão", async (idioma, titulo, botao) => {
     render(noIdioma(idioma, <DeleteFollowupFlowButton flowId={FLUXO.id} flowName={FLUXO.name} />));
-    await userEvent.setup({ delay: null }).click(screen.getByRole("button", { name: botao }));
+    await userEvent.setup({ delay: null }).click(screen.getByRole("button", { name: textoEmIndonesio(botao) }));
     const dialogo = screen.getByRole("alertdialog");
-    expect(dialogo.textContent).toContain(titulo);
+    expect(dialogo.textContent).toContain(textoEmIndonesio(titulo));
     // Com o diálogo aberto, o gatilho sai da árvore de acessibilidade: o botão achado é o de confirmar.
-    expect(within(dialogo).getByRole("button", { name: botao })).toBeTruthy();
+    expect(within(dialogo).getByRole("button", { name: textoEmIndonesio(botao) })).toBeTruthy();
   });
 });
 
@@ -99,7 +100,7 @@ describe("o cartão da lista", () => {
     h.lista = [FLUXO];
     const { container } = render(noIdioma("es", <FlowsList initialData={[FLUXO]} canWrite />));
     const tela = textoDaTela(container);
-    expect(screen.getByText("Transferencia")).toBeTruthy();
+    expect(screen.getByText(textoEmIndonesio("Transferencia"))).toBeTruthy();
     expect(tela).toMatch(/Actualizado el/);
     expect(tela).toContain("Pausar");
     expect(tela).not.toMatch(/\bpause\b/);
@@ -110,9 +111,9 @@ describe("o cartão da lista", () => {
     h.lista = [FLUXO];
     const { container } = render(noIdioma("pt-BR", <FlowsList initialData={[FLUXO]} canWrite />));
     const tela = textoDaTela(container);
-    expect(tela).toContain("Handoff");
-    expect(tela).toMatch(/Atualizado em/);
-    expect(tela).toContain("Pausar");
+    expect(tela).toContain("Alih ke manusia");
+    expect(tela).toMatch(/Diperbarui pada/);
+    expect(tela).toContain("Jeda");
     expect(tela).not.toMatch(/\bpause\b/);
   });
 });
@@ -123,12 +124,12 @@ describe("os modelos prontos", () => {
     const tela = textoDaTela(document.body);
     expect(tela).toMatch(/da seguimiento durante \d+ días/);
     expect(tela).not.toMatch(/\d+ dias(?!\p{L})/u);
-    expect(screen.getAllByText("Examen").length).toBeGreaterThan(0);
+    expect(screen.getAllByText(textoEmIndonesio("Examen")).length).toBeGreaterThan(0);
   });
 
   it("em português, como antes: « acompanha por 12 dias »", () => {
     render(noIdioma("pt-BR", <ModelosDialog open onOpenChange={() => {}} nomesExistentes={[]} />));
-    expect(textoDaTela(document.body)).toMatch(/acompanha por \d+ dias/);
+    expect(textoDaTela(document.body)).toMatch(/follow-up selama \d+ hari/);
   });
 });
 

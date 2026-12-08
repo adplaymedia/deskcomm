@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 import { render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { describe, expect, it, vi } from "vitest";
@@ -55,11 +56,11 @@ describe("CaseList", () => {
 
     render(wrap(<CaseList />));
 
-    expect(screen.getByText("Cliente pede desconto acima do permitido")).toBeInTheDocument();
-    expect(screen.getByText("Aguardando você")).toBeInTheDocument();
-    expect(screen.getByText("Aguardando o cliente")).toBeInTheDocument();
-    expect(screen.queryByText("awaiting_human")).not.toBeInTheDocument();
-    expect(screen.queryByText("awaiting_lead")).not.toBeInTheDocument();
+    expect(screen.getByText(textoEmIndonesio("Cliente pede desconto acima do permitido"))).toBeInTheDocument();
+    expect(screen.getByText(textoEmIndonesio("Menunggumu"))).toBeInTheDocument();
+    expect(screen.getByText(textoEmIndonesio("Menunggu pelanggan"))).toBeInTheDocument();
+    expect(screen.queryByText(textoEmIndonesio("awaiting_human"))).not.toBeInTheDocument();
+    expect(screen.queryByText(textoEmIndonesio("awaiting_lead"))).not.toBeInTheDocument();
   });
 
   it("estado vazio ensina o que é um caso", () => {
@@ -70,7 +71,7 @@ describe("CaseList", () => {
 
     render(wrap(<CaseList />));
 
-    expect(screen.getByText("Nenhum caso aberto")).toBeInTheDocument();
-    expect(screen.getByText(/quando a ia precisar de você/i)).toBeInTheDocument();
+    expect(screen.getByText(textoEmIndonesio("Tidak ada kasus terbuka"))).toBeInTheDocument();
+    expect(screen.getByText(new RegExp("Saat AI membutuhkan kamu, permintaannya muncul di sini\\.", "i"))).toBeInTheDocument();
   });
 });

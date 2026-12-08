@@ -1,3 +1,5 @@
+import { nomeEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * O painel lê duas rotas: a dos pontos (`/api/v1/ai/providers`) e a do Jev
  * (`/api/v1/ai/jev`). O cartão do ponto que o Jev atende precisa das duas —
@@ -51,9 +53,21 @@ function jev(ligado: boolean) {
       ondePegarAChave: "https://console.typesafe.ai/keys",
       prefixoDaChave: "apikey_…",
     },
-    chave: { existe: true, validada: true, credencial_id: "c1", rotulo: "Jev", erro_de_validacao: null },
-    config: { ligado, modo: "observacao", aceite: ligado ? { em: "2026-09-20T00:00:00Z", por: "u1" } : null },
-    tarefas: [{ id: "sentiment_classify", rotulo: "Medir o clima da conversa", oQueOJevFaz: "Percebe." }],
+    chave: {
+      existe: true,
+      validada: true,
+      credencial_id: "c1",
+      rotulo: "Jev",
+      erro_de_validacao: null,
+    },
+    config: {
+      ligado,
+      modo: "observacao",
+      aceite: ligado ? { em: "2026-09-20T00:00:00Z", por: "u1" } : null,
+    },
+    tarefas: [
+      { id: "sentiment_classify", rotulo: "Medir o clima da conversa", oQueOJevFaz: "Percebe." },
+    ],
     tem_ia_de_sempre: true,
     numeros: {
       dias: 7,
@@ -96,7 +110,9 @@ describe("PainelDeProvedores — o Jev no painel", () => {
     montar();
     const jevCartao = await screen.findByTestId("cartao-do-jev");
     const padrao = screen.getByTestId("cartao-do-padrao");
-    expect(padrao.compareDocumentPosition(jevCartao) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(
+      padrao.compareDocumentPosition(jevCartao) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
   });
 
   it("com o Jev ligado, o cartão do ponto diz quem decide", async () => {
@@ -104,13 +120,18 @@ describe("PainelDeProvedores — o Jev no painel", () => {
     await screen.findByTestId("cartao-do-jev");
     fireEvent.click(screen.getByTestId("avancado-entender"));
     expect(screen.getByTestId("jev-no-ponto-sentiment_classify")).toHaveTextContent(
-      "O Jev observa; o modelo abaixo ainda decide.",
+      textoEmIndonesio("Jev mengamati; model di bawah ini masih memutuskan."),
     );
   });
 
   it("a manipulação decidindo: o cartão do ponto diz que o Jev SOMA, e não que o modelo virou reserva", async () => {
     const ponto = PROVEDORES.pontos[0]!;
-    const jailbreak = { ...ponto, id: "jailbreak_detect", rotulo: "Barrar tentativa de manipulação", papel: "proteger" };
+    const jailbreak = {
+      ...ponto,
+      id: "jailbreak_detect",
+      rotulo: "Barrar tentativa de manipulação",
+      papel: "proteger",
+    };
     vi.stubGlobal(
       "fetch",
       vi.fn(async (url: string) => {
@@ -119,7 +140,14 @@ describe("PainelDeProvedores — o Jev no painel", () => {
             ? {
                 ...jev(true),
                 por_tarefa: [
-                  { id: "manipulacao", ponto: "jailbreak_detect", rotulo: "x", oQueFaz: "x", estado: "decidindo", novo: false },
+                  {
+                    id: "manipulacao",
+                    ponto: "jailbreak_detect",
+                    rotulo: "x",
+                    oQueFaz: "x",
+                    estado: "decidindo",
+                    novo: false,
+                  },
                 ],
               }
             : { ...PROVEDORES, pontos: [jailbreak] };
@@ -130,13 +158,20 @@ describe("PainelDeProvedores — o Jev no painel", () => {
     await screen.findByTestId("cartao-do-jev");
     fireEvent.click(screen.getByTestId("avancado-proteger"));
     expect(screen.getByTestId("jev-no-ponto-jailbreak_detect")).toHaveTextContent(
-      "O modelo abaixo decide; o Jev soma o sinal dele, sem nunca apagar o do modelo.",
+      textoEmIndonesio(
+        "Model di bawah ini memutuskan; Jev menambahkan sinyalnya, tanpa pernah menghapus sinyal model.",
+      ),
     );
   });
 
   it("o roteador decidindo: o modelo do ponto segue chamado a cada mensagem, e não 'o Jev mede primeiro'", async () => {
     const ponto = PROVEDORES.pontos[0]!;
-    const roteador = { ...ponto, id: "intent_router", rotulo: "Escolher qual agente atende", papel: "entender" };
+    const roteador = {
+      ...ponto,
+      id: "intent_router",
+      rotulo: "Escolher qual agente atende",
+      papel: "entender",
+    };
     vi.stubGlobal(
       "fetch",
       vi.fn(async (url: string) => {
@@ -145,7 +180,14 @@ describe("PainelDeProvedores — o Jev no painel", () => {
             ? {
                 ...jev(true),
                 por_tarefa: [
-                  { id: "roteador", ponto: "intent_router", rotulo: "x", oQueFaz: "x", estado: "decidindo", novo: false },
+                  {
+                    id: "roteador",
+                    ponto: "intent_router",
+                    rotulo: "x",
+                    oQueFaz: "x",
+                    estado: "decidindo",
+                    novo: false,
+                  },
                 ],
               }
             : { ...PROVEDORES, pontos: [roteador] };
@@ -156,8 +198,10 @@ describe("PainelDeProvedores — o Jev no painel", () => {
     await screen.findByTestId("cartao-do-jev");
     fireEvent.click(screen.getByTestId("avancado-entender"));
     const linha = screen.getByTestId("jev-no-ponto-intent_router");
-    expect(linha).not.toHaveTextContent(/mede primeiro/);
-    expect(linha).toHaveTextContent("o modelo abaixo continua sendo chamado a cada mensagem");
+    expect(linha).not.toHaveTextContent(nomeEmIndonesio(/mede primeiro/));
+    expect(linha).toHaveTextContent(
+      textoEmIndonesio("o modelo abaixo continua sendo chamado a cada mensagem"),
+    );
   });
 
   it("com o Jev desligado, o cartão do ponto não fala dele", async () => {

@@ -23,9 +23,19 @@ import type { Role } from "@/lib/auth/types";
  */
 
 vi.mock("@/components/inbox/TarefasDaDemanda", () => ({
-  TarefasDaDemanda: ({ demandaId, podeEditar }: { demandaId: string | null; podeEditar: boolean }) =>
+  TarefasDaDemanda: ({
+    demandaId,
+    podeEditar,
+  }: {
+    demandaId: string | null;
+    podeEditar: boolean;
+  }) =>
     demandaId ? (
-      <div data-testid="duble-tarefas" data-demanda={demandaId} data-pode-editar={String(podeEditar)} />
+      <div
+        data-testid="duble-tarefas"
+        data-demanda={demandaId}
+        data-pode-editar={String(podeEditar)}
+      />
     ) : null,
 }));
 
@@ -124,7 +134,7 @@ describe("painel do inbox — a seção de tarefas da demanda (#2842)", () => {
     renderPainel();
 
     const demandas = await screen.findByTestId("inbox-demandas");
-    await waitFor(() => expect(demandas.textContent).toMatch(/nenhuma demanda aberta/i));
+    await waitFor(() => expect(demandas.textContent).toMatch(/tidak ada kasus terbuka/i));
     expect(screen.queryByTestId("duble-tarefas")).toBeNull();
   });
 

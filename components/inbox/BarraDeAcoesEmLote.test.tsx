@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * A barra de ações do lote da Inbox (#2484, fatia F1).
  *
@@ -59,7 +60,7 @@ describe("BarraDeAcoesEmLote", () => {
     render(<BarraDeAcoesEmLote quantidade={3} pendente={false} {...h} />);
 
     expect(screen.getByTestId("barra-de-acoes-em-lote")).toBeInTheDocument();
-    expect(screen.getByText("3 conversas selecionadas")).toBeInTheDocument();
+    expect(screen.getByText(textoEmIndonesio("3 conversas selecionadas"))).toBeInTheDocument();
 
     await user.click(screen.getByTestId("lote-fechar"));
     expect(h.onFechar).toHaveBeenCalledTimes(1);
@@ -73,7 +74,7 @@ describe("BarraDeAcoesEmLote", () => {
 
   it("com 1 selecionada, o texto é singular", () => {
     render(<BarraDeAcoesEmLote quantidade={1} pendente={false} {...mao()} />);
-    expect(screen.getByText("1 conversa selecionada")).toBeInTheDocument();
+    expect(screen.getByText(textoEmIndonesio("1 percakapan dipilih"))).toBeInTheDocument();
   });
 
   it("a contagem passa 4.5:1 sobre o fundo da barra nos dois temas", () => {
@@ -82,7 +83,7 @@ describe("BarraDeAcoesEmLote", () => {
     // 4.44:1 no escuro, em texto de 12px — abaixo dos 4,5:1 da WCAG 1.4.3.
     const barra = screen.getByTestId("barra-de-acoes-em-lote");
     const fundo = tokenDaClasse(barra.className, "bg");
-    const frente = tokenDaClasse(screen.getByText("3 conversas selecionadas").className, "text");
+    const frente = tokenDaClasse(screen.getByText(textoEmIndonesio("3 conversas selecionadas")).className, "text");
     for (const tema of ["claro", "escuro"] as const) {
       expect(
         contrasteNoTema(frente, fundo, tema),
@@ -96,15 +97,15 @@ describe("BarraDeAcoesEmLote", () => {
     const h = mao();
     render(<BarraDeAcoesEmLote quantidade={2} pendente={false} {...h} />);
 
-    await user.click(screen.getByRole("button", { name: "Mais ações" }));
+    await user.click(screen.getByRole("button", { name: textoEmIndonesio("Tindakan lain") }));
     await user.click(screen.getByTestId("lote-arquivar"));
     expect(h.onArquivar).toHaveBeenCalledTimes(1);
 
-    await user.click(screen.getByRole("button", { name: "Mais ações" }));
+    await user.click(screen.getByRole("button", { name: textoEmIndonesio("Tindakan lain") }));
     await user.click(screen.getByTestId("lote-pausar-ia"));
     expect(h.onPausarIa).toHaveBeenCalledTimes(1);
 
-    await user.click(screen.getByRole("button", { name: "Mais ações" }));
+    await user.click(screen.getByRole("button", { name: textoEmIndonesio("Tindakan lain") }));
     await user.click(screen.getByTestId("lote-devolver-ao-automatico"));
     expect(h.onDevolverAoAutomatico).toHaveBeenCalledTimes(1);
   });
@@ -114,7 +115,7 @@ describe("BarraDeAcoesEmLote", () => {
     const h = mao();
     render(<BarraDeAcoesEmLote quantidade={2} pendente={false} {...h} />);
 
-    await user.click(screen.getByRole("button", { name: "Mais ações" }));
+    await user.click(screen.getByRole("button", { name: textoEmIndonesio("Tindakan lain") }));
     await user.click(screen.getByTestId("lote-transferir"));
 
     // Sem destino, o confirmar fica desligado: transferir "para ninguém" não
@@ -127,10 +128,10 @@ describe("BarraDeAcoesEmLote", () => {
     const gatilho = screen.getByRole("combobox");
     gatilho.focus();
     fireEvent.keyDown(gatilho, { key: "Enter" });
-    fireEvent.click(screen.getByRole("option", { name: "Bruno" }));
+    fireEvent.click(screen.getByRole("option", { name: textoEmIndonesio("Bruno") }));
     expect(confirmar).toBeEnabled();
 
-    await user.type(screen.getByLabelText("Motivo (opcional)"), "plantão");
+    await user.type(screen.getByLabelText(textoEmIndonesio("Alasan (opsional)")), "plantão");
     await user.click(confirmar);
 
     expect(h.onTransferir).toHaveBeenCalledWith(DESTINO, "plantão");

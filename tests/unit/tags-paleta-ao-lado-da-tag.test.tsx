@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * A PALETA AO LADO DA TAG QUE JÁ ESTÁ NO REGISTRO (issue #2771, fatia 2).
  *
@@ -100,9 +101,9 @@ describe("paleta ao lado da tag presente (#2771)", () => {
     montar(<ContactTagsEditor entityId="c-1" orgId="org-1" tags={["vip"]} />);
 
     // RED: o gatilho ainda não existe fora de Settings.
-    const gatilho = await screen.findByRole("button", { name: "Cor da etiqueta vip" }, { timeout: 5000 });
+    const gatilho = await screen.findByRole("button", { name: textoEmIndonesio("Cor da etiqueta vip") }, { timeout: 5000 });
     fireEvent.click(gatilho);
-    fireEvent.click(await screen.findByRole("button", { name: "Âmbar" }));
+    fireEvent.click(await screen.findByRole("button", { name: textoEmIndonesio("kuning") }));
 
     await waitFor(() =>
       expect(posts).toHaveBeenCalledWith("/api/v1/tags/vocabulario", {
@@ -117,7 +118,7 @@ describe("paleta ao lado da tag presente (#2771)", () => {
     // o `staleTime` de 5 min — o "escolhi e não repintou".
     await waitFor(() => expect(leiturasDeCores()).toBeGreaterThan(1), { timeout: 4000 });
     await waitFor(
-      () => expect(screen.getAllByText("vip").some((el) => pintado(el).match(/rgb\(255,\s*178,\s*36\)|#ffb224/i))).toBe(true),
+      () => expect(screen.getAllByText(textoEmIndonesio("vip")).some((el) => pintado(el).match(/rgb\(255,\s*178,\s*36\)|#ffb224/i))).toBe(true),
       { timeout: 4000 },
     );
   });
@@ -125,9 +126,9 @@ describe("paleta ao lado da tag presente (#2771)", () => {
   it("no editor da CONVERSA, o mesmo gatilho e a mesma rota", async () => {
     montar(<ConversationTagsEditor conversationId="cv-1" orgId="org-1" tags={["vip"]} />);
 
-    const gatilho = await screen.findByRole("button", { name: "Cor da etiqueta vip" }, { timeout: 5000 });
+    const gatilho = await screen.findByRole("button", { name: textoEmIndonesio("Cor da etiqueta vip") }, { timeout: 5000 });
     fireEvent.click(gatilho);
-    fireEvent.click(await screen.findByRole("button", { name: "Índigo" }));
+    fireEvent.click(await screen.findByRole("button", { name: textoEmIndonesio("Nila") }));
 
     await waitFor(() =>
       expect(posts).toHaveBeenCalledWith("/api/v1/tags/vocabulario", {
@@ -146,7 +147,7 @@ describe("paleta ao lado da tag presente (#2771)", () => {
     // Espera pela VOCABULÁRIO (que o editor busca) para não afirmar ausência
     // antes de a tela estar pronta.
     await waitFor(() => expect(gets).toHaveBeenCalledWith("/api/v1/contact-tags"), { timeout: 5000 });
-    expect(screen.queryByRole("button", { name: /Cor da etiqueta/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: new RegExp("Warna label", "") })).toBeNull();
     expect(posts).not.toHaveBeenCalled();
   });
 });

@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * Arquivar o agente PADRÃO da organização é recusado pela action com
  * `cannot_archive_default` e sem `message`. O menu mostrava o item habilitado e,
@@ -51,8 +52,8 @@ function agente(isDefault: boolean): AgentRow {
 async function abreMenu(isDefault: boolean) {
   const user = userEvent.setup({ delay: null });
   render(<AgentRowMenu agent={agente(isDefault)} />);
-  await user.click(screen.getByRole("button", { name: "Menu de ações" }));
-  return { user, arquivar: await screen.findByRole("menuitem", { name: "Arquivar" }) };
+  await user.click(screen.getByRole("button", { name: textoEmIndonesio("Menu tindakan") }));
+  return { user, arquivar: await screen.findByRole("menuitem", { name: textoEmIndonesio("Arsipkan") }) };
 }
 
 describe("AgentRowMenu — o agente padrão não se arquiva", () => {
@@ -65,7 +66,7 @@ describe("AgentRowMenu — o agente padrão não se arquiva", () => {
     const { arquivar } = await abreMenu(true);
 
     expect(arquivar).toHaveAttribute("aria-disabled", "true");
-    expect(arquivar).toHaveAttribute("title", FRASE);
+    expect(arquivar).toHaveAttribute("title", textoEmIndonesio(FRASE));
     expect(arquivar.className).toContain("data-[disabled]:pointer-events-auto");
     expect(arquivar.className).not.toContain("data-[disabled]:pointer-events-none");
   });
@@ -82,10 +83,10 @@ describe("AgentRowMenu — o agente padrão não se arquiva", () => {
     const { user, arquivar } = await abreMenu(false);
 
     await user.click(arquivar);
-    await user.click(await screen.findByRole("button", { name: "Arquivar" }));
+    await user.click(await screen.findByRole("button", { name: textoEmIndonesio("Arsipkan") }));
 
     await vi.waitFor(() => expect(toast.error).toHaveBeenCalledTimes(1));
-    expect(toast.error).toHaveBeenCalledWith(FRASE);
+    expect(toast.error).toHaveBeenCalledWith(textoEmIndonesio(FRASE));
   });
 });
 
@@ -94,7 +95,7 @@ describe("AgentRowMenu — o ⋯ cabe o dedo no celular", () => {
   // no celular o gatilho tinha 32px. Com `md:` o computador segue igual.
   it("o gatilho não encolhe abaixo de md", () => {
     render(<AgentRowMenu agent={agente(false)} />);
-    const classes = screen.getByRole("button", { name: "Menu de ações" }).className.split(/\s+/);
+    const classes = screen.getByRole("button", { name: textoEmIndonesio("Menu tindakan") }).className.split(/\s+/);
 
     expect(classes).not.toContain("size-8");
     expect(classes).toContain("h-11");

@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * O card Cobrança do painel do tenant (spec da cobrança §7g, §9): atribuir um
  * plano à isenta, trocar em teste, dar prazo e tornar isenta — cada ação é uma
@@ -35,29 +36,29 @@ describe("card Cobrança do tenant", () => {
   it("isenta: diz isso, oferece só planos ativos, e atribuir chama POST", async () => {
     const u = userEvent.setup();
     render(<CardDeCobranca orgId={ORG} planos={[BASICO, PRO, VELHO]} assinatura={null} suspensaPorCobranca={false} rotuloAntigo={null} />);
-    expect(screen.getByText("Isenta: não paga e não tem limites.")).toBeTruthy();
-    expect(screen.queryByRole("option", { name: "Velho" })).toBeNull();
-    await u.selectOptions(screen.getByLabelText("Plano da empresa"), PRO.id);
-    await u.click(screen.getByRole("button", { name: "Atribuir plano" }));
+    expect(screen.getByText(textoEmIndonesio("Pengecualian: tidak membayar dan tidak memiliki batasan."))).toBeTruthy();
+    expect(screen.queryByRole("option", { name: textoEmIndonesio("Velho") })).toBeNull();
+    await u.selectOptions(screen.getByLabelText(textoEmIndonesio("Paket perusahaan")), PRO.id);
+    await u.click(screen.getByRole("button", { name: textoEmIndonesio("Tetapkan paket") }));
     await waitFor(() => expect(h.post).toHaveBeenCalledWith(BASE, { plano_id: PRO.id }));
     expect(h.refresh).toHaveBeenCalled();
     expect(h.invalidate).toHaveBeenCalledWith({ queryKey: ["admin", "tenant", ORG] });
-    expect(screen.queryByRole("button", { name: "Dar prazo" })).toBeNull();
+    expect(screen.queryByRole("button", { name: textoEmIndonesio("Beri tenggat") })).toBeNull();
   });
 
   it("com assinatura: trocar é PATCH, dar prazo manda o fim do dia, tornar isenta é DELETE", async () => {
     const u = userEvent.setup();
     render(<CardDeCobranca orgId={ORG} planos={[BASICO, PRO]} assinatura={EM_TESTE} suspensaPorCobranca={false} rotuloAntigo={null} />);
-    expect(screen.getByText("Teste grátis")).toBeTruthy();
-    await u.selectOptions(screen.getByLabelText("Plano da empresa"), PRO.id);
-    await u.click(screen.getByRole("button", { name: "Trocar plano" }));
+    expect(screen.getByText(textoEmIndonesio("Uji coba gratis"))).toBeTruthy();
+    await u.selectOptions(screen.getByLabelText(textoEmIndonesio("Paket perusahaan")), PRO.id);
+    await u.click(screen.getByRole("button", { name: textoEmIndonesio("Ganti paket") }));
     await waitFor(() => expect(h.patch).toHaveBeenCalledWith(BASE, { plano_id: PRO.id }));
     await waitFor(() => expect(h.invalidate).toHaveBeenCalledTimes(1));
-    await u.type(screen.getByLabelText("Dar prazo até"), "2026-10-20");
-    await u.click(screen.getByRole("button", { name: "Dar prazo" }));
+    await u.type(screen.getByLabelText(textoEmIndonesio("Berikan perpanjangan sampai")), "2026-10-20");
+    await u.click(screen.getByRole("button", { name: textoEmIndonesio("Beri tenggat") }));
     await waitFor(() => expect(h.post).toHaveBeenCalledWith(`${BASE}/prazo`, { ate: fimDoDia("2026-10-20") }));
     await waitFor(() => expect(h.invalidate).toHaveBeenCalledTimes(2));
-    await u.click(screen.getByRole("button", { name: "Tornar isenta" }));
+    await u.click(screen.getByRole("button", { name: textoEmIndonesio("Bebaskan tagihan") }));
     await waitFor(() => expect(h.del).toHaveBeenCalledWith(BASE));
     // Ações e banner da página leem o cache ["admin","tenant",id]; o refresh não o toca.
     await waitFor(() => expect(h.invalidate).toHaveBeenCalledTimes(3));
@@ -67,10 +68,10 @@ describe("card Cobrança do tenant", () => {
   it("suspensa por cobrança sem linha: avisa e ainda oferece tornar isenta (cura a tentativa que caiu)", async () => {
     const u = userEvent.setup();
     render(<CardDeCobranca orgId={ORG} planos={[BASICO]} assinatura={null} suspensaPorCobranca rotuloAntigo="pro" />);
-    expect(screen.getByRole("status").textContent).toContain("Suspensa por falta de pagamento");
-    expect(screen.getByRole("button", { name: "Tornar isenta" })).toBeTruthy();
-    expect(screen.getByText(/Rótulo antigo:/).textContent).toContain("pro");
-    await u.click(screen.getByRole("button", { name: "Tornar isenta" }));
+    expect(screen.getByRole("status").textContent).toContain("Ditangguhkan karena belum membayar");
+    expect(screen.getByRole("button", { name: textoEmIndonesio("Bebaskan tagihan") })).toBeTruthy();
+    expect(screen.getByText(new RegExp("Label lama:", "")).textContent).toContain(textoEmIndonesio("pro"));
+    await u.click(screen.getByRole("button", { name: textoEmIndonesio("Bebaskan tagihan") }));
     await waitFor(() => expect(h.invalidate).toHaveBeenCalledWith({ queryKey: ["admin", "tenant", ORG] }));
   });
 
@@ -80,11 +81,11 @@ describe("card Cobrança do tenant", () => {
       new ApiError(409, "plan_limit_reached", { excedente: { assentos: 2, canais: 1 } }, "req-1", "O uso atual não cabe no plano escolhido."),
     );
     render(<CardDeCobranca orgId={ORG} planos={[BASICO, PRO]} assinatura={EM_TESTE} suspensaPorCobranca={false} rotuloAntigo={null} />);
-    await u.selectOptions(screen.getByLabelText("Plano da empresa"), PRO.id);
-    await u.click(screen.getByRole("button", { name: "Trocar plano" }));
+    await u.selectOptions(screen.getByLabelText(textoEmIndonesio("Paket perusahaan")), PRO.id);
+    await u.click(screen.getByRole("button", { name: textoEmIndonesio("Ganti paket") }));
     const alerta = await screen.findByRole("alert");
-    expect(alerta.textContent).toContain("Revogue o acesso de 2 pessoa(s) em Equipe.");
-    expect(alerta.textContent).toContain("Exclua 1 número(s) em Conexões.");
+    expect(alerta.textContent).toContain(textoEmIndonesio("Revogue o acesso de 2 pessoa(s) em Equipe."));
+    expect(alerta.textContent).toContain(textoEmIndonesio("Exclua 1 número(s) em Conexões."));
     expect(h.showApiError).not.toHaveBeenCalled();
     expect(h.refresh).not.toHaveBeenCalled();
   });
@@ -94,7 +95,7 @@ describe("card Cobrança do tenant", () => {
     const erro = new ApiError(409, "pagamento_pendente", undefined, "req-2", "O teste grátis acabou.");
     h.patch.mockRejectedValueOnce(erro);
     render(<CardDeCobranca orgId={ORG} planos={[BASICO, PRO]} assinatura={EM_TESTE} suspensaPorCobranca={false} rotuloAntigo={null} />);
-    await u.click(screen.getByRole("button", { name: "Trocar plano" }));
+    await u.click(screen.getByRole("button", { name: textoEmIndonesio("Ganti paket") }));
     await waitFor(() => expect(h.showApiError).toHaveBeenCalledWith(erro));
     expect(screen.queryByRole("alert")).toBeNull();
   });
@@ -107,23 +108,23 @@ describe("card Cobrança do tenant", () => {
 describe("link de pagamento", () => {
   const LINK = "https://checkout.stripe.com/c/pay/cs_test_link";
   const CNPJ = "11222333000181";
-  const gerar = () => screen.getByRole("button", { name: "Gerar link de pagamento" });
+  const gerar = () => screen.getByRole("button", { name: textoEmIndonesio("Buat tautan pembayaran") });
   const card = (extra: Partial<Parameters<typeof CardDeCobranca>[0]> = {}) =>
     render(<CardDeCobranca orgId={ORG} planos={[BASICO]} assinatura={EM_TESTE} suspensaPorCobranca={false} rotuloAntigo={null} {...extra} />);
 
   it("campo só com pedeDocumento, pré-preenchido; dígito errado desabilita e não posta", async () => {
     const u = userEvent.setup();
     card();
-    expect(screen.queryByLabelText("CPF ou CNPJ de quem paga")).toBeNull();
+    expect(screen.queryByLabelText(textoEmIndonesio("CPF atau CNPJ pembayar"))).toBeNull();
     cleanup();
     card({ pedeDocumento: true, documentoDoCadastro: CNPJ });
-    const campo = screen.getByLabelText("CPF ou CNPJ de quem paga") as HTMLInputElement;
+    const campo = screen.getByLabelText(textoEmIndonesio("CPF atau CNPJ pembayar")) as HTMLInputElement;
     expect(campo.value).toBe(CNPJ);
     expect((gerar() as HTMLButtonElement).disabled).toBe(false);
     await u.clear(campo);
     await u.type(campo, "11.222.333/0001-80");
     expect(campo.getAttribute("aria-invalid")).toBe("true");
-    expect(screen.getByText("Confira o CPF ou CNPJ: os dígitos não batem.")).toBeTruthy();
+    expect(screen.getByText(textoEmIndonesio("Periksa CPF atau CNPJ: angkanya tidak cocok."))).toBeTruthy();
     expect((gerar() as HTMLButtonElement).disabled).toBe(true);
     await u.click(gerar());
     expect(h.post).not.toHaveBeenCalled();
@@ -135,15 +136,15 @@ describe("link de pagamento", () => {
     h.copiar.mockResolvedValue(true);
     card({ pedeDocumento: true });
     expect((gerar() as HTMLButtonElement).disabled).toBe(true);
-    await u.type(screen.getByLabelText("CPF ou CNPJ de quem paga"), "11.222.333/0001-81");
+    await u.type(screen.getByLabelText(textoEmIndonesio("CPF atau CNPJ pembayar")), "11.222.333/0001-81");
     await u.click(gerar());
     await waitFor(() => expect(h.post).toHaveBeenCalledWith(`${BASE}/checkout`, { documento: CNPJ }));
-    const campo = (await screen.findByLabelText("Link de pagamento")) as HTMLInputElement;
+    const campo = (await screen.findByLabelText(textoEmIndonesio("Link pembayaran"))) as HTMLInputElement;
     expect(campo.value).toBe(LINK);
     expect(campo.readOnly).toBe(true);
     expect(h.refresh).toHaveBeenCalled();
     await waitFor(() => expect(h.invalidate).toHaveBeenCalledWith({ queryKey: ["admin", "tenant", ORG] }));
-    await u.click(screen.getByRole("button", { name: "Copiar link de pagamento" }));
+    await u.click(screen.getByRole("button", { name: textoEmIndonesio("Salin link pembayaran") }));
     expect(h.copiar).toHaveBeenCalledWith(LINK);
   });
 
@@ -152,17 +153,17 @@ describe("link de pagamento", () => {
     h.post.mockResolvedValueOnce({ data: { url: LINK } });
     card({ planos: [BASICO, PRO] });
     await u.click(gerar());
-    await screen.findByLabelText("Link de pagamento");
+    await screen.findByLabelText(textoEmIndonesio("Link pembayaran"));
     const erro = new ApiError(409, "conflict", undefined, "req-4", "Recusado.");
     h.patch.mockRejectedValueOnce(erro);
-    await u.click(screen.getByRole("button", { name: "Trocar plano" }));
+    await u.click(screen.getByRole("button", { name: textoEmIndonesio("Ganti paket") }));
     await waitFor(() => expect(h.showApiError).toHaveBeenCalledWith(erro));
-    expect(screen.getByLabelText("Link de pagamento")).toBeTruthy();
-    await u.selectOptions(screen.getByLabelText("Plano da empresa"), PRO.id);
-    await u.click(screen.getByRole("button", { name: "Trocar plano" }));
+    expect(screen.getByLabelText(textoEmIndonesio("Link pembayaran"))).toBeTruthy();
+    await u.selectOptions(screen.getByLabelText(textoEmIndonesio("Paket perusahaan")), PRO.id);
+    await u.click(screen.getByRole("button", { name: textoEmIndonesio("Ganti paket") }));
     await waitFor(() => expect(h.patch).toHaveBeenLastCalledWith(BASE, { plano_id: PRO.id }));
-    await waitFor(() => expect(screen.queryByLabelText("Link de pagamento")).toBeNull());
-    expect(screen.queryByRole("button", { name: "Copiar link de pagamento" })).toBeNull();
+    await waitFor(() => expect(screen.queryByLabelText(textoEmIndonesio("Link pembayaran"))).toBeNull());
+    expect(screen.queryByRole("button", { name: textoEmIndonesio("Salin link pembayaran") })).toBeNull();
   });
 
   it("sem pedeDocumento posta {}", async () => {
@@ -175,11 +176,11 @@ describe("link de pagamento", () => {
 
   it("sem bloco em ativa e em isenta", () => {
     card({ assinatura: { ...EM_TESTE, estado: "ativa" } });
-    expect(screen.queryByRole("button", { name: "Gerar link de pagamento" })).toBeNull();
+    expect(screen.queryByRole("button", { name: textoEmIndonesio("Buat tautan pembayaran") })).toBeNull();
     cleanup();
     card({ assinatura: null, pedeDocumento: true });
-    expect(screen.queryByRole("button", { name: "Gerar link de pagamento" })).toBeNull();
-    expect(screen.queryByLabelText("CPF ou CNPJ de quem paga")).toBeNull();
+    expect(screen.queryByRole("button", { name: textoEmIndonesio("Buat tautan pembayaran") })).toBeNull();
+    expect(screen.queryByLabelText(textoEmIndonesio("CPF atau CNPJ pembayar"))).toBeNull();
   });
 
   it("erro vai para showApiError e não mostra link", async () => {
@@ -189,7 +190,7 @@ describe("link de pagamento", () => {
     card();
     await u.click(gerar());
     await waitFor(() => expect(h.showApiError).toHaveBeenCalledWith(erro));
-    expect(screen.queryByLabelText("Link de pagamento")).toBeNull();
+    expect(screen.queryByLabelText(textoEmIndonesio("Link pembayaran"))).toBeNull();
     expect(h.refresh).not.toHaveBeenCalled();
     expect((gerar() as HTMLButtonElement).disabled).toBe(false);
   });
@@ -198,11 +199,11 @@ describe("link de pagamento", () => {
 describe("#2961: exceção do B (revendedor sem plano nenhum: a empresa nasce isenta)", () => {
   it("⭐ isenta e sem plano nenhum: sem botão de gerar link, sem campo de documento, só o caminho para criar um plano", () => {
     render(<CardDeCobranca orgId={ORG} planos={[]} assinatura={null} suspensaPorCobranca={false} rotuloAntigo={null} pedeDocumento />);
-    expect(screen.getByText("Isenta: não paga e não tem limites.")).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Gerar link de pagamento" })).toBeNull();
-    expect(screen.queryByLabelText("CPF ou CNPJ de quem paga")).toBeNull();
-    expect(screen.queryByRole("button", { name: "Atribuir plano" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Tornar isenta" })).toBeNull();
-    expect(screen.getByRole("link", { name: "Criar um plano em Cobrança" }).getAttribute("href")).toBe("/admin/cobranca");
+    expect(screen.getByText(textoEmIndonesio("Pengecualian: tidak membayar dan tidak memiliki batasan."))).toBeTruthy();
+    expect(screen.queryByRole("button", { name: textoEmIndonesio("Buat tautan pembayaran") })).toBeNull();
+    expect(screen.queryByLabelText(textoEmIndonesio("CPF atau CNPJ pembayar"))).toBeNull();
+    expect(screen.queryByRole("button", { name: textoEmIndonesio("Tetapkan paket") })).toBeNull();
+    expect(screen.queryByRole("button", { name: textoEmIndonesio("Bebaskan tagihan") })).toBeNull();
+    expect(screen.getByRole("link", { name: textoEmIndonesio("Buat paket di Penagihan") }).getAttribute("href")).toBe("/admin/cobranca");
   });
 });

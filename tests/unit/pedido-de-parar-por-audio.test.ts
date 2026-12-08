@@ -266,7 +266,7 @@ beforeEach(() => {
     bot_silenced_until: null,
     last_handoff_at: null,
   };
-  organizacao = { id: ORG, locale: "pt-BR", settings: {} };
+  organizacao = { id: ORG, locale: "id", settings: {} };
   contato = { id: CONT, organization_id: ORG, is_blocked: false };
 });
 
@@ -289,7 +289,7 @@ describe("o pedido ditado em áudio (#2233)", () => {
       ref_id: CONV,
       organization_id: ORG,
     });
-    expect(String(avisos()[0]!.title)).toContain("parar de receber");
+    expect(String(avisos()[0]!.title)).toContain("berhenti menerima");
     expect(alteracoesDe("contacts"), "sobre o transcrito nada é bloqueado").toEqual([]);
     expect(de("contacts"), "sobre o transcrito nada é bloqueado").toEqual([]);
     expect(de("llm_calls"), "sem chamada não há custo nenhum").toEqual([]);

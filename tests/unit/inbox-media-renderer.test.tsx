@@ -1,3 +1,5 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
+import { nomeEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
@@ -41,15 +43,15 @@ const UM_DIA_DEPOIS = Date.parse("2026-07-21T20:00:00.000Z") + 24 * 60 * 60_000;
 describe("MediaRenderer", () => {
   it("image → ImageMedia", () => {
     render(<MediaRenderer agora={UM_DIA_DEPOIS} message={msg({ type: "image" })} />);
-    expect(screen.getByAltText("Imagem recebida")).toBeInTheDocument();
+    expect(screen.getByAltText(textoEmIndonesio("Imagem recebida"))).toBeInTheDocument();
   });
   it("sticker → StickerMedia", () => {
     render(<MediaRenderer agora={UM_DIA_DEPOIS} message={msg({ type: "sticker" })} />);
-    expect(screen.getByAltText("Figurinha")).toBeInTheDocument();
+    expect(screen.getByAltText(textoEmIndonesio("Figurinha"))).toBeInTheDocument();
   });
   it("audio → AudioPlayer", () => {
     render(<MediaRenderer agora={UM_DIA_DEPOIS} message={msg({ type: "audio" })} />);
-    expect(screen.getByRole("button", { name: /reproduzir/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: nomeEmIndonesio(/reproduzir/i) })).toBeInTheDocument();
   });
   it("video → VideoMedia", () => {
     const { container } = render(<MediaRenderer agora={UM_DIA_DEPOIS} message={msg({ type: "video" })} />);
@@ -57,7 +59,7 @@ describe("MediaRenderer", () => {
   });
   it("document (e tipos desconhecidos) → DocumentCard", () => {
     render(<MediaRenderer agora={UM_DIA_DEPOIS} message={msg({ type: "document", media_mime: "application/pdf" })} />);
-    expect(screen.getByRole("link", { name: /baixar documento pdf/i })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /unduh dokumen pdf/i })).toBeInTheDocument();
   });
 });
 
@@ -67,7 +69,7 @@ describe("MediaRenderer — transcrição do áudio no balão (#2057)", () => {
 
   it("'ready' com texto mostra a transcrição abaixo do player", () => {
     audio({ media_derived_status: "ready", media_derived_text: "  oi, quero agendar  " });
-    expect(screen.getByTestId("transcricao-de-audio")).toHaveTextContent("oi, quero agendar");
+    expect(screen.getByTestId("transcricao-de-audio")).toHaveTextContent(textoEmIndonesio("oi, quero agendar"));
   });
   it.each([
     ["sem derivação", { media_derived_status: null, media_derived_text: null }],
@@ -91,8 +93,8 @@ describe("MediaRenderer — transcrição do áudio no balão (#2057)", () => {
 describe("MessageBubble com mídia", () => {
   it("renderiza mídia E caption juntos", () => {
     render(<MessageBubble message={msg({ type: "image", body: "olha isso" })} />);
-    expect(screen.getByAltText("Imagem recebida")).toBeInTheDocument();
-    expect(screen.getByText("olha isso")).toBeInTheDocument();
+    expect(screen.getByAltText(textoEmIndonesio("Imagem recebida"))).toBeInTheDocument();
+    expect(screen.getByText(textoEmIndonesio("olha isso"))).toBeInTheDocument();
   });
   it("mensagem só-texto não renderiza mídia", () => {
     render(<MessageBubble message={msg({ type: "text", body: "oi", media_url: null })} />);

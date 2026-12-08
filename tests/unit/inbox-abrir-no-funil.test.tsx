@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { readFileSync } from "node:fs";
 import { render, screen } from "@testing-library/react";
@@ -100,13 +101,13 @@ describe("painel do contato — Abrir no funil (#3004)", () => {
     // Fundir a rota da página com a identificação do card: é o `?lead=` que o
     // quadro lê para abrir o negócio certo (medido em `KanbanBoard.leadInicial`).
     expect(atalho).toHaveAttribute("href", "/app/pipelines/p-1?lead=l-1");
-    expect(atalho.textContent).toContain("Abrir no funil");
+    expect(atalho.textContent).toContain(textoEmIndonesio("Buka di pipeline"));
   });
 
   it("sem negócio no contato não inventa atalho", async () => {
     renderPainel([]);
     // Controle de vacuidade: o painel desenhou (o cabeçalho do contato está lá).
-    expect(await screen.findByText("Fulana")).toBeInTheDocument();
+    expect(await screen.findByText(textoEmIndonesio("Fulana"))).toBeInTheDocument();
     expect(screen.queryByTestId("inbox-abrir-no-funil")).toBeNull();
   });
 });

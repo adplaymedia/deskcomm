@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * Admin só-leitura (ou com a verificação em duas etapas pendente) que mexe no
  * interruptor lê o MOTIVO da recusa, não "tente de novo" — tentar de novo não
@@ -18,16 +19,16 @@ describe("FormularioDeCadastro — recusa de escrita de admin", () => {
   ])("%s → mostra o motivo e desfaz o interruptor", async (codigo, frase) => {
     updateSignupMode.mockResolvedValue({ ok: false, error: codigo });
     render(<FormularioDeCadastro modoInicial="aberto" />);
-    const chave = screen.getByRole("switch", { name: "Cadastro apenas por convite" });
+    const chave = screen.getByRole("switch", { name: textoEmIndonesio("Pendaftaran hanya lewat undangan") });
     fireEvent.click(chave);
-    expect(await screen.findByText(frase)).toBeInTheDocument();
+    expect(await screen.findByText(textoEmIndonesio(frase))).toBeInTheDocument();
     await waitFor(() => expect(chave).toHaveAttribute("aria-checked", "false"));
   });
 
   it("falha comum segue com a mensagem genérica", async () => {
     updateSignupMode.mockResolvedValue({ ok: false, error: "write_failed" });
     render(<FormularioDeCadastro modoInicial="aberto" />);
-    fireEvent.click(screen.getByRole("switch", { name: "Cadastro apenas por convite" }));
-    expect(await screen.findByText("Não deu para salvar. Tente de novo em instantes.")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("switch", { name: textoEmIndonesio("Pendaftaran hanya lewat undangan") }));
+    expect(await screen.findByText(textoEmIndonesio("Belum bisa disimpan. Coba lagi sebentar lagi."))).toBeInTheDocument();
   });
 });

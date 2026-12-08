@@ -36,7 +36,7 @@ const BUILTINS = new Set(["fs", "path", "child_process", "os", "url", "crypto", 
 // de outra suíte (invariantes de banco, Playwright).
 const FORA = new Set(["node_modules", "dist", "experiments"]);
 const SUITES_DE_OUTRO_RUNNER = ["tests/e2e/", "tests/invariants/", "tests/journeys/"];
-const EXTENSOES = ["", ".ts", ".tsx", "/index.ts", "/index.tsx"];
+const EXTENSOES = ["", ".ts", ".tsx", ".json", "/index.ts", "/index.tsx"];
 // O projeto `cercas` roda em `node`: sem `document`/`window`. Import nenhum
 // denuncia o módulo que chama `document.execCommand` (lib/clipboard.ts), então
 // quem cita um global do browser — no teste ou em qualquer módulo da cadeia,
@@ -70,7 +70,7 @@ function resolver(raiz: string, arquivo: string, especificador: string): string 
   else if (especificador.startsWith(".")) base = join(dirname(arquivo), especificador);
   else return null;
   const candidato = EXTENSOES.map((ext) => base + ext).find(
-    (c) => /\.tsx?$/.test(c) && existsSync(c) && statSync(c).isFile(),
+    (c) => /\.(tsx?|json)$/.test(c) && existsSync(c) && statSync(c).isFile(),
   );
   return candidato ?? null;
 }
@@ -84,6 +84,11 @@ function classificador(raiz: string): (arquivo: string) => boolean {
     if (conhecido !== undefined) return conhecido;
     memo.set(arquivo, false);
     const fonte = readFileSync(arquivo, "utf-8");
+    if (arquivo.endsWith(".json")) {
+      JSON.parse(fonte);
+      memo.set(arquivo, true);
+      return true;
+    }
     const resultado =
       !USA_DOM.test(fonte) &&
       ehCerca(fonte, (especificador) => {

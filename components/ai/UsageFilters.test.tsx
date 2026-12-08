@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * O filtro "Tipo de uso" oferecia uma lista fixa, quase toda de nomes que
  * `llm_calls.purpose` não tem (`sentiment_check`, `embed_chunk`...), e sem os que
@@ -74,10 +75,10 @@ describe("UsageFilters — Tipo de uso", () => {
 
     const opcoes = await opcoesDoTipo(user);
     expect(opcoes).toEqual([
-      "Todas",
-      "Identificar a etapa do lead",
+      "Semua",
+      "Identifikasi tahap lead",
       "purpose_sem_registro",
-      "Responder o cliente",
+      "Tanggapi klien",
     ]);
     for (const legado of LEGADOS) expect(opcoes).not.toContain(legado);
   });
@@ -87,7 +88,7 @@ describe("UsageFilters — Tipo de uso", () => {
     render(<UsageFilters agents={[]} kinds={["stage_classifier", "agent_turn"]} initial={{}} />);
 
     await opcoesDoTipo(user);
-    await user.click(screen.getByRole("option", { name: "Identificar a etapa do lead" }));
+    await user.click(screen.getByRole("option", { name: textoEmIndonesio("Identifikasi tahap lead") }));
 
     await vi.waitFor(() => expect(substituir).toHaveBeenCalled(), { timeout: 2_000 });
     expect(substituir.mock.calls.at(-1)?.[0]).toBe("?invocation_kind=stage_classifier");
@@ -108,7 +109,7 @@ describe("UsageFilters — Tipo de uso", () => {
     const user = usuario();
     render(<UsageFilters agents={[]} kinds={["agent_turn"]} initial={{ invocation_kind: "sentiment_check" }} />);
 
-    expect(await opcoesDoTipo(user)).toEqual(["Todas", "Responder o cliente", "sentiment_check"]);
+    expect(await opcoesDoTipo(user)).toEqual(["Semua", "sentiment_check", "Tanggapi klien"]);
   });
 });
 
@@ -119,9 +120,9 @@ describe("UsageDashboardClient — as opções não encolhem ao filtrar", () => 
     render(<UsageDashboardClient agents={[]} initial={{ invocation_kind: "stage_classifier" }} />);
 
     expect(await opcoesDoTipo(user)).toEqual([
-      "Todas",
-      "Identificar a etapa do lead",
-      "Responder o cliente",
+      "Semua",
+      "Identifikasi tahap lead",
+      "Tanggapi klien",
     ]);
   });
 });

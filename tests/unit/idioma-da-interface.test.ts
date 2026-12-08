@@ -56,7 +56,13 @@ describe("traduzir", () => {
 describe("normalizar o idioma que veio do perfil", () => {
   it("aceita os que sabemos servir", () => {
     expect(normalizarIdioma("es")).toBe("es");
-    expect(normalizarIdioma("pt-BR")).toBe("pt-BR");
+    expect(normalizarIdioma("en")).toBe("en");
+    expect(normalizarIdioma("id")).toBe("id");
+  });
+
+  it("trata o português salvo por instalações antigas como o padrão indonésio", () => {
+    expect(IDIOMA_PADRAO).toBe("id");
+    expect(normalizarIdioma("pt-BR")).toBe("id");
   });
 
   it("fecha no padrão para o que não conhece", () => {
@@ -73,17 +79,21 @@ describe("Accept-Language de quem ainda não tem sessão", () => {
   // As telas públicas (login, signup, convite, legal) não têm `user` pra
   // consultar — sem isto, um visitante em espanhol via anônimo cai sempre em
   // português, mesmo que o navegador dele diga `es` na frente da lista.
-  it("acha o primeiro idioma suportado na ORDEM de preferência, não no maior q", () => {
-    expect(parseAcceptLanguage("en;q=0.9,es;q=0.8")).toBe("es");
+  it("respeita o peso da preferência e a ordem quando os pesos empatam", () => {
+    expect(parseAcceptLanguage("es;q=0.8,en;q=0.9")).toBe("en");
+    expect(parseAcceptLanguage("en;q=0.9,es;q=0.9")).toBe("en");
+    expect(parseAcceptLanguage("id-ID,en;q=0.9")).toBe("id");
   });
 
   it("reconhece a família do idioma, não só a tag exata", () => {
     expect(parseAcceptLanguage("es-MX,es;q=0.9,en;q=0.8")).toBe("es");
     expect(parseAcceptLanguage("pt-PT,pt;q=0.9")).toBe("pt-BR");
+    expect(parseAcceptLanguage("en-US,en;q=0.9")).toBe("en");
+    expect(parseAcceptLanguage("id-ID,id;q=0.9")).toBe("id");
   });
 
   it("sem nenhum idioma suportado na lista, devolve null (cai no padrão depois)", () => {
-    expect(parseAcceptLanguage("en-US,en;q=0.9,fr;q=0.8")).toBeNull();
+    expect(parseAcceptLanguage("fr-FR,fr;q=0.9,de;q=0.8")).toBeNull();
   });
 
   it("cabeçalho ausente ou vazio devolve null", () => {
@@ -166,9 +176,6 @@ describe("os elos que somem sem barulho", () => {
   });
 
   it("o seletor oferece só o que MUDA a tela", () => {
-    // `en-US` saiu: nunca teve tradução. Oferecer um idioma que não muda nada é
-    // prometer o que a tela não cumpre.
-    //
     // Este caso casava `value="es">Español` no texto do formulário. A lista
     // passou a vir do registro de idiomas, filtrada pelo nível, e quem prende o
     // que as duas telas de Configurações OFERECEM é o render em
@@ -177,9 +184,9 @@ describe("os elos que somem sem barulho", () => {
     for (const arquivo of ["app/app/settings/profile/_form.tsx", "app/app/settings/tenant/_form.tsx"]) {
       const fonte = readFileSync(arquivo, "utf8");
       expect(fonte, `${arquivo} voltou a listar idioma à mão`).not.toMatch(
-        /<SelectItem\s+value="(pt-BR|es|en-US|zh-CN)"/,
+        /<SelectItem\s+value="(pt-BR|es|en|en-US|id|zh-CN)"/,
       );
-      expect(fonte, `${arquivo} deixou de ler a lista do registro`).toMatch(/IDIOMAS_VISIVEIS\.map/);
+      expect(fonte, `${arquivo} deixou de ler a lista do registro`).toMatch(/IDIOMAS_DO_SELETOR\.map/);
     }
   });
 

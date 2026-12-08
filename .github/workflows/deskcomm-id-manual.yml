@@ -78,16 +78,10 @@ jobs:
           echo 'Path untuk seluruh langkah berikutnya: delivery/localization/id/'
       - name: Periksa checkout eksternal
         run: python3 ../delivery/localization/id/runner.py guard
-      - uses: pnpm/action-setup@v6
+      - uses: ./delivery/.github/actions/preparar-node
+        timeout-minutes: 5
         with:
-          version: 9.15.9
-          run_install: false
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-          cache: pnpm
-          cache-dependency-path: product/pnpm-lock.yaml
-      - run: pnpm install --frozen-lockfile
+          working-directory: product
       - name: Inventaris kamus dan teks antarmuka
         run: |
           set -euo pipefail
@@ -130,6 +124,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          path: delivery
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
           repository: melgarafael/DeskcommCRM
           ref: 9e217f0ee1b96bb4bbeb537aea0311e4a0883b07
           path: product
@@ -146,16 +144,10 @@ jobs:
           (cd ../candidate-source && sha256sum -c SHA256SUMS)
           git apply --check ../candidate-source/candidate.patch
           git apply ../candidate-source/candidate.patch
-      - uses: pnpm/action-setup@v6
+      - uses: ./delivery/.github/actions/preparar-node
+        timeout-minutes: 5
         with:
-          version: 9.15.9
-          run_install: false
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-          cache: pnpm
-          cache-dependency-path: product/pnpm-lock.yaml
-      - run: pnpm install --frozen-lockfile
+          working-directory: product
       - name: Typecheck, lint, dan aturan aplikasi
         run: |
           set -euo pipefail
@@ -282,16 +274,10 @@ jobs:
           git apply ../candidate-source/candidate.patch
           (cd ../built-images && sha256sum -c SHA256SUMS)
           docker load -i ../built-images/images.tar.gz
-      - uses: pnpm/action-setup@v6
+      - uses: ./delivery/.github/actions/preparar-node
+        timeout-minutes: 5
         with:
-          version: 9.15.9
-          run_install: false
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-          cache: pnpm
-          cache-dependency-path: product/pnpm-lock.yaml
-      - run: pnpm install --frozen-lockfile
+          working-directory: product
       - uses: supabase/setup-cli@v3
         with:
           version: 2.117.0

@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * A ficha do contato e o painel da conversa mostram o que o roteiro coletou
  * (achado 1 da prova do #1130). Módulo desligado: não desenha nada nem pede nada.
@@ -43,8 +44,12 @@ describe("RoteirosDoContato", () => {
     deps.auth.mockReturnValue({ activeOrg: { modulos_ligados: ["fluxos_atendimento"] } });
     render(<RoteirosDoContato contactId="c1" />);
     expect(screen.getByText("Cadastro")).toBeTruthy();
-    expect(screen.getByText("Coletando respostas do roteiro")).toBeTruthy();
-    expect(screen.getByTestId("roteiro-campo-nome_completo").textContent).toContain("Lia Mendes");
-    expect(screen.getByTestId("roteiro-campo-cpf").textContent).toContain("não respondido");
+    expect(screen.getByText(textoEmIndonesio("Mengumpulkan tanggapan skrip"))).toBeTruthy();
+    expect(screen.getByTestId("roteiro-campo-nome_completo").textContent).toContain(
+      textoEmIndonesio("Lia Mendes"),
+    );
+    expect(screen.getByTestId("roteiro-campo-cpf").textContent).toContain(
+      textoEmIndonesio("belum dijawab"),
+    );
   });
 });

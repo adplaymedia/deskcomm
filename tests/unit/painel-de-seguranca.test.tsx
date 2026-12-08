@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 import { describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -146,11 +147,11 @@ describe("painel de segurança — o que se confere antes de enviar", () => {
     renderPainel();
     await waitFor(() => {
       expect(screen.getByTestId("conferencia-semantic_promise-escolha").textContent).toContain(
-        "configuração do servidor",
+        "pengaturan server",
       );
     });
     expect(screen.getByTestId("conferencia-jailbreak_detect-escolha").textContent).toContain(
-      "por você",
+      "oleh kamu",
     );
   });
 
@@ -158,7 +159,7 @@ describe("painel de segurança — o que se confere antes de enviar", () => {
     renderPainel();
 
     // A conferência de fato (#2231) não tem interruptor AQUI, mas se liga no
-    // cartão do Jev: dizer "não se desliga" sobre ela seria mentira.
+    // cartão do Jev: dizer "tidak bisa dimatikan" sobre ela seria mentira.
     const fixas = CONFERENCIAS_DE_SAIDA.filter(
       (c) => c.escolha === null && c.escolhaEmOutraTela === undefined,
     );
@@ -168,7 +169,7 @@ describe("painel de segurança — o que se confere antes de enviar", () => {
     expect(fixas).toHaveLength(10);
     for (const c of fixas) {
       const linha = screen.getByTestId(`conferencia-${c.nome}-fixa`);
-      expect(linha.textContent).toContain("não se desliga");
+      expect(linha.textContent).toContain(textoEmIndonesio("tidak bisa dimatikan"));
       // Proibição sem razão é o que faz alguém procurar como contornar.
       expect(linha.textContent?.length ?? 0).toBeGreaterThan(50);
     }
@@ -177,8 +178,8 @@ describe("painel de segurança — o que se confere antes de enviar", () => {
   it("a conferência de fato diz ONDE se liga, e não que não se desliga", () => {
     renderPainel();
     const linha = screen.getByTestId("conferencia-factual_claim-fixa");
-    expect(linha.textContent).toContain("cartão do Jev");
-    expect(linha.textContent).not.toContain("não se desliga");
+    expect(linha.textContent).toContain("kartu Jev");
+    expect(linha.textContent).not.toContain("tidak bisa dimatikan");
   });
 
   it("as configuráveis dizem o CUSTO — é o que torna a escolha uma escolha", () => {
@@ -194,19 +195,19 @@ describe("painel de segurança — o que se confere antes de enviar", () => {
       if (c.escolha === null) continue;
       const linha = screen.getByTestId(`conferencia-${c.nome}-escolha`);
       if (c.escolha.consultaModelo) {
-        expect(linha.textContent).toContain("consulta ao modelo");
+        expect(linha.textContent).toMatch(/panggilan model|konsultasi model/);
       } else {
         // A que não consulta modelo diz que não custa — e NÃO manda a pessoa a
         // Provedores escolher um modelo que ela não usa.
-        expect(linha.textContent).toContain("Não custa nada");
-        expect(linha.textContent).not.toContain("Provedores de IA");
+        expect(linha.textContent).toMatch(/Tidak (?:ada|memerlukan) biaya apa pun/);
+        expect(linha.textContent).not.toContain("Provider AI");
       }
     }
   });
 
   it("a conferência de ENTRADA aparece separada da cadeia de saída", () => {
     renderPainel();
-    expect(screen.getByText(/antes de o assistente ler/i)).toBeTruthy();
+    expect(screen.getByText(new RegExp("Sebelum asisten membaca", "i"))).toBeTruthy();
     expect(screen.getByTestId(`item-conferencia-${CONFERENCIA_DE_ENTRADA.nome}`)).toBeTruthy();
   });
 

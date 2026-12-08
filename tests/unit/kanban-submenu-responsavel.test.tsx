@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -78,10 +79,10 @@ function renderCard() {
 /** Abre o menu "⋯" e o submenu "Responsável" (hover, o gesto do desktop). */
 async function abrirSubmenuResponsavel(user: ReturnType<typeof userEvent.setup>) {
   renderCard();
-  await user.click(screen.getByRole("button", { name: "Ações do lead" }));
-  await screen.findByRole("menuitem", { name: "Editar" });
-  await user.hover(screen.getByRole("menuitem", { name: "Responsável" }));
-  return await screen.findByRole("menu", { name: "Responsável" });
+  await user.click(screen.getByRole("button", { name: textoEmIndonesio("Tindakan lead") }));
+  await screen.findByRole("menuitem", { name: textoEmIndonesio("Edit") });
+  await user.hover(screen.getByRole("menuitem", { name: textoEmIndonesio("Penanggung jawab") }));
+  return await screen.findByRole("menu", { name: textoEmIndonesio("Penanggung jawab") });
 }
 
 /** O z-index efetivo declarado na classe do wrapper (jsdom não aplica CSS). */
@@ -122,13 +123,13 @@ describe("menu do card — submenu Responsável (#2702)", () => {
     // acessível é "Comercial v3".
     expect(screen.getByRole("menuitem", { name: /Comercial/ })).toBeTruthy();
     expect(screen.getByRole("menuitem", { name: /Suporte/ })).toBeTruthy();
-    expect(screen.getByRole("menuitem", { name: "Sem responsável" })).toBeTruthy();
+    expect(screen.getByRole("menuitem", { name: textoEmIndonesio("Tanpa penanggung jawab") })).toBeTruthy();
 
     // Invariante do fix: o submenu NÃO vive dentro do menu pai. Portado para o
     // body, ele deixa de ser cortado pelo `overflow-hidden`/`translate` do pai.
     // O pai é o menu que guarda as ações do card — identificado pelo conteúdo,
     // não pelo nome acessível (que depende do accname do browser).
-    const menuPai = screen.getByRole("menuitem", { name: "Editar" }).closest<HTMLElement>('[role="menu"]')!;
+    const menuPai = screen.getByRole("menuitem", { name: textoEmIndonesio("Edit") }).closest<HTMLElement>('[role="menu"]')!;
     expect(subMenu).not.toBe(menuPai);
     expect(menuPai.contains(subMenu)).toBe(false);
     expect(document.body.contains(subMenu)).toBe(true);
@@ -145,13 +146,13 @@ describe("menu do card — submenu Responsável (#2702)", () => {
     const user = userEvent.setup();
     const subMenu = await abrirSubmenuResponsavel(user);
 
-    expect(await screen.findByRole("menuitem", { name: "Sem responsável" })).toBeTruthy();
+    expect(await screen.findByRole("menuitem", { name: textoEmIndonesio("Tanpa penanggung jawab") })).toBeTruthy();
     // Sem membros não há separador sobrando (o do componente some com a lista).
     expect(subMenu.querySelectorAll('[role="menuitem"]')).toHaveLength(1);
 
     // O pai é o menu que guarda as ações do card — identificado pelo conteúdo,
     // não pelo nome acessível (que depende do accname do browser).
-    const menuPai = screen.getByRole("menuitem", { name: "Editar" }).closest<HTMLElement>('[role="menu"]')!;
+    const menuPai = screen.getByRole("menuitem", { name: textoEmIndonesio("Edit") }).closest<HTMLElement>('[role="menu"]')!;
     expect(menuPai.contains(subMenu)).toBe(false);
     expect(document.body.contains(subMenu)).toBe(true);
     expect(zIndexDe(subMenu)).toBeGreaterThan(zIndexDe(menuPai));

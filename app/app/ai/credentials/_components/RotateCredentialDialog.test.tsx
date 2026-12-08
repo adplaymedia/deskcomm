@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * Trocar a chave zera o veredito, e o teste da chave nova roda depois da
  * resposta. A lista não se relê sozinha para uma chave antiga trocada (o
@@ -55,11 +56,11 @@ describe("RotateCredentialDialog — depois de trocar a chave", () => {
       </QueryClientProvider>,
     );
 
-    fireEvent.change(screen.getByLabelText("Nova chave (opcional)"), {
+    fireEvent.change(screen.getByLabelText(textoEmIndonesio("Kunci baru (opsional)")), {
       target: { value: "apikey_0123456789abcdef" },
     });
     await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
+      fireEvent.click(screen.getByRole("button", { name: textoEmIndonesio("Simpan") }));
     });
     expect(api.patch).toHaveBeenCalledTimes(1);
 
@@ -70,7 +71,7 @@ describe("RotateCredentialDialog — depois de trocar a chave", () => {
 
     await act(() => vi.advanceTimersByTimeAsync(3000));
     expect(screen.getByTestId("status")).toHaveTextContent(/^validated$/);
-    expect(avisos.success).toHaveBeenCalledWith("Validada — 1 modelos disponíveis.");
+    expect(avisos.success).toHaveBeenCalledWith("Divalidasi — 1 model tersedia.");
 
     // Com o veredito na mão, para de reler.
     const leituras = api.get.mock.calls.length;

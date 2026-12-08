@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * O painel da meta no Desempenho (issue #3025, fatia 1).
  *
@@ -76,18 +77,20 @@ describe("MetaDoMesPanel", () => {
     });
     expect(container.querySelector('[data-meta="percentual"]')?.textContent).toBe("150%");
     expect(container.querySelector('[data-meta="falta"]')).toBeNull();
-    expect(container.textContent).toContain("Meta atingida.");
+    expect(container.textContent).toContain(textoEmIndonesio("Target tercapai."));
     const barra = container.querySelector('[data-meta="barra"]') as HTMLElement | null;
     expect(barra!.style.width).toBe("100%");
   });
 
   it("sem meta: explica e oferece a porta do cadastro (nunca um zero mudo)", () => {
     const { container } = renderizar({ estado: "vazio", metas: [], periodo: null });
-    expect(container.textContent).toContain("Nenhuma meta cadastrada para este mês.");
-    expect(container.textContent).toContain("Configurações › Meta de vendas");
+    expect(container.textContent).toContain(
+      textoEmIndonesio("Tidak ada target yang terdaftar untuk bulan ini."),
+    );
+    expect(container.textContent).toContain("Pengaturan › Target penjualan");
     expect(container.querySelector('[data-meta="realizado"]')).toBeNull();
     expect(container.querySelector('[data-meta="alvo"]')).toBeNull();
-    const porta = screen.getByRole("link", { name: "Definir a meta" });
+    const porta = screen.getByRole("link", { name: textoEmIndonesio("Tetapkan target") });
     expect(porta.getAttribute("href")).toBe("/app/settings/metas");
   });
 
@@ -98,8 +101,10 @@ describe("MetaDoMesPanel", () => {
       periodo: null,
       podeConfigurar: false,
     });
-    expect(screen.queryByRole("link", { name: "Definir a meta" })).toBeNull();
-    expect(container.textContent).toContain("Só quem administra a empresa define a meta.");
+    expect(screen.queryByRole("link", { name: textoEmIndonesio("Tetapkan target") })).toBeNull();
+    expect(container.textContent).toContain(
+      textoEmIndonesio("Hanya pengelola perusahaan yang menetapkan target."),
+    );
   });
 
   it("carregando: a silhueta anuncia a espera em vez de um traço vazio", () => {
@@ -110,15 +115,15 @@ describe("MetaDoMesPanel", () => {
 
   it("erro de leitura: diz que é falha, não ausência de meta", () => {
     const { container } = renderizar({ estado: "erro", metas: [], periodo: null });
-    expect(container.textContent).toContain("falha de leitura");
-    expect(container.textContent).not.toContain("Nenhuma meta cadastrada");
+    expect(container.textContent).toContain("kegagalan baca");
+    expect(container.textContent).not.toContain("Tidak ada target yang terdaftar");
   });
 
   it("meta por funil vem rotulada com o nome do funil", () => {
     const { container } = renderizar({
       metas: [{ ...EMPRESA, escopo: "funil", pipeline_id: "f1", pipeline_nome: "Comercial" }],
     });
-    expect(container.textContent).toContain("Comercial");
+    expect(container.textContent).toContain(textoEmIndonesio("Comercial"));
   });
 
   it("fala espanhol", () => {
@@ -131,7 +136,7 @@ describe("MetaDoMesPanel", () => {
       }),
       "es",
     );
-    expect(screen.getByText("Meta del mes")).toBeTruthy();
+    expect(screen.getByText(textoEmIndonesio("Meta del mes"))).toBeTruthy();
     expect(screen.getByText(/Ninguna meta registrada/)).toBeTruthy();
   });
 });

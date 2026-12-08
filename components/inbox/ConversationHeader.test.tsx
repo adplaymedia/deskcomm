@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -119,7 +120,7 @@ describe("ConversationHeader — 'Assumir' é a saída da trava (#3012)", () => 
     const user = userEvent.setup();
     render(<ConversationHeader conversation={conversa("open")} />);
 
-    const botao = screen.getByRole("button", { name: "Assumir" });
+    const botao = screen.getByRole("button", { name: textoEmIndonesio("Ambil alih") });
     await user.click(botao);
 
     expect(claimMutate).toHaveBeenCalledWith({
@@ -133,7 +134,7 @@ describe("ConversationHeader — 'Assumir' é a saída da trava (#3012)", () => 
     atual.assigned_to_user_id = "u2";
     render(<ConversationHeader conversation={atual} />);
 
-    expect(screen.getByRole("button", { name: "Assumir" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: textoEmIndonesio("Ambil alih") })).toBeInTheDocument();
   });
 });
 
@@ -153,7 +154,7 @@ describe("ConversationHeader — chamada de voz na Inbox", () => {
     };
     render(<ConversationHeader conversation={atual} />);
 
-    await user.click(screen.getByRole("button", { name: "Chamar" }));
+    await user.click(screen.getByRole("button", { name: textoEmIndonesio("Telepon") }));
     expect(startCall).toHaveBeenCalledWith("contato-1");
   });
 
@@ -171,7 +172,7 @@ describe("ConversationHeader — chamada de voz na Inbox", () => {
       is_anonymized: false,
     };
     render(<ConversationHeader conversation={atual} />);
-    expect(screen.queryByRole("button", { name: "Chamar" })).toBeNull();
+    expect(screen.queryByRole("button", { name: textoEmIndonesio("Telepon") })).toBeNull();
   });
 });
 
@@ -180,19 +181,19 @@ describe("ConversationHeader — Fechar e Arquivar por AlertDialog", () => {
     const user = userEvent.setup();
     render(<ConversationHeader conversation={conversa("open")} />);
 
-    await user.click(screen.getByRole("button", { name: "Fechar" }));
+    await user.click(screen.getByRole("button", { name: textoEmIndonesio("Tutup") }));
 
     const dialogo = await screen.findByRole("alertdialog");
-    expect(within(dialogo).getByText("Fechar esta conversa?")).toBeTruthy();
+    expect(within(dialogo).getByText(textoEmIndonesio("Tutup percakapan ini?"))).toBeTruthy();
     expect(closeMutate).not.toHaveBeenCalled();
 
-    await user.click(within(dialogo).getByRole("button", { name: "Cancelar" }));
+    await user.click(within(dialogo).getByRole("button", { name: textoEmIndonesio("Batal") }));
     await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
     expect(closeMutate).not.toHaveBeenCalled();
 
-    await user.click(screen.getByRole("button", { name: "Fechar" }));
+    await user.click(screen.getByRole("button", { name: textoEmIndonesio("Tutup") }));
     const dialogo2 = await screen.findByRole("alertdialog");
-    await user.click(within(dialogo2).getByRole("button", { name: "Fechar" }));
+    await user.click(within(dialogo2).getByRole("button", { name: textoEmIndonesio("Tutup") }));
 
     await waitFor(() => expect(closeMutate).toHaveBeenCalledTimes(1));
     expect(closeMutate).toHaveBeenCalledWith({
@@ -205,18 +206,18 @@ describe("ConversationHeader — Fechar e Arquivar por AlertDialog", () => {
     const user = userEvent.setup();
     render(<ConversationHeader conversation={conversa("open")} />);
 
-    await user.click(screen.getByRole("button", { name: "Arquivar" }));
+    await user.click(screen.getByRole("button", { name: textoEmIndonesio("Arsipkan") }));
 
     const dialogo = await screen.findByRole("alertdialog");
-    expect(within(dialogo).getByText("Arquivar esta conversa?")).toBeTruthy();
+    expect(within(dialogo).getByText(textoEmIndonesio("Arsipkan percakapan ini?"))).toBeTruthy();
     expect(
       within(dialogo).getByText(
-        "Arquivar encerra este atendimento e guarda a conversa no histórico. Se o cliente escrever de novo, ela volta.",
+        textoEmIndonesio("Mengarsipkan mengakhiri layanan ini dan menyimpan percakapan di riwayat. Jika pelanggan mengirim pesan lagi, percakapan muncul kembali."),
       ),
     ).toBeTruthy();
     expect(arquivarMutate).not.toHaveBeenCalled();
 
-    await user.click(within(dialogo).getByRole("button", { name: "Arquivar" }));
+    await user.click(within(dialogo).getByRole("button", { name: textoEmIndonesio("Arsipkan") }));
     await waitFor(() => expect(arquivarMutate).toHaveBeenCalledTimes(1));
     expect(arquivarMutate).toHaveBeenCalledWith({
       conversation_id: "conv-1",
@@ -228,13 +229,13 @@ describe("ConversationHeader — Fechar e Arquivar por AlertDialog", () => {
     const user = userEvent.setup();
     render(<ConversationHeader conversation={conversa("closed")} />);
 
-    await user.click(screen.getByRole("button", { name: "Arquivar" }));
+    await user.click(screen.getByRole("button", { name: textoEmIndonesio("Arsipkan") }));
 
     const dialogo = await screen.findByRole("alertdialog");
-    expect(within(dialogo).getByText("Arquivar esta conversa?")).toBeTruthy();
+    expect(within(dialogo).getByText(textoEmIndonesio("Arsipkan percakapan ini?"))).toBeTruthy();
     expect(
       screen.queryByText(
-        "Arquivar encerra este atendimento e guarda a conversa no histórico. Se o cliente escrever de novo, ela volta.",
+        textoEmIndonesio("Mengarsipkan mengakhiri layanan ini dan menyimpan percakapan di riwayat. Jika pelanggan mengirim pesan lagi, percakapan muncul kembali."),
       ),
     ).toBeNull();
   });
@@ -244,13 +245,13 @@ describe("ConversationHeader — busca dentro da conversa (#1793)", () => {
   it("o botão só existe com quem o atenda, e só abre a busca — nenhuma ação de atendimento", async () => {
     const user = userEvent.setup();
     const { rerender } = render(<ConversationHeader conversation={conversa("open")} />);
-    expect(screen.queryByRole("button", { name: "Buscar nesta conversa" })).toBeNull();
+    expect(screen.queryByRole("button", { name: textoEmIndonesio("Cari di percakapan ini") })).toBeNull();
 
     const buscar = vi.fn();
     rerender(
       <ConversationHeader conversation={conversa("open")} onBuscar={buscar} buscaAberta={false} />,
     );
-    const botao = screen.getByRole("button", { name: "Buscar nesta conversa" });
+    const botao = screen.getByRole("button", { name: textoEmIndonesio("Cari di percakapan ini") });
     expect(botao).toHaveAttribute("aria-expanded", "false");
     await user.click(botao);
     expect(buscar).toHaveBeenCalledOnce();

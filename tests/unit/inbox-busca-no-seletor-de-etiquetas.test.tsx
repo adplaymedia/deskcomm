@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * A BUSCA DENTRO DO SELETOR DE ETIQUETAS (#2498).
  *
@@ -94,8 +95,8 @@ afterEach(cleanup);
 /** Abre o menu de etiqueta e devolve o campo de busca dentro dele. */
 async function campoDeBuscaAberto(value: InboxFiltersValue = VALUE) {
   const ctx = abrirMenu(value);
-  await ctx.user.click(screen.getByRole("button", { name: GATILHO }));
-  const campo = screen.getByPlaceholderText(BUSCA) as HTMLInputElement;
+  await ctx.user.click(screen.getByRole("button", { name: textoEmIndonesio(GATILHO) }));
+  const campo = screen.getByPlaceholderText(textoEmIndonesio(BUSCA)) as HTMLInputElement;
   return { ...ctx, campo };
 }
 
@@ -173,7 +174,7 @@ describe("filtrar preserva a seleção múltipla e o modo E/OU (#2498)", () => {
     );
     // …e o modo OU continua o modo — o rádio só existe com DUAS escolhidas, e
     // ele é a prova de que a segunda escolha não se perdeu no caminho.
-    expect(screen.getByRole("menuitemradio", { name: "Qualquer uma (OU)" })).toHaveAttribute(
+    expect(screen.getByRole("menuitemradio", { name: textoEmIndonesio("Salah satu (ATAU)") })).toHaveAttribute(
       "aria-checked",
       "true",
     );

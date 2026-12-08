@@ -80,7 +80,8 @@ const DADO_GRAVADO_EM_PORTUGUES = ["Cliente Anonimizado #N"];
 
 /** As palavras em português que a tradução carrega sem serem nome próprio nem dado citado. */
 function sobraDePortugues(valor: string): string[] {
-  const semDado = DADO_GRAVADO_EM_PORTUGUES.reduce((texto, dado) => texto.split(dado).join(" "), valor);
+  const semDado = DADO_GRAVADO_EM_PORTUGUES.reduce((texto, dado) => texto.split(dado).join(" "), valor)
+    .replace(/\{\{?[A-Za-z_][A-Za-z0-9_]*\}?\}/g, " ");
   return palavras(semDado).filter(
     (palavra) =>
       (LETRA_DO_PORTUGUES.test(palavra) && !NOMES_PROPRIOS_COM_ACENTO.has(palavra)) ||
@@ -103,6 +104,7 @@ describe("o catálogo em inglês", () => {
     expect(sobraDePortugues("Salvar assinatura")).toEqual(["Salvar"]);
     // Nome próprio e dado citado passam.
     expect(sobraDePortugues("São Paulo (Brazil)")).toEqual([]);
+    expect(sobraDePortugues("{quem} at {quando}")).toEqual([]);
     expect(sobraDePortugues('The name becomes "Cliente Anonimizado #N".')).toEqual([]);
   });
 

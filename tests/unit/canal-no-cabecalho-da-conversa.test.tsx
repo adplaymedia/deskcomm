@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * O CANAL DA CONVERSA NAS DUAS TELAS ONDE ELE TEM DE APARECER (#2383).
  *
@@ -94,23 +95,23 @@ describe("no CABEÇALHO da conversa aberta", () => {
     pintar({ display_name: "Peças", phone_number: "+19392301037" });
 
     const badge = screen.getByTestId("canal-da-conversa");
-    expect(badge).toHaveTextContent("Peças");
+    expect(badge).toHaveTextContent(textoEmIndonesio("Peças"));
     // Mesmo `title` da lista: o badge encolhe com nome longo e quem passa o
     // mouse lê o texto inteiro.
-    expect(screen.getByTitle("Entrou por Peças")).toBeInTheDocument();
+    expect(screen.getByTitle(textoEmIndonesio("Entrou por Peças"))).toBeInTheDocument();
     // PII: com nome amigável o número não é exibido — nem aqui nem na lista.
     expect(badge.textContent).not.toContain("+193****1037");
     // #2383 (critério 5): a fonte é a SESSÃO da conversa, não o contato. O
     // contato aqui é "5517999"; se o rótulo saísse dele o badge diria outra
     // coisa — e o atendente leria o número da pessoa como se fosse o canal.
-    expect(badge).not.toHaveTextContent("5517999");
+    expect(badge).not.toHaveTextContent(textoEmIndonesio("5517999"));
     // Aceite: "layout continua utilizável… com nomes de canal maiores".
     expect(badge.className).toContain("max-w-");
     expect(badge.className).toContain("truncate");
     // O badge ACRESCENTA: o logo do provider continua na linha do nome, e é
     // justamente a insuficiência dele (igual para Peças e Vendas) que o badge
     // existe para cobrir.
-    expect(screen.getByRole("img", { name: "WhatsApp" })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: textoEmIndonesio("WhatsApp") })).toBeInTheDocument();
   });
 
   it("sem canal, o cabeçalho fica EXATAMENTE como estava", () => {
@@ -119,7 +120,7 @@ describe("no CABEÇALHO da conversa aberta", () => {
     pintar(null);
 
     expect(screen.queryByTestId("canal-da-conversa")).not.toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "João da Silva" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: textoEmIndonesio("João da Silva") })).toBeInTheDocument();
     // Nenhum título "Entrou por …" no header: sem canal não há o que explicar.
     expect(document.querySelector('[title^="Entrou por"]')).toBeNull();
   });

@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * O CARTÃO DO ACERVO oferece ABRIR O MATERIAL (#3059).
  *
@@ -67,7 +68,7 @@ describe("abrir o material pelo cartão (#3059)", () => {
 
     const abrir = screen.getByTestId(`material-abrir-${FONTE}`);
     expect(abrir.getAttribute("href")).toBe(`/app/ai/knowledge/sources/${FONTE}`);
-    expect(abrir.textContent).toContain("Ler o material");
+    expect(abrir.textContent).toContain(textoEmIndonesio("Baca materi"));
     // O nome do material também é porta: quem olha a grade clica no título.
     expect(screen.getByTestId(`material-abrir-nome-${FONTE}`).getAttribute("href")).toBe(
       `/app/ai/knowledge/sources/${FONTE}`,

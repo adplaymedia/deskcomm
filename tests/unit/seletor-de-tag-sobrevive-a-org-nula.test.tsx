@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * O SELETOR DE ETIQUETA SOBREVIVE AO VOCABULÁRIO VOLTANDO A `undefined` (#1336),
  * COM DUBLÊS QUE RESPEITAM O `orgId` DOS HOOKS.
@@ -56,7 +57,7 @@ vi.mock("@/hooks/inbox/useConversationCounts", () => ({
 
 const GATILHO = "Filtrar por tag";
 /** O gatilho deixou de ser um `Select` (#1274): é botão com `aria-label`. */
-const gatilho = () => screen.queryByLabelText(GATILHO);
+const gatilho = () => screen.queryByLabelText(textoEmIndonesio(GATILHO));
 const base: InboxFiltersValue = { tab: "unassigned", search: "", onlyUnread: false };
 
 beforeEach(() => {
@@ -103,7 +104,7 @@ describe("seletor de etiqueta x vocabulário voltando a undefined (dublês que r
     rerender(<InboxFilters value={{ ...comFiltro }} onChange={() => {}} />);
 
     const user = userEvent.setup({ delay: null });
-    await user.click(screen.getByRole("button", { name: GATILHO }));
+    await user.click(screen.getByRole("button", { name: textoEmIndonesio(GATILHO) }));
     expect(screen.getByRole("menuitemcheckbox", { name: /apagada/ })).toBeInTheDocument();
   });
 });

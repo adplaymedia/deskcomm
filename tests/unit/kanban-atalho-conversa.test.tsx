@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 import { readFileSync } from "node:fs";
 
 import { fireEvent, render, screen } from "@testing-library/react";
@@ -47,7 +48,7 @@ const conversa = (over: Partial<NonNullable<Lead["conversa"]>> = {}) =>
 describe("mostra a última mensagem", () => {
   it("pinta a prévia — sem ela o atalho é uma aposta", () => {
     render(<ConversaSlot conversa={conversa()} />);
-    expect(screen.getByText("Quiero saber el precio")).toBeInTheDocument();
+    expect(screen.getByText(textoEmIndonesio("Quiero saber el precio"))).toBeInTheDocument();
   });
 
   it("aponta para o inbox NESTA conversa", () => {
@@ -59,17 +60,17 @@ describe("mostra a última mensagem", () => {
     // "3 sem ler" e "12 sem ler" pedem urgências diferentes; um ponto colapsa
     // as duas.
     render(<ConversaSlot conversa={conversa({ unread: 12 })} />);
-    expect(screen.getByLabelText("12 sem ler")).toHaveTextContent("12");
+    expect(screen.getByLabelText(textoEmIndonesio("12 sem ler"))).toHaveTextContent("12");
   });
 
   it("sem não lidas não pinta contador", () => {
     render(<ConversaSlot conversa={conversa({ unread: 0 })} />);
-    expect(screen.queryByLabelText(/sem ler/)).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(new RegExp("belum dibaca", ""))).not.toBeInTheDocument();
   });
 
   it("conversa existente mas vazia diz isso, em vez de linha em branco", () => {
     render(<ConversaSlot conversa={conversa({ preview: null })} />);
-    expect(screen.getByText("conversa sem mensagens")).toBeInTheDocument();
+    expect(screen.getByText(textoEmIndonesio("percakapan tanpa pesan"))).toBeInTheDocument();
     expect(screen.getByRole("link")).toBeInTheDocument();
   });
 });
@@ -141,7 +142,7 @@ describe("o elo que some sem barulho", () => {
     ).toMatch(/leads:\s*leadsComMarcadores\.leads/);
   });
 
-  it("contato SEM conversa sai como `null`, não ausente — senão \"Abrir conversa\" nunca aparece (#1993)", () => {
+  it('contato SEM conversa sai como `null`, não ausente — senão "Abrir conversa" nunca aparece (#1993)', () => {
     // O slot e o dossiê só pintam a ação com `conversa === null`; `undefined` é
     // "ainda não carregou" e fica mudo. A primeira versão do #2207 testava o
     // componente com `conversa={null}` direto, um valor que a rota não produzia:

@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * G4-02 — Inbox com escopo (acceptance 1 e 4). Prova que a visão 'Todas' é
  * ocultada para `agent` em modo own* e visível para manager/admin/viewer, e que
@@ -125,32 +126,32 @@ describe("InboxFilters render — 3 visões + escopo", () => {
       Object.defineProperty(list, "clientWidth", { configurable: true, get: () => width });
       Object.defineProperty(list, "scrollWidth", { configurable: true, value: 520 });
       vi.spyOn(list, "getBoundingClientRect").mockReturnValue({ left: 0 } as DOMRect);
-      const all = screen.getByRole("tab", { name: /Todas/ });
+      const all = screen.getByRole("tab", { name: new RegExp("Semua", "") });
       Object.defineProperty(all, "offsetWidth", { configurable: true, value: 40 });
       vi.spyOn(all, "getBoundingClientRect").mockImplementation(
         () => ({ left: 210 - list.scrollLeft }) as DOMRect,
       );
       rerender(<InboxFilters value={{ ...VALUE, tab: "all" }} onChange={onChange} />);
       expect(list.scrollLeft).toBe(140);
-      expect(screen.getByRole("button", { name: "Aba anterior" })).toBeInTheDocument();
-      expect(screen.getByRole("button", { name: "Próxima aba" })).toBeInTheDocument();
-      fireEvent.click(screen.getByRole("button", { name: "Próxima aba" }));
+      expect(screen.getByRole("button", { name: textoEmIndonesio("Tab sebelumnya") })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: textoEmIndonesio("Tab berikutnya") })).toBeInTheDocument();
+      fireEvent.click(screen.getByRole("button", { name: textoEmIndonesio("Tab berikutnya") }));
       expect(onChange).toHaveBeenCalledWith({ ...VALUE, tab: "closed" });
 
       width = 260;
       act(() => onResize([], {} as ResizeObserver));
       expect(list.scrollLeft).toBe(100);
 
-      const archived = screen.getByRole("tab", { name: /Arquivadas/ });
+      const archived = screen.getByRole("tab", { name: new RegExp("Diarsipkan", "") });
       Object.defineProperty(archived, "offsetWidth", { configurable: true, value: 60 });
       vi.spyOn(archived, "getBoundingClientRect").mockImplementation(
         () => ({ left: 430 - list.scrollLeft }) as DOMRect,
       );
       rerender(<InboxFilters value={{ ...VALUE, tab: "archived" }} onChange={onChange} />);
       expect(list.scrollLeft).toBe(260);
-      expect(screen.getByRole("button", { name: "Aba anterior" })).toBeInTheDocument();
-      expect(screen.queryByRole("button", { name: "Próxima aba" })).not.toBeInTheDocument();
-      expect(screen.getByRole("tab", { name: /Arquivadas/ })).toHaveAttribute("data-state", "active");
+      expect(screen.getByRole("button", { name: textoEmIndonesio("Tab sebelumnya") })).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: textoEmIndonesio("Tab berikutnya") })).not.toBeInTheDocument();
+      expect(screen.getByRole("tab", { name: new RegExp("Diarsipkan", "") })).toHaveAttribute("data-state", "active");
     } finally {
       vi.unstubAllGlobals();
     }
@@ -160,23 +161,23 @@ describe("InboxFilters render — 3 visões + escopo", () => {
   it("agent em modo own*: mostra Minhas e Fila, esconde Todas", () => {
     setOrg("agent", "own_and_unassigned");
     render(<InboxFilters value={VALUE} onChange={() => {}} />);
-    expect(screen.getByRole("tab", { name: /Minhas/ })).toBeInTheDocument();
-    expect(screen.getByRole("tab", { name: /Fila/ })).toBeInTheDocument();
-    expect(screen.queryByRole("tab", { name: /Todas/ })).not.toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: new RegExp("Milik saya", "") })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: new RegExp("Antrean", "") })).toBeInTheDocument();
+    expect(screen.queryByRole("tab", { name: new RegExp("Semua", "") })).not.toBeInTheDocument();
   });
 
   it("manager: mostra Todas", () => {
     setOrg("manager", "own_and_unassigned");
     render(<InboxFilters value={VALUE} onChange={() => {}} />);
-    expect(screen.getByRole("tab", { name: /Todas/ })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: new RegExp("Semua", "") })).toBeInTheDocument();
   });
 
   it("contagens por visão são renderizadas (Fila=3, Minhas=2)", () => {
     setOrg("manager", "all");
     render(<InboxFilters value={VALUE} onChange={() => {}} />);
-    expect(screen.getByRole("tab", { name: /Fila/ })).toHaveTextContent("3");
-    expect(screen.getByRole("tab", { name: /Minhas/ })).toHaveTextContent("2");
-    expect(screen.getByRole("tab", { name: /Todas/ })).toHaveTextContent("5");
+    expect(screen.getByRole("tab", { name: new RegExp("Antrean", "") })).toHaveTextContent(textoEmIndonesio("3"));
+    expect(screen.getByRole("tab", { name: new RegExp("Milik saya", "") })).toHaveTextContent(textoEmIndonesio("2"));
+    expect(screen.getByRole("tab", { name: new RegExp("Semua", "") })).toHaveTextContent(textoEmIndonesio("5"));
   });
 });
 
@@ -185,14 +186,14 @@ describe("InboxFilters — seletor de número e o filtro órfão", () => {
     setOrg("manager", "all");
     canaisRef.current = [canal()];
     render(<InboxFilters value={VALUE} onChange={() => {}} />);
-    expect(screen.queryByLabelText(SELETOR)).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(textoEmIndonesio(SELETOR))).not.toBeInTheDocument();
   });
 
   it("dois números: o seletor aparece com os dois", () => {
     setOrg("manager", "all");
     canaisRef.current = [canal(), canal({ id: "canal-2", display_name: "Suporte" })];
     render(<InboxFilters value={VALUE} onChange={() => {}} />);
-    expect(screen.getByLabelText(SELETOR)).toBeInTheDocument();
+    expect(screen.getByLabelText(textoEmIndonesio(SELETOR))).toBeInTheDocument();
   });
 
   /**
@@ -207,9 +208,9 @@ describe("InboxFilters — seletor de número e o filtro órfão", () => {
     render(
       <InboxFilters value={{ ...VALUE, channel_session_id: "canal-excluido" }} onChange={() => {}} />,
     );
-    const seletor = screen.getByLabelText(SELETOR);
+    const seletor = screen.getByLabelText(textoEmIndonesio(SELETOR));
     expect(seletor).toBeInTheDocument();
-    expect(seletor).toHaveTextContent("Número removido");
+    expect(seletor).toHaveTextContent(textoEmIndonesio("Nomor dihapus"));
   });
 
   /**
@@ -230,9 +231,9 @@ describe("InboxFilters — seletor de número e o filtro órfão", () => {
     // `Select` (que era `role="combobox"`) e virou um botão de menu, mas o RÓTULO
     // ACESSÍVEL é o mesmo — e é por ele que se procura o controle, e por ele que
     // o dicionário de tradução o indexa.
-    const seletor = screen.getByLabelText("Filtrar por tag");
+    const seletor = screen.getByLabelText(textoEmIndonesio("Filter berdasarkan tag"));
     expect(seletor).toBeInTheDocument();
-    expect(seletor).toHaveTextContent("etiqueta-orfa");
+    expect(seletor).toHaveTextContent(textoEmIndonesio("etiqueta-orfa"));
   });
 
   /**
@@ -245,14 +246,14 @@ describe("InboxFilters — seletor de número e o filtro órfão", () => {
     setOrg("manager", "all");
     tagsDoContatoRef.current = ["vip"];
     render(<InboxFilters value={VALUE} onChange={() => {}} />);
-    expect(screen.getByLabelText("Filtrar por tag")).toBeInTheDocument();
+    expect(screen.getByLabelText(textoEmIndonesio("Filter berdasarkan tag"))).toBeInTheDocument();
   });
 
   it("marcador que só existe na CONVERSA faz o seletor aparecer", () => {
     setOrg("manager", "all");
     tagsRef.current = ["reclamacao"];
     render(<InboxFilters value={VALUE} onChange={() => {}} />);
-    expect(screen.getByLabelText("Filtrar por tag")).toBeInTheDocument();
+    expect(screen.getByLabelText(textoEmIndonesio("Filter berdasarkan tag"))).toBeInTheDocument();
   });
 
   it("CONTROLE: sem vocabulário e SEM filtro, o seletor de tag não aparece", () => {
@@ -261,16 +262,16 @@ describe("InboxFilters — seletor de número e o filtro órfão", () => {
     setOrg("manager", "all");
     tagsRef.current = [];
     render(<InboxFilters value={VALUE} onChange={() => {}} />);
-    expect(screen.queryByLabelText("Filtrar por tag")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(textoEmIndonesio("Filter berdasarkan tag"))).not.toBeInTheDocument();
   });
 
   it("filtro que casa com a lista: nada de 'Número removido'", () => {
     setOrg("manager", "all");
     canaisRef.current = [canal(), canal({ id: "canal-2", display_name: "Suporte" })];
     render(<InboxFilters value={{ ...VALUE, channel_session_id: "canal-2" }} onChange={() => {}} />);
-    const seletor = screen.getByLabelText(SELETOR);
-    expect(seletor).toHaveTextContent("Suporte");
-    expect(seletor).not.toHaveTextContent("Número removido");
+    const seletor = screen.getByLabelText(textoEmIndonesio(SELETOR));
+    expect(seletor).toHaveTextContent(textoEmIndonesio("Suporte"));
+    expect(seletor).not.toHaveTextContent(textoEmIndonesio("Número removido"));
   });
 
   /**
@@ -285,6 +286,6 @@ describe("InboxFilters — seletor de número e o filtro órfão", () => {
     render(
       <InboxFilters value={{ ...VALUE, channel_session_id: "canal-1" }} onChange={() => {}} />,
     );
-    expect(screen.queryByText("Número removido")).not.toBeInTheDocument();
+    expect(screen.queryByText(textoEmIndonesio("Nomor dihapus"))).not.toBeInTheDocument();
   });
 });

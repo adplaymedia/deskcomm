@@ -1,3 +1,5 @@
+import { nomeEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * O AVISO "FALTA A SUA IA PRINCIPAL" SÓ APARECE QUANDO FALTA MESMO.
  *
@@ -41,8 +43,12 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("@/lib/api/client", () => ({ apiClient: api }));
 vi.mock("@/components/feedback/ApiErrorToast", () => ({ showApiError: vi.fn() }));
-vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn(), loading: vi.fn(), dismiss: vi.fn() } }));
-vi.mock("@/app/app/ai/credentials/_actions", () => ({ refreshCredentialsView: vi.fn(async () => {}) }));
+vi.mock("sonner", () => ({
+  toast: { success: vi.fn(), error: vi.fn(), loading: vi.fn(), dismiss: vi.fn() },
+}));
+vi.mock("@/app/app/ai/credentials/_actions", () => ({
+  refreshCredentialsView: vi.fn(async () => {}),
+}));
 // A página pergunta pelo interruptor `login_codex` (#1672); desligado, o painel
 // do login por assinatura não entra, e o aviso é o único assunto deste teste.
 vi.mock("@/lib/instalacao/modulos", async (orig) => ({
@@ -83,7 +89,9 @@ vi.mock("@/lib/supabase/server", () => ({
 
 vi.mock("@/lib/ai/gateway-binding", () => ({
   resolverModeloDoPonto: vi.fn(async () =>
-    banco.iaPrincipal ? { model: {}, modelId: "anthropic/claude-haiku-4-5", origem: "padrao" } : null,
+    banco.iaPrincipal
+      ? { model: {}, modelId: "anthropic/claude-haiku-4-5", origem: "padrao" }
+      : null,
   ),
 }));
 
@@ -112,7 +120,12 @@ const ANTHROPIC = credencial("anthropic", "33333333-3333-4333-8333-333333333333"
 
 /** Todas as variáveis que `lerAmbiente` lê para IA — o `.env.local` não entra. */
 function ambiente(preenchidas: string[]) {
-  for (const nome of ["ANTHROPIC_API_KEY", "OPENAI_API_KEY", "OPENROUTER_API_KEY", "AI_GATEWAY_API_KEY"]) {
+  for (const nome of [
+    "ANTHROPIC_API_KEY",
+    "OPENAI_API_KEY",
+    "OPENROUTER_API_KEY",
+    "AI_GATEWAY_API_KEY",
+  ]) {
     vi.stubEnv(nome, preenchidas.includes(nome) ? "chave-da-instalacao" : "");
   }
 }
@@ -126,9 +139,7 @@ async function abrir(linhas: CredentialRow[]) {
   qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
     <IdiomaProvider locale="pt-BR">
-      <QueryClientProvider client={qc}>
-        {pagina}
-      </QueryClientProvider>
+      <QueryClientProvider client={qc}>{pagina}</QueryClientProvider>
     </IdiomaProvider>,
   );
 }
@@ -150,20 +161,24 @@ describe("tela de Credenciais — o aviso de que falta a IA principal", () => {
   it("só a chave do Jev e nenhuma IA na instalação: avisa", async () => {
     ambiente([]);
     await abrir([JEV]);
-    expect(screen.getByTestId("aviso-so-decisao")).toHaveTextContent(/falta a chave da sua IA principal/);
+    expect(screen.getByTestId("aviso-so-decisao")).toHaveTextContent(
+      nomeEmIndonesio(/falta a chave da sua IA principal/),
+    );
     // Controle positivo: a chave do Jev está na lista (não sumiu no agrupamento).
-    expect(screen.getByText("Jev (TypeSafe AI)")).toBeInTheDocument();
+    expect(screen.getByText(textoEmIndonesio("Jev (TypeSafe AI)"))).toBeInTheDocument();
   });
 
-  it.each([["ANTHROPIC_API_KEY"], ["OPENAI_API_KEY"], ["OPENROUTER_API_KEY"], ["AI_GATEWAY_API_KEY"]])(
-    "só a chave do Jev, mas a instalação trouxe %s: não avisa",
-    async (variavel) => {
-      ambiente([variavel]);
-      await abrir([JEV]);
-      expect(screen.getByText("Jev (TypeSafe AI)")).toBeInTheDocument();
-      expect(screen.queryByTestId("aviso-so-decisao")).toBeNull();
-    },
-  );
+  it.each([
+    ["ANTHROPIC_API_KEY"],
+    ["OPENAI_API_KEY"],
+    ["OPENROUTER_API_KEY"],
+    ["AI_GATEWAY_API_KEY"],
+  ])("só a chave do Jev, mas a instalação trouxe %s: não avisa", async (variavel) => {
+    ambiente([variavel]);
+    await abrir([JEV]);
+    expect(screen.getByText(textoEmIndonesio("Jev (TypeSafe AI)"))).toBeInTheDocument();
+    expect(screen.queryByTestId("aviso-so-decisao")).toBeNull();
+  });
 
   it("a chave de conversa RECUSADA não conta como IA principal", async () => {
     ambiente([]);
@@ -181,11 +196,13 @@ describe("tela de Credenciais — o aviso de que falta a IA principal", () => {
 describe("tela de Credenciais — onde a chave do Jev trabalha", () => {
   const ACEITE = { em: "2026-09-01T12:00:00.000Z", por: "44444444-4444-4444-8444-444444444444" };
 
-  it("Jev ligado: a chave que ele usa diz \"Usada em\" com a tarefa dele", async () => {
+  it('Jev ligado: a chave que ele usa diz "Usada em" com a tarefa dele', async () => {
     ambiente([]);
     banco.settings = { jev: { ligado: true, modo: "observacao", aceite: ACEITE } };
     await abrir([JEV, ANTHROPIC]);
-    expect(screen.getByTestId("credencial-usada-em")).toHaveTextContent("Usada em: Medir o clima da conversa");
+    expect(screen.getByTestId("credencial-usada-em")).toHaveTextContent(
+      "Digunakan di: Ukur suasana percakapan",
+    );
     // Só na chave do Jev: a de conversa não ganha a linha.
     expect(screen.getAllByTestId("credencial-usada-em")).toHaveLength(1);
   });
@@ -197,55 +214,71 @@ describe("tela de Credenciais — onde a chave do Jev trabalha", () => {
     ambiente([]);
     banco.settings = { jev: { ligado: true, modo: "decide", aceite: ACEITE } };
     await abrir([{ ...JEV, validated_at: null }, ANTHROPIC]);
-    expect(screen.queryByTestId("credencial-usada-em"), "chave em teste não sai para a rede").toBeNull();
+    expect(
+      screen.queryByTestId("credencial-usada-em"),
+      "chave em teste não sai para a rede",
+    ).toBeNull();
 
     // A lista relida (o que o diálogo pede 3 s depois) já traz a chave validada.
     api.get.mockResolvedValue({ data: [JEV, ANTHROPIC] });
     await qc.invalidateQueries();
     expect(await screen.findByTestId("credencial-usada-em")).toHaveTextContent(
-      "Usada em: Medir o clima da conversa",
+      "Digunakan di: Ukur suasana percakapan",
     );
   });
 
-  it("a escolha do agente só entra no \"Usada em\" com um roteador de intenção ativo", async () => {
+  it('a escolha do agente só entra no "Usada em" com um roteador de intenção ativo', async () => {
     ambiente([]);
     banco.settings = { jev: { ligado: true, modo: "observacao", aceite: ACEITE } };
     await abrir([JEV, ANTHROPIC]);
-    expect(screen.getByTestId("credencial-usada-em")).not.toHaveTextContent("Escolher qual agente atende");
-
+    expect(screen.getByTestId("credencial-usada-em")).not.toHaveTextContent(
+      textoEmIndonesio("Escolher qual agente atende"),
+    );
     // Ativo, mas sem intenção nenhuma (o estado logo depois de criar um): o Jev
     // nunca é perguntado, e a chave não trabalha nisso.
     cleanup();
     banco.roteadores = [{ id: "roteador-vazio", intencoes: [{ count: 0 }] }];
     await abrir([JEV, ANTHROPIC]);
-    expect(screen.getByTestId("credencial-usada-em")).not.toHaveTextContent("Escolher qual agente atende");
+    expect(screen.getByTestId("credencial-usada-em")).not.toHaveTextContent(
+      textoEmIndonesio("Pilih agen mana yang menanganinya"),
+    );
 
     cleanup();
     banco.roteadores = [{ id: "roteador-ativo", intencoes: [{ count: 2 }] }];
     await abrir([JEV, ANTHROPIC]);
-    expect(screen.getByTestId("credencial-usada-em")).toHaveTextContent("Escolher qual agente atende");
+    expect(screen.getByTestId("credencial-usada-em")).toHaveTextContent(
+      textoEmIndonesio("Pilih agen mana yang menanganinya"),
+    );
   });
 
-  it("a leitura da resposta ao follow-up só entra no \"Usada em\" com um follow-up publicado com o passo \"Classificar (IA)\"", async () => {
+  it('a leitura da resposta ao follow-up só entra no "Usada em" com um follow-up publicado com o passo "Classificar (IA)"', async () => {
     ambiente([]);
     banco.settings = { jev: { ligado: true, modo: "observacao", aceite: ACEITE } };
-    const grafo = (...tipos: string[]) => ({ graph: { nodes: tipos.map((type) => ({ type, config: { classes: ["quer", "não quer"] } })) } });
+    const grafo = (...tipos: string[]) => ({
+      graph: { nodes: tipos.map((type) => ({ type, config: { classes: ["quer", "não quer"] } })) },
+    });
     const fluxo = (...tipos: string[]) => ({ versao: grafo(...tipos) });
     banco.fluxos = [fluxo("trigger", "action", "end")];
     await abrir([JEV, ANTHROPIC]);
-    expect(screen.getByTestId("credencial-usada-em")).not.toHaveTextContent("Ler a resposta ao follow-up");
+    expect(screen.getByTestId("credencial-usada-em")).not.toHaveTextContent(
+      textoEmIndonesio("Ler a resposta ao follow-up"),
+    );
 
     cleanup();
     banco.fluxos = [fluxo("trigger", "action", "ai_classify")];
     await abrir([JEV, ANTHROPIC]);
-    expect(screen.getByTestId("credencial-usada-em")).toHaveTextContent("Ler a resposta ao follow-up");
+    expect(screen.getByTestId("credencial-usada-em")).toHaveTextContent(
+      textoEmIndonesio("Baca balasan follow-upnya"),
+    );
 
     // Nenhum publicado, mas uma inscrição andando numa versão com o passo: a chave trabalha nisso.
     cleanup();
     banco.fluxos = [];
     banco.versoesEmCurso = [grafo("trigger", "action", "ai_classify")];
     await abrir([JEV, ANTHROPIC]);
-    expect(screen.getByTestId("credencial-usada-em")).toHaveTextContent("Ler a resposta ao follow-up");
+    expect(screen.getByTestId("credencial-usada-em")).toHaveTextContent(
+      textoEmIndonesio("Baca balasan follow-upnya"),
+    );
   });
 
   it("Jev desligado: a chave dele não trabalha em nada", async () => {
@@ -262,7 +295,9 @@ describe("tela de Credenciais — o que excluir a chave do Jev faz", () => {
   /** Abre o diálogo de exclusão do cartão que diz "Usada em" — o da chave em uso. */
   function excluirAChaveEmUso(): HTMLElement {
     const cartao = screen.getByTestId("credencial-usada-em").parentElement as HTMLElement;
-    fireEvent.click(within(cartao).getByRole("button", { name: "Excluir credencial" }));
+    fireEvent.click(
+      within(cartao).getByRole("button", { name: textoEmIndonesio("Hapus kredensial") }),
+    );
     return screen.getByRole("alertdialog");
   }
 
@@ -273,28 +308,34 @@ describe("tela de Credenciais — o que excluir a chave do Jev faz", () => {
 
   it("com a IA principal medindo: ela volta a medir sozinha", async () => {
     await abrir([JEV, ANTHROPIC]);
-    expect(excluirAChaveEmUso()).toHaveTextContent(/volta a ser medido só pela sua IA principal/);
+    expect(excluirAChaveEmUso()).toHaveTextContent(
+      nomeEmIndonesio(/volta a ser medido só pela sua IA principal/),
+    );
   });
 
   it("sem IA principal: o diálogo diz que o clima para de ser medido", async () => {
     banco.iaPrincipal = false;
     await abrir([JEV]);
     const dialogo = excluirAChaveEmUso();
-    expect(dialogo).toHaveTextContent(/deixa de ser medido/);
-    expect(dialogo).not.toHaveTextContent(/volta a ser medido/);
+    expect(dialogo).toHaveTextContent(nomeEmIndonesio(/deixa de ser medido/));
+    expect(dialogo).not.toHaveTextContent(nomeEmIndonesio(/volta a ser medido/));
   });
 
   it("sobrando outra chave do Jev que passou no teste: não diz que o Jev desliga", async () => {
-    const maisNova = { ...JEV, id: "55555555-5555-4555-8555-555555555555", created_at: "2099-01-01T00:00:00.000Z" };
+    const maisNova = {
+      ...JEV,
+      id: "55555555-5555-4555-8555-555555555555",
+      created_at: "2099-01-01T00:00:00.000Z",
+    };
     await abrir([JEV, maisNova, ANTHROPIC]);
     const dialogo = excluirAChaveEmUso();
-    expect(dialogo).toHaveTextContent(/passa a usar a outra chave/);
-    expect(dialogo).not.toHaveTextContent(/é desligado/);
+    expect(dialogo).toHaveTextContent(nomeEmIndonesio(/passa a usar a outra chave/));
+    expect(dialogo).not.toHaveTextContent(nomeEmIndonesio(/é desligado/));
   });
 
   it("a chave do Jev não mostra 'Em uso por 0' ao lado do 'Usada em'", async () => {
     await abrir([JEV]);
     const cartao = screen.getByTestId("credencial-usada-em").parentElement as HTMLElement;
-    expect(cartao).not.toHaveTextContent(/Em uso por/);
+    expect(cartao).not.toHaveTextContent(new RegExp("Sedang digunakan oleh", ""));
   });
 });

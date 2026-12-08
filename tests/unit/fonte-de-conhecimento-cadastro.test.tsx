@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * Cadastro de material de conhecimento pela tela.
  *
@@ -37,10 +38,7 @@ vi.mock("sonner", () => ({
 
 import { NovoMaterialDialog } from "@/components/ai/NovoMaterialDialog";
 import { KnowledgeSourceCard } from "@/components/ai/KnowledgeSourceCard";
-import {
-  ChaveDeConhecimento,
-  type EstadoDaChave,
-} from "@/components/ai/ChaveDeConhecimento";
+import { ChaveDeConhecimento, type EstadoDaChave } from "@/components/ai/ChaveDeConhecimento";
 import type { SourceRow } from "@/hooks/ai/useKnowledgeSources";
 
 const CONTEUDO = [
@@ -111,9 +109,7 @@ afterEach(() => {
 describe("NovoMaterialDialog — o tipo escolhido é o tipo enviado", () => {
   it('tipo "faq" chega na API como "faq"', async () => {
     const spy = dublarFetch();
-    render(
-      <NovoMaterialDialog aberto onFechar={() => {}} onCriado={() => {}} podeIndexar />,
-    );
+    render(<NovoMaterialDialog aberto onFechar={() => {}} onCriado={() => {}} podeIndexar />);
 
     fireEvent.change(screen.getByTestId("material-nome"), { target: { value: "FAQ da loja" } });
     fireEvent.change(screen.getByTestId("material-conteudo"), { target: { value: CONTEUDO } });
@@ -126,9 +122,7 @@ describe("NovoMaterialDialog — o tipo escolhido é o tipo enviado", () => {
 
   it('tipo "documento" chega na API como "documento" — nunca reescrito para faq', async () => {
     const spy = dublarFetch();
-    render(
-      <NovoMaterialDialog aberto onFechar={() => {}} onCriado={() => {}} podeIndexar />,
-    );
+    render(<NovoMaterialDialog aberto onFechar={() => {}} onCriado={() => {}} podeIndexar />);
 
     fireEvent.click(screen.getByTestId("material-tipo-documento"));
     fireEvent.change(screen.getByTestId("material-nome"), { target: { value: "Política" } });
@@ -143,9 +137,7 @@ describe("NovoMaterialDialog — o tipo escolhido é o tipo enviado", () => {
 
   for (const tipo of ["conversas", "catalogo"] as const) {
     it(`"${tipo}" não pode ser cadastrado à mão — ele é preenchido por rotina`, () => {
-      render(
-        <NovoMaterialDialog aberto onFechar={() => {}} onCriado={() => {}} podeIndexar />,
-      );
+      render(<NovoMaterialDialog aberto onFechar={() => {}} onCriado={() => {}} podeIndexar />);
       // Desabilitado, e não ausente: sumir com a opção esconderia que o material
       // EXISTE e chega sozinho — que é a informação que a pessoa precisa.
       expect(screen.getByTestId(`material-tipo-${tipo}`)).toBeDisabled();
@@ -154,20 +146,13 @@ describe("NovoMaterialDialog — o tipo escolhido é o tipo enviado", () => {
 
   it("sem chave, o diálogo DIZ que o material vai ficar esperando", () => {
     render(
-      <NovoMaterialDialog
-        aberto
-        onFechar={() => {}}
-        onCriado={() => {}}
-        podeIndexar={false}
-      />,
+      <NovoMaterialDialog aberto onFechar={() => {}} onCriado={() => {}} podeIndexar={false} />,
     );
     expect(screen.getByTestId("material-aviso-sem-chave")).toBeInTheDocument();
   });
 
   it("COM chave, o aviso de espera não aparece (controle)", () => {
-    render(
-      <NovoMaterialDialog aberto onFechar={() => {}} onCriado={() => {}} podeIndexar />,
-    );
+    render(<NovoMaterialDialog aberto onFechar={() => {}} onCriado={() => {}} podeIndexar />);
     // Sem este controle, o caso acima passaria com o aviso renderizado SEMPRE —
     // que é ruído, não informação.
     expect(screen.queryByTestId("material-aviso-sem-chave")).toBeNull();
@@ -188,9 +173,7 @@ describe("NovoMaterialDialog — o tipo escolhido é o tipo enviado", () => {
     );
     vi.stubGlobal("fetch", spy);
 
-    render(
-      <NovoMaterialDialog aberto onFechar={() => {}} onCriado={() => {}} podeIndexar />,
-    );
+    render(<NovoMaterialDialog aberto onFechar={() => {}} onCriado={() => {}} podeIndexar />);
     fireEvent.change(screen.getByTestId("material-nome"), { target: { value: "FAQ da loja" } });
     fireEvent.change(screen.getByTestId("material-conteudo"), { target: { value: CONTEUDO } });
     fireEvent.click(screen.getByTestId("material-criar"));
@@ -295,8 +278,8 @@ describe("KnowledgeSourceCard — só oferece controle onde existe ação", () =
         onMudou={() => {}}
       />,
     );
-    expect(screen.getByText("Esperando a chave")).toBeInTheDocument();
-    expect(screen.getByText(/Por que não entrou/)).toBeInTheDocument();
+    expect(screen.getByText(textoEmIndonesio("Menunggu API key"))).toBeInTheDocument();
+    expect(screen.getByText(new RegExp("Mengapa tidak disertakan", ""))).toBeInTheDocument();
   });
 });
 
@@ -332,7 +315,10 @@ describe("ChaveDeConhecimento — o beco vira saída", () => {
 
     fireEvent.click(screen.getByTestId("conhecimento-cadastrar-chave"));
     fireEvent.click(screen.getByTestId("conhecimento-provedor-openrouter"));
-    expect(screen.getByTestId("conhecimento-chave-input")).toHaveAttribute("placeholder", "sk-or-…");
+    expect(screen.getByTestId("conhecimento-chave-input")).toHaveAttribute(
+      "placeholder",
+      textoEmIndonesio("sk-or-…"),
+    );
     fireEvent.change(screen.getByTestId("conhecimento-chave-input"), {
       target: { value: "chave-ficticia-openrouter" },
     });
@@ -341,7 +327,7 @@ describe("ChaveDeConhecimento — o beco vira saída", () => {
     await waitFor(() => expect(spy).toHaveBeenCalledTimes(1));
     expect(corpoEnviado(spy)).toMatchObject({
       provider: "openrouter",
-      label: "Chave da OpenRouter",
+      label: "Kunci OpenRouter",
       api_key: "chave-ficticia-openrouter",
     });
   });
@@ -361,21 +347,26 @@ describe("ChaveDeConhecimento — quem prepara a base", () => {
 
     fireEvent.click(screen.getByTestId("conhecimento-cadastrar-chave"));
     fireEvent.click(screen.getByTestId("conhecimento-provedor-google"));
-    expect(screen.getByTestId("conhecimento-chave-input")).toHaveAttribute("placeholder", "AIza…");
+    expect(screen.getByTestId("conhecimento-chave-input")).toHaveAttribute(
+      "placeholder",
+      textoEmIndonesio("AIza…"),
+    );
     fireEvent.change(screen.getByTestId("conhecimento-chave-input"), {
       target: { value: "chave-ficticia-google" },
     });
     fireEvent.click(screen.getByTestId("conhecimento-chave-salvar"));
 
     await waitFor(() => expect(spy).toHaveBeenCalledTimes(1));
-    expect(corpoEnviado(spy)).toMatchObject({ provider: "google", label: "Chave do Google" });
+    expect(corpoEnviado(spy)).toMatchObject({ provider: "google", label: "API key Google" });
   });
 
   it("o aviso de que a base é refeita vem ANTES: nada é enviado até confirmar", async () => {
     const spy = vi.fn(
       async (_url: string, _init?: RequestInit) =>
         new Response(
-          JSON.stringify({ data: { provedor: "google", mudou: true, fila: { total: 2, emitidos: 2 } } }),
+          JSON.stringify({
+            data: { provedor: "google", mudou: true, fila: { total: 2, emitidos: 2 } },
+          }),
           { status: 200, headers: { "content-type": "application/json" } },
         ),
     );
@@ -388,12 +379,14 @@ describe("ChaveDeConhecimento — quem prepara a base", () => {
       />,
     );
 
-    expect(screen.getByTestId("conhecimento-provedor")).toHaveTextContent("OpenAI");
+    expect(screen.getByTestId("conhecimento-provedor")).toHaveTextContent(
+      textoEmIndonesio("OpenAI"),
+    );
     fireEvent.click(screen.getByTestId("conhecimento-trocar-provedor"));
 
     const dialogo = await screen.findByTestId("conhecimento-trocar-provedor-dialogo");
-    expect(dialogo).toHaveTextContent("refaz a base inteira");
-    expect(dialogo).toHaveTextContent("preparado de novo");
+    expect(dialogo).toHaveTextContent("memproses ulang seluruh basis pengetahuan");
+    expect(dialogo).toHaveTextContent("disiapkan ulang");
     expect(spy).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByTestId("conhecimento-trocar-provedor-confirmar"));
@@ -423,10 +416,12 @@ describe("ChaveDeConhecimento — quem prepara a base", () => {
       />,
     );
     expect(screen.getByTestId("conhecimento-sem-chave")).toHaveTextContent(
-      "A base é preparada pelo Google, e a chave do Google não está mais utilizável",
+      textoEmIndonesio(
+        "Knowledge base disiapkan oleh Google, dan kunci Google tidak lagi bisa digunakan",
+      ),
     );
     expect(screen.getByTestId("conhecimento-trocar-provedor")).toHaveTextContent(
-      "Trocar para a OpenAI",
+      textoEmIndonesio("Beralih ke OpenAI"),
     );
     fireEvent.click(screen.getByTestId("conhecimento-cadastrar-chave"));
     expect(screen.getByTestId("conhecimento-provedor-google")).toBeChecked();
@@ -436,7 +431,7 @@ describe("ChaveDeConhecimento — quem prepara a base", () => {
     render(<ChaveDeConhecimento estado={CHAVE_OK} onChaveCadastrada={() => {}} />);
     expect(screen.queryByTestId("conhecimento-trocar-provedor")).toBeNull();
     expect(screen.getByTestId("conhecimento-provedor")).toHaveTextContent(
-      "Para usar o Google, cadastre a chave dele em",
+      textoEmIndonesio("Untuk memakai Google, daftarkan API key di"),
     );
   });
 });

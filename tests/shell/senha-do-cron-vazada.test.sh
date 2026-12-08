@@ -56,6 +56,11 @@ cat > "$WORK/bin/git" <<'STUB'
 case "${1:-}" in rev-parse) echo abc1234 ;; esac
 exit 0
 STUB
+# Cada cenário roda um agente por vez; o Mac não fornece o flock da VPS.
+cat > "$WORK/bin/flock" <<'STUB'
+#!/usr/bin/env bash
+exit 0
+STUB
 # A guarda de arquitetura do `_common.sh` recusa install/update em ARM (o Mac
 # de quem roda a suíte); a VPS de verdade é x86_64.
 cat > "$WORK/bin/uname" <<'STUB'

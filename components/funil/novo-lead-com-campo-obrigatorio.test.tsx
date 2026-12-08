@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * NOVO LEAD: O CAMPO QUE A ETAPA EXIGE APARECE NO PRÓPRIO FORMULÁRIO (#3038).
  *
@@ -157,11 +158,11 @@ function abrir(settings: Record<string, unknown>, stages: Stage[] = [PROSPECCAO]
 }
 
 async function preencherTitulo(user: ReturnType<typeof userEvent.setup>) {
-  await user.type(screen.getByLabelText("Título"), "Consulta trabalhista");
+  await user.type(screen.getByLabelText(textoEmIndonesio("Judul")), "Consulta trabalhista");
 }
 
 function clicarEmCriarLead(user: ReturnType<typeof userEvent.setup>) {
-  return user.click(screen.getByRole("button", { name: "Criar lead" }));
+  return user.click(screen.getByRole("button", { name: textoEmIndonesio("Buat lead") }));
 }
 
 beforeEach(() => {
@@ -178,7 +179,7 @@ describe("Novo Lead numa etapa que exige campo personalizado (#3038)", () => {
 
     // O input que o formulário não tinha: sem ele a pessoa era avisada de um
     // campo que não existia na tela.
-    await user.type(await screen.findByLabelText("Tipo de cliente"), "Varejo");
+    await user.type(await screen.findByLabelText(textoEmIndonesio("Tipo de cliente")), "Varejo");
     await preencherTitulo(user);
     await clicarEmCriarLead(user);
 
@@ -193,19 +194,19 @@ describe("Novo Lead numa etapa que exige campo personalizado (#3038)", () => {
     const user = userEvent.setup();
     abrir(settingsCom([campoTexto(), campoSelecao()]));
 
-    expect(await screen.findByLabelText("Tipo de cliente")).toBeTruthy();
-    expect(screen.getByRole("combobox", { name: "Segmento" })).toBeTruthy();
+    expect(await screen.findByLabelText(textoEmIndonesio("Tipo de cliente"))).toBeTruthy();
+    expect(screen.getByRole("combobox", { name: textoEmIndonesio("Segmento") })).toBeTruthy();
 
     // Com um só preenchido, a criação não vai à rede: a ida e volta que o
     // servidor recusaria é o "Criando…" que não terminava.
-    await user.type(screen.getByLabelText("Tipo de cliente"), "Varejo");
+    await user.type(screen.getByLabelText(textoEmIndonesio("Tipo de cliente")), "Varejo");
     await preencherTitulo(user);
     await clicarEmCriarLead(user);
     expect(criarLead).not.toHaveBeenCalled();
-    expect(screen.getByRole("alert").textContent).toContain("Segmento");
+    expect(screen.getByRole("alert").textContent).toContain(textoEmIndonesio("Segmento"));
 
-    await user.click(screen.getByRole("combobox", { name: "Segmento" }));
-    await user.click(await screen.findByRole("option", { name: "Indústria" }));
+    await user.click(screen.getByRole("combobox", { name: textoEmIndonesio("Segmento") }));
+    await user.click(await screen.findByRole("option", { name: textoEmIndonesio("Indústria") }));
 
     expect(screen.queryByRole("alert")).toBeNull();
     await clicarEmCriarLead(user);
@@ -220,8 +221,8 @@ describe("Novo Lead numa etapa que exige campo personalizado (#3038)", () => {
     const user = userEvent.setup();
     abrir(settingsCom([campoSelecao()]));
 
-    await user.click(await screen.findByRole("combobox", { name: "Segmento" }));
-    await user.click(await screen.findByRole("option", { name: "Varejo" }));
+    await user.click(await screen.findByRole("combobox", { name: textoEmIndonesio("Segmento") }));
+    await user.click(await screen.findByRole("option", { name: textoEmIndonesio("Varejo") }));
     await preencherTitulo(user);
     await clicarEmCriarLead(user);
 
@@ -235,7 +236,7 @@ describe("Novo Lead numa etapa que exige campo personalizado (#3038)", () => {
     const user = userEvent.setup();
     abrir(settingsCom([campoData()]));
 
-    const campo = await screen.findByLabelText("Renovação");
+    const campo = await screen.findByLabelText(textoEmIndonesio("Renovação"));
     expect(campo.getAttribute("type")).toBe("date");
     fireEvent.change(campo, { target: { value: "2026-12-01" } });
 
@@ -275,8 +276,8 @@ describe("Novo Lead numa etapa que exige campo personalizado (#3038)", () => {
     // O recorte é da ETAPA, não do funil: numa etapa que não exige nada, o
     // formulário não ganha campo nenhum.
     abrir(settings, [SEM_EXIGENCIA]);
-    await screen.findByLabelText("Título");
-    expect(screen.queryByLabelText("Tipo de cliente")).toBeNull();
+    await screen.findByLabelText(textoEmIndonesio("Judul"));
+    expect(screen.queryByLabelText(textoEmIndonesio("Tipo de cliente"))).toBeNull();
   });
 
   it("o aviso de campo obrigatório nunca mais aparece sem saída", async () => {
@@ -290,10 +291,10 @@ describe("Novo Lead numa etapa que exige campo personalizado (#3038)", () => {
     // em "Criando…" — a frase "Preencha os campos obrigatórios…" sozinha, sem
     // um único input para preencher.
     expect(criarLead).not.toHaveBeenCalled();
-    expect(screen.getByRole("button", { name: "Criar lead" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: textoEmIndonesio("Buat lead") })).toBeTruthy();
     // O aviso continua existindo — mas agora AO LADO do campo que ele pede.
-    expect(screen.getByLabelText("Tipo de cliente")).toBeTruthy();
-    expect(screen.getByRole("alert").textContent).toContain("Tipo de cliente");
+    expect(screen.getByLabelText(textoEmIndonesio("Tipo de cliente"))).toBeTruthy();
+    expect(screen.getByRole("alert").textContent).toContain(textoEmIndonesio("Tipo de cliente"));
   });
 
   it("a rota de criação aceita os campos: o schema não os descarta em silêncio", () => {

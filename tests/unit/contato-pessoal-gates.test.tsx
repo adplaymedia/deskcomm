@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -175,7 +176,7 @@ describe("gate do botão pessoal no cabeçalho", () => {
     const { unmount } = render(<ConversationHeader conversation={conversa(false)} />);
     await user.click(screen.getByTestId("marcar-pessoal"));
     expect(marcarMutate).not.toHaveBeenCalled();
-    expect(await screen.findByText("Marcar este contato como pessoal?")).toBeTruthy();
+    expect(await screen.findByText(textoEmIndonesio("Tandai kontak ini sebagai pribadi?"))).toBeTruthy();
     unmount();
   });
 

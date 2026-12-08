@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -192,15 +193,15 @@ describe("painel da conversa — Etapa do funil", () => {
     renderPainel();
     const user = userEvent.setup();
 
-    const seletor = await screen.findByRole("combobox", { name: "Etapa do funil" });
-    expect(seletor.textContent).toContain("Dados incompletos");
+    const seletor = await screen.findByRole("combobox", { name: textoEmIndonesio("Tahap pipeline") });
+    expect(seletor.textContent).toContain(textoEmIndonesio("Dados incompletos"));
 
     await user.click(seletor);
     const opcoes = (await screen.findAllByRole("option")).map((o) => o.textContent);
     expect(opcoes).toEqual(["Dados incompletos", "Pedido confirmado", "Entregue", "Cancelado"]);
 
     const leiturasAntes = get.mock.calls.length;
-    await user.click(screen.getByRole("option", { name: "Pedido confirmado" }));
+    await user.click(screen.getByRole("option", { name: textoEmIndonesio("Pedido confirmado") }));
 
     await waitFor(() =>
       expect(post).toHaveBeenCalledWith("/api/v1/leads/bulk", {
@@ -220,16 +221,16 @@ describe("painel da conversa — Etapa do funil", () => {
     renderPainel();
     const user = userEvent.setup();
 
-    await user.click(await screen.findByRole("combobox", { name: "Etapa do funil" }));
+    await user.click(await screen.findByRole("combobox", { name: textoEmIndonesio("Tahap pipeline") }));
     await user.click(await screen.findByRole("option", { name: "Cancelado" }));
 
     // Não moveu: perder pede motivo. A janela traz os motivos DO FUNIL, não o padrão do produto.
     expect(post).not.toHaveBeenCalled();
-    await user.click(await screen.findByRole("radio", { name: "preço" }));
-    expect(screen.getByRole("radio", { name: "sumiu" })).toBeTruthy();
+    await user.click(await screen.findByRole("radio", { name: textoEmIndonesio("preço") }));
+    expect(screen.getByRole("radio", { name: textoEmIndonesio("sumiu") })).toBeTruthy();
 
     const leiturasAntes = get.mock.calls.length;
-    await user.click(screen.getByRole("button", { name: "Confirmar" }));
+    await user.click(screen.getByRole("button", { name: textoEmIndonesio("Konfirmasi") }));
 
     await waitFor(() =>
       expect(post).toHaveBeenCalledWith("/api/v1/leads/l-1/lose", { lost_reason: "preço" }),
@@ -243,8 +244,8 @@ describe("painel da conversa — Etapa do funil", () => {
     renderPainel();
     const user = userEvent.setup();
 
-    await user.click(await screen.findByRole("combobox", { name: "Etapa do funil" }));
-    await user.click(await screen.findByRole("option", { name: "Dados incompletos" }));
+    await user.click(await screen.findByRole("combobox", { name: textoEmIndonesio("Tahap pipeline") }));
+    await user.click(await screen.findByRole("option", { name: textoEmIndonesio("Dados incompletos") }));
     expect(post).not.toHaveBeenCalled();
   });
 
@@ -261,13 +262,13 @@ describe("painel da conversa — Etapa do funil", () => {
     renderPainel();
     const user = userEvent.setup();
 
-    await user.click(await screen.findByRole("combobox", { name: "Etapa do funil" }));
-    await user.click(await screen.findByRole("option", { name: "Pedido confirmado" }));
+    await user.click(await screen.findByRole("combobox", { name: textoEmIndonesio("Tahap pipeline") }));
+    await user.click(await screen.findByRole("option", { name: textoEmIndonesio("Pedido confirmado") }));
 
     await waitFor(() => expect(post).toHaveBeenCalledTimes(1));
-    await waitFor(() => expect(screen.getByRole("combobox", { name: "Etapa do funil" })).not.toBeDisabled());
+    await waitFor(() => expect(screen.getByRole("combobox", { name: textoEmIndonesio("Tahap pipeline") })).not.toBeDisabled());
     expect(toast.success).not.toHaveBeenCalled();
-    expect(screen.getByRole("combobox", { name: "Etapa do funil" }).textContent).toContain("Dados incompletos");
+    expect(screen.getByRole("combobox", { name: textoEmIndonesio("Tahap pipeline") }).textContent).toContain(textoEmIndonesio("Dados incompletos"));
   });
 
   it("resposta sem as etapas do funil não desenha seletor vazio", async () => {
@@ -275,7 +276,7 @@ describe("painel da conversa — Etapa do funil", () => {
     renderPainel();
 
     // Guarda de vacuidade: o bloco do negócio desenhou — o seletor é que não.
-    await waitFor(() => expect(screen.getByTestId("inbox-campos-lead").textContent).toContain("Pedidos"));
+    await waitFor(() => expect(screen.getByTestId("inbox-campos-lead").textContent).toContain("Pedido"));
     expect(screen.queryByTestId("inbox-etapa-do-negocio")).toBeNull();
   });
 });

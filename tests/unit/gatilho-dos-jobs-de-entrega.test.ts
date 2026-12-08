@@ -259,6 +259,31 @@ const GATILHO_ESPERADO: Record<string, { condicao: string | null; efeito: string
       "obrigatório. Se não rodar, uma imagem sem o driver só aparece quando alguém conecta um MySQL na VPS.",
   },
 
+  "deskcomm-id-manual.yml::prepare": {
+    condicao: null,
+    efeito:
+      "Este job inventaria o catálogo indonésio no checkout oficial fixado e só libera " +
+      "o candidato quando o estágio manual pede build-and-test e o catálogo está completo.",
+  },
+  "deskcomm-id-manual.yml::checks": {
+    condicao: "needs.prepare.outputs.build == 'true'",
+    efeito:
+      "Este job verifica tipos, lint e a suíte unitária do candidato. Pula no estágio " +
+      "inventory, que não prepara candidato; desligá-lo em build-and-test deixa o código sem verificação.",
+  },
+  "deskcomm-id-manual.yml::build": {
+    condicao: "needs.prepare.outputs.build == 'true'",
+    efeito:
+      "Este job constrói as imagens do candidato depois dos checks, sem publicar. Pula no " +
+      "estágio inventory; desligá-lo em build-and-test deixa o browser sem as imagens que precisa medir.",
+  },
+  "deskcomm-id-manual.yml::browser-qa": {
+    condicao: "needs.prepare.outputs.build == 'true'",
+    efeito:
+      "Este job prova o candidato pelo browser com as mesmas imagens construídas pelo build. " +
+      "Pula no estágio inventory; desligá-lo em build-and-test deixa a tradução sem prova de tela.",
+  },
+
   // --- e o que legitimamente tem interruptor -----------------------------------
   "acolhida.yml::acolher": {
     condicao:

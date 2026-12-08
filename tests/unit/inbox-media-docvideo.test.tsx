@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
@@ -43,10 +44,12 @@ describe("VideoMedia", () => {
 
     const aspectVideoBox = container.querySelector(".aspect-video");
     expect(aspectVideoBox).not.toBeNull();
-    expect(screen.getByText("Mídia indisponível")).toBeInTheDocument();
+    expect(screen.getByText(textoEmIndonesio("Media tidak tersedia"))).toBeInTheDocument();
 
     // Verifica que o fallback está dentro do container aspect-video
-    expect(aspectVideoBox?.contains(screen.getByText("Mídia indisponível"))).toBe(true);
+    expect(
+      aspectVideoBox?.contains(screen.getByText(textoEmIndonesio("Media tidak tersedia"))),
+    ).toBe(true);
   });
 });
 
@@ -62,14 +65,14 @@ describe("DocumentCard", () => {
       />,
     );
     // Sem nome original, a extensão vem identificada como extensão (#2613).
-    expect(screen.getByText("Documento PDF")).toBeInTheDocument();
+    expect(screen.getByText(textoEmIndonesio("Documento PDF"))).toBeInTheDocument();
     expect(screen.getByText(/3,0 MB/)).toBeInTheDocument();
     // O caminho do arquivo abre a mídia; o ícone é o download, que pede o nome.
-    expect(screen.getByRole("link", { name: /^Documento PDF \(3,0 MB\)$/ })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: /^Dokumen PDF \(3,0 MB\)$/ })).toHaveAttribute(
       "href",
       "/api/v1/messages/m5/media",
     );
-    const link = screen.getByRole("link", { name: /baixar documento pdf \(3,0 MB\)/i });
+    const link = screen.getByRole("link", { name: /unduh dokumen pdf \(3,0 MB\)/i });
     expect(link).toHaveAttribute("href", "/api/v1/messages/m5/media?baixar=1");
     expect(link).toHaveAttribute("target", "_blank");
   });

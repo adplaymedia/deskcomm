@@ -1,3 +1,4 @@
+import { nomeEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * O Admin Plataforma tem como trocar de tema — e por que isso merece catraca.
  *
@@ -65,7 +66,7 @@ describe("Admin Plataforma — troca de tema", () => {
     // O `aria-label` do `ThemeToggle` começa por "Tema: " e traz o estado
     // atual. Casar pelo prefixo em vez do texto inteiro evita que renomear o
     // estado ("system" → "sistema") derrube a guarda por motivo errado.
-    expect(screen.getByRole("button", { name: /^Tema: /i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: nomeEmIndonesio(/^Tema: /i) })).toBeInTheDocument();
   });
 
   it("o controle CICLA de fato — não é um botão decorativo", async () => {
@@ -74,13 +75,13 @@ describe("Admin Plataforma — troca de tema", () => {
     const usuario = userEvent.setup();
     tarja();
 
-    const botao = screen.getByRole("button", { name: /^Tema: /i });
+    const botao = screen.getByRole("button", { name: nomeEmIndonesio(/^Tema: /i) });
     const antes = botao.getAttribute("aria-label");
 
     await usuario.click(botao);
 
     const depois = screen
-      .getByRole("button", { name: /^Tema: /i })
+      .getByRole("button", { name: nomeEmIndonesio(/^Tema: /i) })
       .getAttribute("aria-label");
     expect(depois).not.toBe(antes);
   });

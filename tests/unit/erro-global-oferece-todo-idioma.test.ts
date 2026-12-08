@@ -3,7 +3,7 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { IDIOMAS } from "@/lib/i18n/idiomas";
+import { IDIOMAS_DO_SELETOR } from "@/lib/i18n/registro";
 
 /**
  * A página de erro global tem os botões de idioma escritos à mão: ela roda
@@ -14,7 +14,7 @@ import { IDIOMAS } from "@/lib/i18n/idiomas";
 const FONTE = readFileSync(join(__dirname, "..", "..", "app", "global-error.tsx"), "utf8");
 
 describe("a página de erro global", () => {
-  it.each(IDIOMAS)("oferece o botão de %s", (codigo) => {
+  it.each(IDIOMAS_DO_SELETOR)("oferece o botão de $codigo", ({ codigo }) => {
     expect(FONTE).toContain(`setIdioma("${codigo}")`);
   });
 });

@@ -1,3 +1,5 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
+import { nomeEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * A BARRA DE RECURSOS USA O MESMO CAMINHO DO `/` (#2833).
  *
@@ -192,7 +194,7 @@ describe("Composer + recursos pré-prontos", () => {
 
     fireEvent.click(screen.getByRole("button", { name: /boas vindas/i }));
 
-    const campo = screen.getByLabelText(/mensagem/i);
+    const campo = screen.getByLabelText(new RegExp("pesan", "i"));
     expect(campo).toHaveValue("Oi Ana, tudo bem?");
     // Editável: o operador ainda decide o que sai.
     expect(campo).not.toBeDisabled();
@@ -228,8 +230,8 @@ describe("Composer + recursos pré-prontos", () => {
     expect(within(fila).getByRole("img")).toBeInTheDocument();
     // O corpo interpolado entra como LEGENDA, não no campo: o texto não pode
     // estar nos dois lugares, senão a mensagem sairia duplicada.
-    expect(within(fila).getByLabelText("Legenda")).toHaveValue("Olha a tabela, Ana");
-    expect(screen.getByLabelText(/mensagem/i)).toHaveValue("");
+    expect(within(fila).getByLabelText(textoEmIndonesio("Keterangan"))).toHaveValue("Olha a tabela, Ana");
+    expect(screen.getByLabelText(new RegExp("pesan", "i"))).toHaveValue("");
     expect(fetchMock).toHaveBeenCalledWith(`/api/v1/message-templates/${IMAGEM_ID}/midias/0`);
     // E o clique não enviou nada.
     expect(sendMock).not.toHaveBeenCalled();
@@ -247,8 +249,8 @@ describe("Composer + recursos pré-prontos", () => {
     [
       "pelo /",
       () => {
-        fireEvent.change(screen.getByLabelText(/mensagem/i), { target: { value: "/áudio" } });
-        fireEvent.click(within(screen.getByRole("listbox")).getByText("Áudio preço"));
+        fireEvent.change(screen.getByLabelText(new RegExp("pesan", "i")), { target: { value: "/áudio" } });
+        fireEvent.click(within(screen.getByRole("listbox")).getByText(textoEmIndonesio("Áudio preço")));
       },
     ],
   ])("(f) depois de um recurso de áudio escolhido %s, o próximo `/` abre o menu", async (_, escolher) => {
@@ -256,11 +258,11 @@ describe("Composer + recursos pré-prontos", () => {
 
     escolher();
     const fila = await screen.findByRole("dialog");
-    fireEvent.click(within(fila).getByRole("button", { name: "Cancelar" }));
+    fireEvent.click(within(fila).getByRole("button", { name: textoEmIndonesio("Batal") }));
     expect(screen.queryByRole("dialog")).toBeNull();
 
-    fireEvent.change(screen.getByLabelText(/mensagem/i), { target: { value: "/boas" } });
-    expect(within(screen.getByRole("listbox")).getByText("Boas vindas")).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText(new RegExp("pesan", "i")), { target: { value: "/boas" } });
+    expect(within(screen.getByRole("listbox")).getByText(textoEmIndonesio("Boas vindas"))).toBeInTheDocument();
   });
 });
 
@@ -345,10 +347,10 @@ describe("BarraDeRecursos — marcação e recolhimento na tela (#3282)", () => 
     expect(within(barra).getByRole("button", { name: /boas vindas/i })).toBeInTheDocument();
 
     // ...mas o `/` continua listando TODAS — inclusive a desmarcada.
-    fireEvent.change(screen.getByLabelText(/mensagem/i), { target: { value: "/" } });
+    fireEvent.change(screen.getByLabelText(new RegExp("pesan", "i")), { target: { value: "/" } });
     const menu = screen.getByRole("listbox");
-    expect(within(menu).getByText("Só por atalho")).toBeInTheDocument();
-    expect(within(menu).getByText("Boas vindas")).toBeInTheDocument();
+    expect(within(menu).getByText(textoEmIndonesio("Só por atalho"))).toBeInTheDocument();
+    expect(within(menu).getByText(textoEmIndonesio("Boas vindas"))).toBeInTheDocument();
   });
 
   it("recolhida mostra uma linha com 'mais (N)', e o aberto sobrevive ao recarregar para o MESMO usuário", () => {
@@ -358,21 +360,21 @@ describe("BarraDeRecursos — marcação e recolhimento na tela (#3282)", () => 
     const barra = screen.getByTestId("barra-de-recursos");
     // Uma linha: RECURSOS_VISIVEIS_RECOLHIDA botões + o "mais (N)".
     expect(within(barra).getAllByRole("button")).toHaveLength(RECURSOS_VISIVEIS_RECOLHIDA + 1);
-    const mais = within(barra).getByRole("button", { name: "mais (2)" });
+    const mais = within(barra).getByRole("button", { name: textoEmIndonesio("lainnya (2)") });
     expect(within(barra).queryByRole("button", { name: /resposta 8/i })).toBeNull();
 
     // Abrir mostra o resto.
     fireEvent.click(mais);
     const aberta = screen.getByTestId("barra-de-recursos");
     expect(within(aberta).getByRole("button", { name: /resposta 8/i })).toBeInTheDocument();
-    expect(within(aberta).queryByRole("button", { name: /mais \(/i })).toBeNull();
+    expect(within(aberta).queryByRole("button", { name: nomeEmIndonesio(/mais \(/i) })).toBeNull();
 
     // "Recarregar a página" do mesmo usuário: a barra volta ABERTA.
     unmount();
     render(<BarraDeRecursos recursos={MUITAS} onEscolher={vi.fn()} usuarioId="u-1" />);
     const recarregada = screen.getByTestId("barra-de-recursos");
     expect(within(recarregada).getByRole("button", { name: /resposta 8/i })).toBeInTheDocument();
-    expect(within(recarregada).queryByRole("button", { name: /mais \(/i })).toBeNull();
+    expect(within(recarregada).queryByRole("button", { name: nomeEmIndonesio(/mais \(/i) })).toBeNull();
   });
 
   it("a memória do recolhimento é POR usuário", () => {
@@ -400,7 +402,7 @@ describe("Composer + recursos pré-prontos: o rascunho que já está no campo (#
   const DICA_DE_SEMPRE = "Prepara no compositor — você revisa e envia";
 
   function escrever(valor: string) {
-    const campo = screen.getByLabelText(/mensagem/i);
+    const campo = screen.getByLabelText(new RegExp("pesan", "i"));
     fireEvent.change(campo, { target: { value: valor } });
     return campo;
   }
@@ -415,7 +417,7 @@ describe("Composer + recursos pré-prontos: o rascunho que já está no campo (#
     // O que importa a quem atende: a frase escrita continua ali.
     expect(campo).toHaveValue(RASCUNHO);
     expect(botao).toBeDisabled();
-    expect(botao).toHaveAttribute("title", expect.stringContaining("substitui o texto do campo"));
+    expect(botao).toHaveAttribute("title", expect.stringContaining("mengganti teks di kolom"));
 
     // Enviou ou apagou o rascunho: a barra volta a valer.
     escrever("");
@@ -451,7 +453,7 @@ describe("Composer + recursos pré-prontos: o rascunho que já está no campo (#
     escrever("/boa");
     expect(botao).toBeEnabled();
     fireEvent.click(botao);
-    expect(screen.getByLabelText(/mensagem/i)).toHaveValue("Oi Ana, tudo bem?");
+    expect(screen.getByLabelText(new RegExp("pesan", "i"))).toHaveValue("Oi Ana, tudo bem?");
   });
 
   it("(j) resposta barrada com texto no campo: a dica não manda apagar o que o campo travado não deixa", () => {
@@ -460,9 +462,9 @@ describe("Composer + recursos pré-prontos: o rascunho que já está no campo (#
     renderComposer({ janelaFechada: "Janela de 24h fechada", initialDraft: RASCUNHO });
 
     const botao = screen.getByRole("button", { name: /boas vindas/i });
-    expect(screen.getByLabelText(/mensagem/i)).toBeDisabled();
+    expect(screen.getByLabelText(new RegExp("pesan", "i"))).toBeDisabled();
     expect(botao).toBeDisabled();
     // O motivo é a janela, não o rascunho: a dica continua a de sempre.
-    expect(botao).toHaveAttribute("title", DICA_DE_SEMPRE);
+    expect(botao).toHaveAttribute("title", textoEmIndonesio(DICA_DE_SEMPRE));
   });
 });

@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * O bloco "mover lead" pede o motivo quando o destino é etapa de perda.
  *
@@ -79,8 +80,8 @@ describe("MoveLeadForm — motivo da perda", () => {
     comEtapas();
     renderizar({ stage_id: COMUM });
 
-    expect(screen.queryByLabelText("Motivo da perda")).toBeNull();
-    expect(screen.queryByText("Escolha o motivo da perda.")).toBeNull();
+    expect(screen.queryByLabelText(textoEmIndonesio("Alasan gagal"))).toBeNull();
+    expect(screen.queryByText(textoEmIndonesio("Pilih alasan kerugian."))).toBeNull();
   });
 
   it("etapa de perda mostra o seletor obrigatório com as opções do funil", async () => {
@@ -88,10 +89,10 @@ describe("MoveLeadForm — motivo da perda", () => {
     const user = usuario();
     renderizar({ stage_id: PERDA });
 
-    await user.click(screen.getByRole("combobox", { name: "Motivo da perda" }));
+    await user.click(screen.getByRole("combobox", { name: textoEmIndonesio("Alasan gagal") }));
     expect(await screen.findByRole("option", { name: "Sem orçamento" })).toBeInTheDocument();
-    expect(screen.getByRole("option", { name: "Outro motivo" })).toBeInTheDocument();
-    expect(screen.getByText("Escolha o motivo da perda.")).toBeInTheDocument();
+    expect(screen.getByRole("option", { name: textoEmIndonesio("Alasan lain") })).toBeInTheDocument();
+    expect(screen.getByText(textoEmIndonesio("Pilih alasan kerugian."))).toBeInTheDocument();
   });
 
   it("escolher o motivo grava lost_reason no config", async () => {
@@ -99,7 +100,7 @@ describe("MoveLeadForm — motivo da perda", () => {
     const user = usuario();
     const gravados = renderizar({ stage_id: PERDA });
 
-    await user.click(screen.getByRole("combobox", { name: "Motivo da perda" }));
+    await user.click(screen.getByRole("combobox", { name: textoEmIndonesio("Alasan gagal") }));
     await user.click(await screen.findByRole("option", { name: "Sem orçamento" }));
 
     expect(gravados.at(-1)).toEqual({ stage_id: PERDA, lost_reason: "Sem orçamento" });
@@ -109,8 +110,8 @@ describe("MoveLeadForm — motivo da perda", () => {
     comEtapas();
     renderizar({ stage_id: PERDA, lost_reason: "Sem orçamento" });
 
-    expect(screen.getByLabelText("Motivo da perda")).toBeInTheDocument();
-    expect(screen.queryByText("Escolha o motivo da perda.")).toBeNull();
+    expect(screen.getByLabelText(textoEmIndonesio("Alasan gagal"))).toBeInTheDocument();
+    expect(screen.queryByText(textoEmIndonesio("Pilih alasan kerugian."))).toBeNull();
   });
 
   it("trocar para etapa comum limpa o lost_reason", async () => {
@@ -118,8 +119,8 @@ describe("MoveLeadForm — motivo da perda", () => {
     const user = usuario();
     const gravados = renderizar({ stage_id: PERDA, lost_reason: "Sem orçamento" });
 
-    await user.click(screen.getByRole("combobox", { name: "Etapa de destino" }));
-    await user.click(await screen.findByRole("option", { name: "Proposta · Vendas" }));
+    await user.click(screen.getByRole("combobox", { name: textoEmIndonesio("Tahap tujuan") }));
+    await user.click(await screen.findByRole("option", { name: textoEmIndonesio("Proposta · Vendas") }));
 
     expect(gravados.at(-1)).toEqual({ stage_id: COMUM });
   });
@@ -129,8 +130,8 @@ describe("MoveLeadForm — motivo da perda", () => {
     const user = usuario();
     const gravados = renderizar({ stage_id: PERDA, lost_reason: "Sem orçamento" });
 
-    await user.click(screen.getByRole("combobox", { name: "Etapa de destino" }));
-    await user.click(await screen.findByRole("option", { name: "Perdido 2 · Vendas" }));
+    await user.click(screen.getByRole("combobox", { name: textoEmIndonesio("Tahap tujuan") }));
+    await user.click(await screen.findByRole("option", { name: textoEmIndonesio("Perdido 2 · Vendas") }));
 
     expect(gravados.at(-1)).toEqual({ stage_id: PERDA_MESMO_FUNIL, lost_reason: "Sem orçamento" });
   });
@@ -140,8 +141,8 @@ describe("MoveLeadForm — motivo da perda", () => {
     const user = usuario();
     const gravados = renderizar({ stage_id: PERDA, lost_reason: "Sem orçamento" });
 
-    await user.click(screen.getByRole("combobox", { name: "Etapa de destino" }));
-    await user.click(await screen.findByRole("option", { name: "Perdido · Suporte" }));
+    await user.click(screen.getByRole("combobox", { name: textoEmIndonesio("Tahap tujuan") }));
+    await user.click(await screen.findByRole("option", { name: textoEmIndonesio("Perdido · Suporte") }));
 
     expect(gravados.at(-1)).toEqual({ stage_id: PERDA_OUTRO_FUNIL });
   });
@@ -150,7 +151,7 @@ describe("MoveLeadForm — motivo da perda", () => {
     comEtapas();
     renderizar({ stage_id: PERDA_OUTRO_FUNIL, lost_reason: "Sem orçamento" });
 
-    expect(screen.getByRole("combobox", { name: "Motivo da perda" })).toHaveTextContent("Escolha o motivo");
-    expect(screen.getByText("Escolha o motivo da perda.")).toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: textoEmIndonesio("Alasan gagal") })).toHaveTextContent(textoEmIndonesio("Pilih alasannya"));
+    expect(screen.getByText(textoEmIndonesio("Pilih alasan kerugian."))).toBeInTheDocument();
   });
 });

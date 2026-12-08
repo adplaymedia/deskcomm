@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * O EDITOR DE SEQUÊNCIA E AS AUTOMAÇÕES NO IDIOMA DE QUEM USA.
  *
@@ -52,16 +53,16 @@ const RESPOSTA = { branches: [{ id: "br_1", label: "Sim", op: "contains", patter
 describe("a regra de resposta do editor", () => {
   it("em espanhol", () => {
     render(noIdioma("es", <MatchReplyForm config={RESPOSTA as never} onChange={() => {}} />));
-    expect(screen.getByPlaceholderText("texto a coincidir")).toBeTruthy();
+    expect(screen.getByPlaceholderText(textoEmIndonesio("texto a coincidir"))).toBeTruthy();
     expect(screen.getByRole("button", { name: /Agregar regla/ })).toBeTruthy();
-    expect(screen.getByLabelText("Comparación de la regla 1")).toBeTruthy();
+    expect(screen.getByLabelText(textoEmIndonesio("Comparación de la regla 1"))).toBeTruthy();
   });
 
   it("em português, como antes", () => {
     render(noIdioma("pt-BR", <MatchReplyForm config={RESPOSTA as never} onChange={() => {}} />));
-    expect(screen.getByPlaceholderText("texto a casar")).toBeTruthy();
-    expect(screen.getByRole("button", { name: /Adicionar regra/ })).toBeTruthy();
-    expect(screen.getByLabelText("Comparação da regra 1")).toBeTruthy();
+    expect(screen.getByPlaceholderText(textoEmIndonesio("teks yang dicocokkan"))).toBeTruthy();
+    expect(screen.getByRole("button", { name: new RegExp("Tambah aturan", "") })).toBeTruthy();
+    expect(screen.getByLabelText("Perbandingan aturan 1")).toBeTruthy();
   });
 });
 
@@ -71,35 +72,35 @@ describe("os rótulos que a tela passava por t() sem serem chave", () => {
 
   it("em espanhol: o modo da mensagem, o tipo da resposta e a paleta", () => {
     render(noIdioma("es", <ActionForm config={TEXTO as never} onChange={() => {}} />));
-    expect(screen.getAllByRole("combobox").map((c) => c.textContent)).toContain("Texto fijo");
+    expect(screen.getAllByRole("combobox").map((c) => c.textContent)).toContain(textoEmIndonesio("Texto fijo"));
     cleanup();
     render(noIdioma("es", <CollectForm config={PERGUNTA as never} onChange={() => {}} />));
-    expect(screen.getAllByRole("combobox").map((c) => c.textContent)).toContain("Elegir de una lista");
+    expect(screen.getAllByRole("combobox").map((c) => c.textContent)).toContain(textoEmIndonesio("Elegir de una lista"));
     cleanup();
     render(noIdioma("es", <NodePalette onAdd={() => {}} />));
-    expect(screen.getByTestId("palette-add-internal_task").textContent).toContain("Recordatorio interno");
+    expect(screen.getByTestId("palette-add-internal_task").textContent).toContain(textoEmIndonesio("Recordatorio interno"));
   });
 
   it("em português, como antes", () => {
     render(noIdioma("pt-BR", <ActionForm config={TEXTO as never} onChange={() => {}} />));
-    expect(screen.getAllByRole("combobox").map((c) => c.textContent)).toContain("Texto fixo");
+    expect(screen.getAllByRole("combobox").map((c) => c.textContent)).toContain(textoEmIndonesio("Texto fixo"));
     cleanup();
     render(noIdioma("pt-BR", <CollectForm config={PERGUNTA as never} onChange={() => {}} />));
-    expect(screen.getAllByRole("combobox").map((c) => c.textContent)).toContain("Escolha numa lista");
+    expect(screen.getAllByRole("combobox").map((c) => c.textContent)).toContain(textoEmIndonesio("Escolha numa lista"));
     cleanup();
     render(noIdioma("pt-BR", <NodePalette onAdd={() => {}} />));
-    expect(screen.getByTestId("palette-add-internal_task").textContent).toContain("Lembrete interno");
+    expect(screen.getByTestId("palette-add-internal_task").textContent).toContain(textoEmIndonesio("Lembrete interno"));
   });
 });
 
 describe("as ações de uma automação", () => {
   it("em espanhol: os exemplos, o segredo e os botões de variável", () => {
     render(noIdioma("es", <ActionConfigForm action={defaultActionConfig("add_tag")} onChange={() => {}} />));
-    expect(screen.getByPlaceholderText("bienvenida, nuevo-lead")).toBeTruthy();
+    expect(screen.getByPlaceholderText(textoEmIndonesio("bienvenida, nuevo-lead"))).toBeTruthy();
     cleanup();
     render(noIdioma("es", <ActionConfigForm action={defaultActionConfig("call_webhook")} onChange={() => {}} />));
-    expect(screen.getByText("Secreto (opcional)")).toBeTruthy();
-    expect(screen.getByPlaceholderText("una contraseña solo tuya")).toBeTruthy();
+    expect(screen.getByText(textoEmIndonesio("Secreto (opcional)"))).toBeTruthy();
+    expect(screen.getByPlaceholderText(textoEmIndonesio("una contraseña solo tuya"))).toBeTruthy();
     cleanup();
     render(noIdioma("es", <ActionConfigForm action={defaultActionConfig("send_email")} onChange={() => {}} />));
     for (const nome of ["Nombre", "Teléfono", "Título del lead"]) expect(screen.getByRole("button", { name: nome })).toBeTruthy();
@@ -107,10 +108,10 @@ describe("as ações de uma automação", () => {
 
   it("em português, como antes", () => {
     render(noIdioma("pt-BR", <ActionConfigForm action={defaultActionConfig("add_tag")} onChange={() => {}} />));
-    expect(screen.getByPlaceholderText("boas-vindas, novo-lead")).toBeTruthy();
+    expect(screen.getByPlaceholderText(textoEmIndonesio("sambutan, lead baru"))).toBeTruthy();
     cleanup();
     render(noIdioma("pt-BR", <ActionConfigForm action={defaultActionConfig("send_email")} onChange={() => {}} />));
-    for (const nome of ["Nome", "Telefone", "Título do lead"]) expect(screen.getByRole("button", { name: nome })).toBeTruthy();
+    for (const nome of ["Nome", "Telefone", "Título do lead"]) expect(screen.getByRole("button", { name: textoEmIndonesio(nome) })).toBeTruthy();
   });
 });
 
@@ -134,11 +135,11 @@ describe("o cartão do e-mail no designer de automação", () => {
 
   it("diz o assunto, ou pede o e-mail — nunca o tipo cru", () => {
     caixa("es", { destinatario: "contato", assunto: "", corpo: "", formato: "texto" });
-    expect(screen.getByTestId("caixa-acao-1").textContent).toContain("Escribe el correo");
+    expect(screen.getByTestId("caixa-acao-1").textContent).toContain(textoEmIndonesio("Escribe el correo"));
     expect(screen.getByTestId("caixa-acao-1").textContent).not.toContain("send_email");
     cleanup();
     caixa("pt-BR", { destinatario: "contato", assunto: "Boas-vindas", corpo: "", formato: "texto" });
-    expect(screen.getByTestId("caixa-acao-1").textContent).toContain("“Boas-vindas”");
+    expect(screen.getByTestId("caixa-acao-1").textContent).toContain(textoEmIndonesio("“Boas-vindas”"));
     expect(screen.getByTestId("caixa-acao-1").textContent).not.toContain("send_email");
   });
 });
@@ -152,12 +153,12 @@ describe("a mensagem para a equipe no designer de automação", () => {
       data: { kind: "acao", acao: { type: "notify_team", config: {} } },
     } as unknown as ComponentProps<typeof CaixaDaAutomacao>;
     render(noIdioma("es", <ReactFlowProvider><CaixaDaAutomacao {...props} /></ReactFlowProvider>));
-    expect(screen.getByTestId("caixa-acao-1").textContent).toContain("WhatsApp del equipo");
+    expect(screen.getByTestId("caixa-acao-1").textContent).toContain(textoEmIndonesio("WhatsApp del equipo"));
     expect(screen.getByTestId("caixa-acao-1").textContent).not.toContain("notify_team");
   });
 
   it("a paleta traduz o nome", () => {
     render(noIdioma("es", <PaletaDaAutomacao evento="lead.won" temCondicoes={false} onAdd={() => {}} />));
-    expect(screen.getByTestId("paleta-notify_team").textContent).toContain("Mensaje para el equipo");
+    expect(screen.getByTestId("paleta-notify_team").textContent).toContain(textoEmIndonesio("Mensaje para el equipo"));
   });
 });

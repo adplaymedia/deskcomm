@@ -1,3 +1,4 @@
+import { nomeEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * LIGAR A LIMPEZA CONSENTIMENTO O QUE E APAGADO DE VERDADE.
  *
@@ -63,7 +64,7 @@ describe("a confirmação de ligar a limpeza cita o anexo de nota interna", () =
     expect(confirm, "o confirm precisa ser chamado").toHaveBeenCalledTimes(1);
     const chamada = confirm.mock.calls[0];
     const texto = String(chamada?.[0] ?? "");
-    expect(texto).toContain("nota interna");
+    expect(texto).toContain("catatan internal");
     expect(texto).toContain("90");
     // a frase velha subdeclarava — não pode voltar
     expect(texto).not.toBe(
@@ -75,19 +76,19 @@ describe("a confirmação de ligar a limpeza cita o anexo de nota interna", () =
   it("a frase de ESTADO (desligado) também cita a nota interna", () => {
     tela("pt-BR", false);
     const paragrafo = screen
-      .getAllByText(/Desligado:|Desactivado:/)
+      .getAllByText(nomeEmIndonesio(/Desligado:|Desactivado:/))
       .map((n) => n.textContent ?? "")
       .join(" ");
-    expect(paragrafo).toContain("nota interna");
+    expect(paragrafo).toContain("catatan internal");
   });
 
   it("a frase de ESTADO (ligado) também cita a nota interna", () => {
     tela("pt-BR", true);
     const paragrafo = screen
-      .getAllByText(/Ligado:|Activado:/)
+      .getAllByText(nomeEmIndonesio(/Ligado:|Activado:/))
       .map((n) => n.textContent ?? "")
       .join(" ");
-    expect(paragrafo).toContain("nota interna");
+    expect(paragrafo).toContain("catatan internal");
   });
 
   it("em espanhol as três frases citam a nota interna", () => {

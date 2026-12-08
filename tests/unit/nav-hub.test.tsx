@@ -1,3 +1,5 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
+import { nomeEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * O hub é a vitrine de um grupo: mostra TUDO que ele tem, com descrição,
  * organizado pela jornada de quem usa. É onde as sete telas que só existiam
@@ -56,26 +58,62 @@ describe("NavHub", () => {
   };
 
   it("apresenta a IA nas três etapas da jornada, na ordem", () => {
-    render(<NavHub modulosLigados={[]} group="ia" isPlatformAdmin role={null} title="Agente de IA" subtitle="" />);
+    render(
+      <NavHub
+        modulosLigados={[]}
+        group="ia"
+        isPlatformAdmin
+        role={null}
+        title="Agente de IA"
+        subtitle=""
+      />,
+    );
     const secoes = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent?.trim());
-    expect(secoes).toEqual(["Montar o agente", "Ensinar o agente", "Acompanhar o agente"]);
+    expect(secoes).toEqual(["Susun agen", "Ajari agen", "Pantau agen"]);
   });
 
   it("desenterra Conhecimento, que só existia atrás das abas", () => {
-    render(<NavHub modulosLigados={[]} group="ia" isPlatformAdmin role={null} title="Agente de IA" subtitle="" />);
-    const link = screen.getByRole("link", { name: /Conhecimento/ });
+    render(
+      <NavHub
+        modulosLigados={[]}
+        group="ia"
+        isPlatformAdmin
+        role={null}
+        title="Agente de IA"
+        subtitle=""
+      />,
+    );
+    const link = screen.getByRole("link", { name: new RegExp("Pengetahuan", "") });
     expect(link).toHaveAttribute("href", "/app/ai/knowledge/sources");
   });
 
   it("cada card explica para que serve — é o que o sidebar não cabe dizer", () => {
-    render(<NavHub modulosLigados={[]} group="ia" isPlatformAdmin role={null} title="Agente de IA" subtitle="" />);
-    const link = screen.getByRole("link", { name: /Conhecimento/ });
-    expect(link.textContent).toMatch(/consulta antes de responder/i);
+    render(
+      <NavHub
+        modulosLigados={[]}
+        group="ia"
+        isPlatformAdmin
+        role={null}
+        title="Agente de IA"
+        subtitle=""
+      />,
+    );
+    const link = screen.getByRole("link", { name: new RegExp("Pengetahuan", "") });
+    expect(link.textContent).toMatch(/dirujuk agen.*sebelum menjawab/i);
   });
 
   it("mostra também o que já está no sidebar — é inventário, não sobra", () => {
-    render(<NavHub modulosLigados={[]} group="ia" isPlatformAdmin role={null} title="Agente de IA" subtitle="" />);
-    expect(screen.getByRole("link", { name: /Agentes/ })).toBeTruthy();
+    render(
+      <NavHub
+        modulosLigados={[]}
+        group="ia"
+        isPlatformAdmin
+        role={null}
+        title="Agente de IA"
+        subtitle=""
+      />,
+    );
+    expect(screen.getByRole("link", { name: /^Agen\s/ })).toBeTruthy();
   });
 
   it("o viewer vê Extensões e Dados externos; a seção aparece filtrada, sem API Tokens nem LGPD", () => {
@@ -92,22 +130,29 @@ describe("NavHub", () => {
      * sobre todo grupo e todo papel, em vez de sobre uma seção nomeada.
      */
     render(
-      <NavHub modulosLigados={["banco_externo"]} group="organizacao" isPlatformAdmin={false} role="viewer" title="Org" subtitle="" />,
+      <NavHub
+        modulosLigados={["banco_externo"]}
+        group="organizacao"
+        isPlatformAdmin={false}
+        role="viewer"
+        title="Org"
+        subtitle=""
+      />,
     );
     const secoes = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent?.trim());
-    expect(secoes).toContain("Sua conta");
-    expect(secoes).toContain("Sua empresa");
-    expect(secoes).toContain("Dados e acesso");
-    expect(screen.getByRole("link", { name: /Extensões/ })).toHaveAttribute(
+    expect(secoes).toContain("Akun kamu");
+    expect(secoes).toContain("Perusahaan kamu");
+    expect(secoes).toContain("Data dan akses");
+    expect(screen.getByRole("link", { name: new RegExp("Ekstensi", "") })).toHaveAttribute(
       "href",
       "/app/extensions",
     );
-    expect(screen.getByRole("link", { name: /Dados externos/ })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: new RegExp("Data eksternal", "") })).toHaveAttribute(
       "href",
       "/app/integracao-dados",
     );
-    expect(screen.queryByRole("link", { name: /API Tokens/ })).toBeNull();
-    expect(screen.queryByRole("link", { name: /LGPD/ })).toBeNull();
+    expect(screen.queryByRole("link", { name: new RegExp("Token API", "") })).toBeNull();
+    expect(screen.queryByRole("link", { name: nomeEmIndonesio(/LGPD/) })).toBeNull();
   });
 
   it("a porta do banco externo só existe com o módulo ligado na instalação (doc 37)", () => {
@@ -115,17 +160,31 @@ describe("NavHub", () => {
     // é quem administra o servidor. Para o viewer, a seção inteira some junto,
     // porque "Dados externos" era a única porta dela ao alcance dele.
     render(
-      <NavHub group="organizacao" isPlatformAdmin={false} role="admin" title="Org" subtitle="" modulosLigados={[]} />,
+      <NavHub
+        group="organizacao"
+        isPlatformAdmin={false}
+        role="admin"
+        title="Org"
+        subtitle=""
+        modulosLigados={[]}
+      />,
     );
-    expect(screen.queryByRole("link", { name: /Dados externos/ })).toBeNull();
-    expect(screen.getByRole("link", { name: /API Tokens/ })).toBeTruthy();
+    expect(screen.queryByRole("link", { name: new RegExp("Data eksternal", "") })).toBeNull();
+    expect(screen.getByRole("link", { name: new RegExp("Token API", "") })).toBeTruthy();
     cleanup();
 
     render(
-      <NavHub group="organizacao" isPlatformAdmin={false} role="viewer" title="Org" subtitle="" modulosLigados={[]} />,
+      <NavHub
+        group="organizacao"
+        isPlatformAdmin={false}
+        role="viewer"
+        title="Org"
+        subtitle=""
+        modulosLigados={[]}
+      />,
     );
     const secoes = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent?.trim());
-    expect(secoes).not.toContain("Dados e acesso");
+    expect(secoes).not.toContain("Data dan akses");
     cleanup();
 
     render(
@@ -138,7 +197,7 @@ describe("NavHub", () => {
         modulosLigados={["banco_externo"]}
       />,
     );
-    expect(screen.getByRole("link", { name: /Dados externos/ })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: new RegExp("Data eksternal", "") })).toHaveAttribute(
       "href",
       "/app/integracao-dados",
     );
@@ -146,9 +205,17 @@ describe("NavHub", () => {
 
   it("a porta de Propostas no hub do CRM some com a capacidade desligada e volta ligada", () => {
     render(
-      <NavHub group="crm" isPlatformAdmin={false} role="admin" title="CRM" subtitle="" modulosLigados={[]} capacidadesLigadas={[]} />,
+      <NavHub
+        group="crm"
+        isPlatformAdmin={false}
+        role="admin"
+        title="CRM"
+        subtitle=""
+        modulosLigados={[]}
+        capacidadesLigadas={[]}
+      />,
     );
-    expect(screen.queryByRole("link", { name: /Propostas/ })).toBeNull();
+    expect(screen.queryByRole("link", { name: new RegExp("Penawaran", "") })).toBeNull();
     cleanup();
 
     render(
@@ -162,19 +229,32 @@ describe("NavHub", () => {
         capacidadesLigadas={["propostas"]}
       />,
     );
-    expect(screen.getByRole("link", { name: /Propostas/ })).toHaveAttribute("href", "/app/proposals");
+    expect(screen.getByRole("link", { name: new RegExp("Penawaran", "") })).toHaveAttribute(
+      "href",
+      "/app/proposals",
+    );
   });
 
   it("agrupa os cards sob a própria seção, não numa lista solta", () => {
-    render(<NavHub modulosLigados={[]} group="ia" isPlatformAdmin role={null} title="Agente de IA" subtitle="" />);
-    const ensinar = screen.getByRole("region", { name: "Ensinar o agente" });
-    expect(within(ensinar).getByRole("link", { name: /Memória/ })).toBeTruthy();
-    expect(within(ensinar).queryByRole("link", { name: /Credenciais/ })).toBeNull();
+    render(
+      <NavHub
+        modulosLigados={[]}
+        group="ia"
+        isPlatformAdmin
+        role={null}
+        title="Agente de IA"
+        subtitle=""
+      />,
+    );
+    const ensinar = screen.getByRole("region", { name: textoEmIndonesio("Ajari agen") });
+    expect(within(ensinar).getByRole("link", { name: new RegExp("Memori", "") })).toBeTruthy();
+    expect(within(ensinar).queryByRole("link", { name: new RegExp("Kredensial", "") })).toBeNull();
   });
 
   it("traduz o conteúdo do hub quando a página entrega o idioma", () => {
     render(
-      <NavHub modulosLigados={[]}
+      <NavHub
+        modulosLigados={[]}
         group="ia"
         isPlatformAdmin
         role={null}
@@ -185,7 +265,11 @@ describe("NavHub", () => {
     );
 
     expect(
-      screen.getByText("Todo lo que define quién atiende por ti, y cómo dar seguimiento a lo que hace."),
+      screen.getByText(
+        textoEmIndonesio(
+          "Todo lo que define quién atiende por ti, y cómo dar seguimiento a lo que hace.",
+        ),
+      ),
     ).toBeTruthy();
     expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent?.trim())).toEqual([
       "Configurar el agente",
@@ -208,7 +292,8 @@ describe("NavHub", () => {
 
   it("integra contribuições tipadas no CRM sem aceitar destino vindo do pacote", () => {
     render(
-      <NavHub modulosLigados={[]}
+      <NavHub
+        modulosLigados={[]}
         group="crm"
         isPlatformAdmin={false}
         role="viewer"
@@ -224,13 +309,18 @@ describe("NavHub", () => {
       "href",
       "/app/extensions/00000000-0000-4000-8000-000000000002?card=primeiro-passo",
     );
-    expect(contribution).not.toHaveTextContent("Uma descrição que a configuração esconde.");
-    expect(screen.getByText("Abre Tareas; no lee tus datos.")).toBeInTheDocument();
+    expect(contribution).not.toHaveTextContent(
+      textoEmIndonesio("Uma descrição que a configuração esconde."),
+    );
+    expect(
+      screen.getByText(textoEmIndonesio("Abre Tareas; no lee tus datos.")),
+    ).toBeInTheDocument();
   });
 
   it("expõe falha de leitura das contribuições sem derrubar o hub do CRM", () => {
     render(
-      <NavHub modulosLigados={[]}
+      <NavHub
+        modulosLigados={[]}
         group="crm"
         isPlatformAdmin={false}
         role="viewer"
@@ -241,9 +331,11 @@ describe("NavHub", () => {
     );
 
     expect(
-      screen.getByRole("heading", { name: "Não foi possível conferir as orientações instaladas" }),
+      screen.getByRole("heading", {
+        name: textoEmIndonesio("Tidak dapat memeriksa panduan yang diinstal"),
+      }),
     ).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Gerenciar extensões" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: textoEmIndonesio("Kelola ekstensi") })).toHaveAttribute(
       "href",
       "/app/extensions",
     );

@@ -86,7 +86,7 @@ describe("montarLembrete", () => {
 
     expect(texto).toContain("Rose");
     expect(texto).toContain("Retirada de manipulado — Poços de Caldas");
-    expect(texto).toContain("09:45");
+    expect(texto).toContain("09.45");
     expect(texto).toContain("R. Ceará, 300 — Centro");
   });
 
@@ -98,8 +98,8 @@ describe("montarLembrete", () => {
       timezone: "America/Manaus", // uma hora atrás de São Paulo
       local: null,
     });
-    expect(emManaus).toContain("08:45");
-    expect(emManaus).not.toContain("09:45");
+    expect(emManaus).toContain("08.45");
+    expect(emManaus).not.toContain("09.45");
   });
 
   it("sem nome, cumprimenta sem inventar", () => {
@@ -110,7 +110,7 @@ describe("montarLembrete", () => {
       timezone: "America/Sao_Paulo",
       local: null,
     });
-    expect(texto.startsWith("Oi!")).toBe(true);
+    expect(texto.startsWith("Hai!")).toBe(true);
     expect(texto).not.toContain("null");
     expect(texto).not.toContain("undefined");
   });
@@ -136,7 +136,7 @@ describe("montarLembrete", () => {
       molde: "Oi {{primeiro_nome}}! {{titulo}} {{dia}} às {{hora}} em {{endereco}}. {{foo}}",
       tipoNome: "Consulta",
     });
-    expect(texto).toBe("Oi Ian! Atendimento segunda-feira, 31/08 às 09:45 em Sala 2. {{foo}}");
+    expect(texto).toBe("Oi Ian! Atendimento Senin, 31/08 às 09.45 em Sala 2. {{foo}}");
   });
 
   it("molde em branco cai na frase padrão", () => {

@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * A aba "Números por QR" ETIQUETA o canal oficial — e continua listando todos.
  *
@@ -122,15 +123,15 @@ describe("o canal oficial na lista de números", () => {
   it("traz a etiqueta de API oficial ao lado do nome", () => {
     render(wrap(<ConnectionsClient wahaConfigured />));
 
-    expect(screen.getByText("Atendimento oficial")).toBeInTheDocument();
-    expect(screen.getByText(ETIQUETA)).toBeInTheDocument();
+    expect(screen.getByText(textoEmIndonesio("Atendimento oficial"))).toBeInTheDocument();
+    expect(screen.getByText(textoEmIndonesio(ETIQUETA))).toBeInTheDocument();
   });
 
   it("a etiqueta não substitui o estado da conexão — os dois badges convivem", () => {
     render(wrap(<ConnectionsClient wahaConfigured />));
 
-    expect(screen.getByText(ETIQUETA)).toBeInTheDocument();
-    expect(screen.getByText("Conectado")).toBeInTheDocument();
+    expect(screen.getByText(textoEmIndonesio(ETIQUETA))).toBeInTheDocument();
+    expect(screen.getByText(textoEmIndonesio("Terhubung"))).toBeInTheDocument();
   });
 
   it("o canal de QR não recebe a etiqueta", () => {
@@ -139,7 +140,7 @@ describe("o canal oficial na lista de números", () => {
     render(wrap(<ConnectionsClient wahaConfigured />));
 
     expect(screen.getByText("Vendas")).toBeInTheDocument();
-    expect(screen.queryByText(ETIQUETA)).not.toBeInTheDocument();
+    expect(screen.queryByText(textoEmIndonesio(ETIQUETA))).not.toBeInTheDocument();
   });
 
   it("o canal de provedor parceiro também não: oficial é um só", () => {
@@ -147,8 +148,8 @@ describe("o canal oficial na lista de números", () => {
 
     render(wrap(<ConnectionsClient wahaConfigured />));
 
-    expect(screen.getByText("Parceiro")).toBeInTheDocument();
-    expect(screen.queryByText(ETIQUETA)).not.toBeInTheDocument();
+    expect(screen.getByText(textoEmIndonesio("Parceiro"))).toBeInTheDocument();
+    expect(screen.queryByText(textoEmIndonesio(ETIQUETA))).not.toBeInTheDocument();
   });
 
   it("número por QR recém-criado, ainda sem nome de sessão, não vira oficial", () => {
@@ -160,8 +161,8 @@ describe("o canal oficial na lista de números", () => {
 
     render(wrap(<ConnectionsClient wahaConfigured />));
 
-    expect(screen.getByText("Número sem nome")).toBeInTheDocument();
-    expect(screen.queryByText(ETIQUETA)).not.toBeInTheDocument();
+    expect(screen.getByText(textoEmIndonesio("Nomor tanpa nama"))).toBeInTheDocument();
+    expect(screen.queryByText(textoEmIndonesio(ETIQUETA))).not.toBeInTheDocument();
   });
 });
 
@@ -171,9 +172,9 @@ describe("a lista não esconde canal nenhum", () => {
 
     render(wrap(<ConnectionsClient wahaConfigured />));
 
-    expect(screen.getByText("Atendimento oficial")).toBeInTheDocument();
+    expect(screen.getByText(textoEmIndonesio("Atendimento oficial"))).toBeInTheDocument();
     expect(screen.getByText("Vendas")).toBeInTheDocument();
-    expect(screen.getAllByText(ETIQUETA)).toHaveLength(1);
+    expect(screen.getAllByText(textoEmIndonesio(ETIQUETA))).toHaveLength(1);
   });
 
   it("o canal oficial continua na lista mesmo sem o serviço de WhatsApp configurado", () => {
@@ -183,7 +184,7 @@ describe("a lista não esconde canal nenhum", () => {
 
     render(wrap(<ConnectionsClient wahaConfigured={false} />));
 
-    expect(screen.getByText("Atendimento oficial")).toBeInTheDocument();
-    expect(screen.getByText(ETIQUETA)).toBeInTheDocument();
+    expect(screen.getByText(textoEmIndonesio("Atendimento oficial"))).toBeInTheDocument();
+    expect(screen.getByText(textoEmIndonesio(ETIQUETA))).toBeInTheDocument();
   });
 });

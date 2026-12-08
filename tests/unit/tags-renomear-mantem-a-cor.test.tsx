@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * RENOMEAR UMA ETIQUETA COLORIDA CONTINUA PINTADA — sem F5 (issue #2771).
  *
@@ -109,16 +110,16 @@ function montar(tags: LinhaDeVocabulario[] = [OBRA]) {
         {/* O chip da LISTA, com o nome que o contato vai ter depois do rename.
             Ele é quem lê o mapa — é ele que fica cinza sem a invalidação. */}
         <ChipDeEtiqueta tag="obra-nova" />
-        <PainelDeTags tags={tags} idioma="pt-BR" />
+        <PainelDeTags tags={tags} idioma="id" />
       </ProvedorDeCoresDasEtiquetas>
     </QueryClientProvider>,
   );
 }
 
 function renomearPara(novoNome: string) {
-  fireEvent.click(screen.getByRole("button", { name: "Renomear" }));
-  fireEvent.change(screen.getByLabelText("Novo nome"), { target: { value: novoNome } });
-  fireEvent.click(screen.getByRole("button", { name: "Confirmar" }));
+  fireEvent.click(screen.getByRole("button", { name: textoEmIndonesio("Ganti nama") }));
+  fireEvent.change(screen.getByLabelText(textoEmIndonesio("Nama baru")), { target: { value: novoNome } });
+  fireEvent.click(screen.getByRole("button", { name: textoEmIndonesio("Konfirmasi") }));
 }
 
 describe("renomear uma etiqueta colorida (#2771)", () => {
@@ -128,7 +129,7 @@ describe("renomear uma etiqueta colorida (#2771)", () => {
     // passaria antes de existir mapa nenhum (verde vácuo).
     await waitFor(() => expect(leiturasDeCores()).toBe(1));
 
-    const chip = screen.getByText("obra-nova");
+    const chip = screen.getByText(textoEmIndonesio("obra-nova"));
     expect(pintado(chip)).not.toContain("background-color");
 
     renomearPara("obra-nova");
@@ -137,7 +138,7 @@ describe("renomear uma etiqueta colorida (#2771)", () => {
     // O mapa é invalidado, BUSCADO DE NOVO e o chip volta a exibir o mesmo tom.
     await waitFor(() => expect(leiturasDeCores()).toBeGreaterThan(1), { timeout: 4000 });
     await waitFor(
-      () => expect(pintado(screen.getByText("obra-nova"))).toMatch(/rgb\(0,\s*145,\s*255\)|#0091ff/i),
+      () => expect(pintado(screen.getByText(textoEmIndonesio("obra-nova")))).toMatch(/rgb\(0,\s*145,\s*255\)|#0091ff/i),
       { timeout: 4000 },
     );
   });
@@ -146,8 +147,8 @@ describe("renomear uma etiqueta colorida (#2771)", () => {
     montar();
     await waitFor(() => expect(leiturasDeCores()).toBe(1));
 
-    fireEvent.click(screen.getByRole("button", { name: "Excluir" }));
-    fireEvent.click(screen.getByRole("button", { name: "Confirmar" }));
+    fireEvent.click(screen.getByRole("button", { name: textoEmIndonesio("Hapus") }));
+    fireEvent.click(screen.getByRole("button", { name: textoEmIndonesio("Konfirmasi") }));
     await waitFor(() => expect(toast.success).toHaveBeenCalled());
 
     await waitFor(() => expect(leiturasDeCores()).toBeGreaterThan(1), { timeout: 4000 });
@@ -166,14 +167,14 @@ describe("renomear/juntar/excluir relê todo cache que guarda o nome da etiqueta
   it.each(["Renomear", "Juntar", "Excluir"])("%s invalida conversas, contatos, vocabulários e funil", async (botao) => {
     // `juntar` precisa de um destino existente na lista.
     montar([OBRA, { ...OBRA, tag: "casa", cor: null }]);
-    fireEvent.click(screen.getAllByRole("button", { name: botao })[0]!);
+    fireEvent.click(screen.getAllByRole("button", { name: textoEmIndonesio(botao) })[0]!);
     if (botao === "Renomear") {
-      fireEvent.change(screen.getByLabelText("Novo nome"), { target: { value: "obra-nova" } });
+      fireEvent.change(screen.getByLabelText(textoEmIndonesio("Nama baru")), { target: { value: "obra-nova" } });
     }
     if (botao === "Juntar") {
-      fireEvent.change(screen.getByLabelText("Etiqueta de destino"), { target: { value: "casa" } });
+      fireEvent.change(screen.getByLabelText(textoEmIndonesio("Label tujuan")), { target: { value: "casa" } });
     }
-    fireEvent.click(screen.getByRole("button", { name: "Confirmar" }));
+    fireEvent.click(screen.getByRole("button", { name: textoEmIndonesio("Konfirmasi") }));
     await waitFor(() => expect(toast.success).toHaveBeenCalled());
 
     for (const chave of [
@@ -194,7 +195,7 @@ describe("renomear/juntar/excluir relê todo cache que guarda o nome da etiqueta
 describe("gatilho da cor no editor", () => {
   it("é 28x28 no desktop (o `lg:h-8` do size=sm não sobrevive) e 44x44 abaixo de `lg`, como o toque pede", () => {
     render(<SeletorDeCorDaEtiqueta cor={null} onChange={() => {}} />);
-    const classes = screen.getByRole("button", { name: "Cor da etiqueta" }).className.split(/\s+/);
+    const classes = screen.getByRole("button", { name: textoEmIndonesio("Warna label") }).className.split(/\s+/);
     expect(classes).toContain("lg:h-7");
     expect(classes).toContain("lg:w-7");
     expect(classes).not.toContain("lg:h-8");
@@ -210,15 +211,15 @@ describe("o aviso de junção antes do clique (#2801)", () => {
 
   it("mudar só a caixa da própria etiqueta NÃO avisa junção; o nome de OUTRA avisa", () => {
     montar([OBRA, VIP]);
-    fireEvent.click(screen.getAllByRole("button", { name: "Renomear" })[0]!);
-    const campo = screen.getByLabelText("Novo nome");
+    fireEvent.click(screen.getAllByRole("button", { name: textoEmIndonesio("Ganti nama") })[0]!);
+    const campo = screen.getByLabelText(textoEmIndonesio("Nama baru"));
 
     // "obra" → "OBRA" é renome: a lista de comparação não inclui a própria etiqueta.
     fireEvent.change(campo, { target: { value: "OBRA" } });
-    expect(screen.queryByText(AVISO)).toBeNull();
+    expect(screen.queryByText(textoEmIndonesio(AVISO))).toBeNull();
 
     // "obra" → "VIP" junta com a outra linha: o aviso aparece antes de confirmar.
     fireEvent.change(campo, { target: { value: "VIP" } });
-    expect(screen.getByText(AVISO)).toBeTruthy();
+    expect(screen.getByText(textoEmIndonesio(AVISO))).toBeTruthy();
   });
 });

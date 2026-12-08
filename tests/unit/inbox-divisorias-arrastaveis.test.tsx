@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -327,7 +328,7 @@ describe("no layout — duas divisorias arrastáveis (#2579)", () => {
     janelaEm(500);
     montar();
     // A tela monta (a pergunta de sempre está lá), só a alça que não existe.
-    expect(await screen.findByText("Selecione uma conversa")).toBeInTheDocument();
+    expect(await screen.findByText(textoEmIndonesio("Pilih percakapan"))).toBeInTheDocument();
     expect(screen.queryAllByRole("separator")).toEqual([]);
   });
 
@@ -512,7 +513,7 @@ describe("no layout — duas divisorias arrastáveis (#2579)", () => {
     });
     try {
       montar();
-      expect(await screen.findByText("Selecione uma conversa")).toBeInTheDocument();
+      expect(await screen.findByText(textoEmIndonesio("Pilih percakapan"))).toBeInTheDocument();
       const lista = await alca(0);
       fireEvent.keyDown(lista, { key: "ArrowRight" });
       expect(lista).toHaveAttribute("aria-valuenow", String(272 + PASSO_TECLADO));

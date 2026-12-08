@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -38,7 +39,7 @@ describe("seletor de modelo do agente", () => {
       </QueryClientProvider>,
     );
 
-    const campo = await screen.findByRole("textbox", { name: "Modelo" });
+    const campo = await screen.findByRole("textbox", { name: textoEmIndonesio("Model") });
     await userEvent.type(campo, "inclusionai/ling-3.0-flash-fin:free");
 
     expect(onChange).toHaveBeenLastCalledWith("inclusionai/ling-3.0-flash-fin:free", {

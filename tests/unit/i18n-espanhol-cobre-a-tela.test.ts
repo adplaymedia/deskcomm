@@ -1556,13 +1556,6 @@ const CHAVE_DE_RUNTIME_CONGELADA: { arquivo: string; expressao: string; motivo: 
       "o rótulo com o valor antes de decidir se traduz",
   },
   {
-    arquivo: "app/app/settings/atualizacao/_components/UpdatePanel.tsx",
-    expressao: "contaDoBanco",
-    motivo:
-      "textoDaRodadaDoBanco(data.run?.rodada_do_banco) (linha 166): texto derivado de dado do banco, " +
-      "usado nas linhas 189 e 230",
-  },
-  {
     arquivo: "app/onboarding/funil/_client.tsx",
     expressao: "explicacao",
     motivo:

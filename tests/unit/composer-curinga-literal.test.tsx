@@ -55,7 +55,7 @@ describe("Composer + curinga de nome literal (#2744)", () => {
 
   it("(a) resposta com `{{primeiro_nome}}` e contato sem nome: barrar o envio e mostrar o motivo", () => {
     renderComposer({ contactName: null, contactDisplayName: null });
-    const campo = screen.getByLabelText(/mensagem/i);
+    const campo = screen.getByLabelText(new RegExp("pesan", "i"));
 
     fireEvent.change(campo, { target: { value: "Oi {{primeiro_nome}}, segue o catálogo!" } });
     // Enter é o caminho real de envio do operador; o botão também fica travado.
@@ -69,11 +69,11 @@ describe("Composer + curinga de nome literal (#2744)", () => {
 
   it("(b) o MESMO texto em nota interna passa: a nota vai para o time", () => {
     renderComposer({ contactName: null, contactDisplayName: null });
-    fireEvent.click(screen.getByRole("button", { name: /nota interna/i }));
+    fireEvent.click(screen.getByRole("button", { name: new RegExp("Catatan internal", "i") }));
 
-    const campo = screen.getByPlaceholderText(/nota interna/i);
+    const campo = screen.getByPlaceholderText(new RegExp("Catatan internal", "i"));
     fireEvent.change(campo, { target: { value: "Cliente sem nome — {{nome}} ficou literal" } });
-    fireEvent.click(screen.getByRole("button", { name: /^enviar$/i }));
+    fireEvent.click(screen.getByRole("button", { name: new RegExp("^Kirim$", "i") }));
 
     expect(createNoteMock).toHaveBeenCalledWith(
       expect.objectContaining({ conversation_id: "conv-1" }),
@@ -86,10 +86,10 @@ describe("Composer + curinga de nome literal (#2744)", () => {
 
   it("(c) contato COM name: nada barrado — o curinga resolve e a resposta sai", () => {
     renderComposer({ contactName: "Rafael Melgaço" });
-    const campo = screen.getByLabelText(/mensagem/i);
+    const campo = screen.getByLabelText(new RegExp("pesan", "i"));
 
     fireEvent.change(campo, { target: { value: "Oi {{nome}}, tudo bem?" } });
-    fireEvent.click(screen.getByRole("button", { name: /^enviar$/i }));
+    fireEvent.click(screen.getByRole("button", { name: new RegExp("^Kirim$", "i") }));
 
     expect(sendMock).toHaveBeenCalled();
     expect(screen.queryByTestId("aviso-curinga-literal")).not.toBeInTheDocument();
@@ -97,10 +97,10 @@ describe("Composer + curinga de nome literal (#2744)", () => {
 
   it("(c') contato sem name mas COM display_name de gente: também não barra", () => {
     renderComposer({ contactName: null, contactDisplayName: "Ana Paula" });
-    const campo = screen.getByLabelText(/mensagem/i);
+    const campo = screen.getByLabelText(new RegExp("pesan", "i"));
 
     fireEvent.change(campo, { target: { value: "Oi {{primeiro_nome}}" } });
-    fireEvent.click(screen.getByRole("button", { name: /^enviar$/i }));
+    fireEvent.click(screen.getByRole("button", { name: new RegExp("^Kirim$", "i") }));
 
     expect(sendMock).toHaveBeenCalled();
     expect(screen.queryByTestId("aviso-curinga-literal")).not.toBeInTheDocument();
@@ -108,10 +108,10 @@ describe("Composer + curinga de nome literal (#2744)", () => {
 
   it("(d) chave desconhecida não barra: `{{codigo}}` cru segue como texto", () => {
     renderComposer({ contactName: null, contactDisplayName: null });
-    const campo = screen.getByLabelText(/mensagem/i);
+    const campo = screen.getByLabelText(new RegExp("pesan", "i"));
 
     fireEvent.change(campo, { target: { value: "Seu cupom é {{codigo}}" } });
-    fireEvent.click(screen.getByRole("button", { name: /^enviar$/i }));
+    fireEvent.click(screen.getByRole("button", { name: new RegExp("^Kirim$", "i") }));
 
     expect(sendMock).toHaveBeenCalled();
     expect(screen.queryByTestId("aviso-curinga-literal")).not.toBeInTheDocument();
@@ -119,7 +119,7 @@ describe("Composer + curinga de nome literal (#2744)", () => {
 
   it("apagar o literal destrava o envio: o aviso some e a resposta sai", () => {
     renderComposer({ contactName: null, contactDisplayName: null });
-    const campo = screen.getByLabelText(/mensagem/i);
+    const campo = screen.getByLabelText(new RegExp("pesan", "i"));
 
     fireEvent.change(campo, { target: { value: "Oi {{primeiro_nome}}" } });
     expect(screen.getByTestId("aviso-curinga-literal")).toBeInTheDocument();
@@ -127,7 +127,7 @@ describe("Composer + curinga de nome literal (#2744)", () => {
     fireEvent.change(campo, { target: { value: "Oi, tudo bem?" } });
     expect(screen.queryByTestId("aviso-curinga-literal")).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: /^enviar$/i }));
+    fireEvent.click(screen.getByRole("button", { name: new RegExp("^Kirim$", "i") }));
     expect(sendMock).toHaveBeenCalled();
   });
 });

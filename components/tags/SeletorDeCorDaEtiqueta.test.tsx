@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -26,7 +27,7 @@ describe("SeletorDeCorDaEtiqueta (#2718)", () => {
     papel = "agent";
     render(<SeletorDeCorDaEtiqueta cor={null} onChange={vi.fn()} />);
     expect(
-      screen.queryByRole("button", { name: "Cor da etiqueta" }),
+      screen.queryByRole("button", { name: textoEmIndonesio("Warna label") }),
     ).not.toBeInTheDocument();
   });
 
@@ -34,11 +35,11 @@ describe("SeletorDeCorDaEtiqueta (#2718)", () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
     render(<SeletorDeCorDaEtiqueta cor={null} onChange={onChange} />);
-    await user.click(screen.getByRole("button", { name: "Cor da etiqueta" }));
+    await user.click(screen.getByRole("button", { name: textoEmIndonesio("Warna label") }));
     // Os oito tons da paleta, rotulados por NOME_DO_TOM — não pelo hex.
-    expect(screen.getByRole("button", { name: "Amarelo" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Âmbar" })).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Roxo" }));
+    expect(screen.getByRole("button", { name: textoEmIndonesio("Kuning") })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: textoEmIndonesio("kuning") })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: textoEmIndonesio("Ungu") }));
     expect(onChange).toHaveBeenCalledWith("#ab4aba");
   });
 
@@ -46,8 +47,8 @@ describe("SeletorDeCorDaEtiqueta (#2718)", () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
     render(<SeletorDeCorDaEtiqueta cor="#ab4aba" onChange={onChange} />);
-    await user.click(screen.getByRole("button", { name: "Cor da etiqueta" }));
-    await user.click(screen.getByRole("button", { name: "Sem cor" }));
+    await user.click(screen.getByRole("button", { name: textoEmIndonesio("Warna label") }));
+    await user.click(screen.getByRole("button", { name: textoEmIndonesio("Tanpa warna") }));
     expect(onChange).toHaveBeenCalledWith(null);
   });
 });

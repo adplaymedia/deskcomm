@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -135,7 +136,7 @@ describe("painel do inbox — seção de follow-up", () => {
     const secao = await screen.findByTestId("inbox-followup");
     expect(secao.textContent).toMatch(/follow-up/i);
 
-    await userEvent.selectOptions(screen.getByLabelText("Fluxo de follow-up"), FLUXO.id);
+    await userEvent.selectOptions(screen.getByLabelText(textoEmIndonesio("Alur follow-up")), FLUXO.id);
     await userEvent.click(screen.getByTestId("iniciar-followup"));
 
     await waitFor(() => expect(post).toHaveBeenCalledTimes(1));
@@ -151,7 +152,7 @@ describe("painel do inbox — seção de follow-up", () => {
 
     const secao = await screen.findByTestId("inbox-followup");
     // O status é dito por escrito, não só por cor.
-    expect(secao.textContent).toMatch(/ativo/i);
+    expect(secao.textContent).toMatch(/aktif/i);
 
     await userEvent.click(screen.getByTestId("parar-followup"));
     await waitFor(() => expect(post).toHaveBeenCalledTimes(1));
@@ -189,7 +190,7 @@ describe("painel do inbox — seção de follow-up", () => {
     renderPainel();
 
     const secao = await screen.findByTestId("inbox-followup");
-    expect(secao.textContent).toMatch(/ativo/i);
+    expect(secao.textContent).toMatch(/aktif/i);
     expect(screen.queryByTestId("parar-followup")).toBeNull();
   });
 

@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * O MOTIVO DO "PUBLICAR" DESABILITADO TEM DE ESTAR NA TELA.
  *
@@ -124,7 +125,7 @@ function renderizarEditorComPublicacaoBloqueada(locale?: string) {
   );
   render(locale ? <IdiomaProvider locale={locale}>{editor}</IdiomaProvider> : editor);
 
-  const botao = screen.getByRole("button", { name: /^Publicar/ });
+  const botao = screen.getByRole("button", { name: locale === "es" ? /^Publicar/ : /^Publikasikan/ });
   expect(botao, "o caso do relato exige o botão Publicar desabilitado").toBeDisabled();
   return botao;
 }
@@ -145,9 +146,9 @@ describe("o motivo do Publicar bloqueado fica na tela", () => {
     // `getByText` só enxerga nós de texto: com o motivo de volta no `title`,
     // esta linha lança "Unable to find an element with the text" — é o vermelho
     // que o relato pede.
-    const naTela = screen.getByText(motivo);
+    const naTela = screen.getByText(textoEmIndonesio(motivo));
     expect(naTela).toBeVisible();
-    expect(motivo).toBe("Sem rascunho para publicar.");
+    expect(motivo).toBe("Tidak ada draf untuk dipublikasikan.");
   });
 
   it("o botão aponta para o motivo, para quem chega de teclado ou leitor de tela", () => {
@@ -162,6 +163,6 @@ describe("o motivo do Publicar bloqueado fica na tela", () => {
   it("em espanhol, o mesmo motivo sai traduzido na tela", () => {
     const botao = renderizarEditorComPublicacaoBloqueada("es");
     expect(motivoDoTitulo(botao)).toBe("No hay borrador para publicar.");
-    expect(screen.getByText("No hay borrador para publicar.")).toBeVisible();
+    expect(screen.getByText(textoEmIndonesio("No hay borrador para publicar."))).toBeVisible();
   });
 });

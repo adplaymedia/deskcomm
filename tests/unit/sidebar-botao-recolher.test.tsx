@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * Issue #2722 — o controle de recolher mora no ALTO, não no rodapé.
  *
@@ -70,7 +71,7 @@ describe("Sidebar — controle de recolher no alto (#2722)", () => {
   it("aberta: o botão vive na linha da logo, e o rodapé não o contém", () => {
     comoPapel("admin");
     render(<Sidebar collapsed={false} />);
-    const botao = screen.getByRole("button", { name: "Recolher sidebar" });
+    const botao = screen.getByRole("button", { name: textoEmIndonesio("Ciutkan bilah samping") });
     expect(linhaDaLogo()?.contains(botao)).toBe(true);
     expect(rodape()?.contains(botao)).toBe(false);
   });
@@ -79,14 +80,14 @@ describe("Sidebar — controle de recolher no alto (#2722)", () => {
     comoPapel("admin");
     const user = userEvent.setup();
     render(<Sidebar collapsed={false} />);
-    await user.click(screen.getByRole("button", { name: "Recolher sidebar" }));
+    await user.click(screen.getByRole("button", { name: textoEmIndonesio("Ciutkan bilah samping") }));
     expect(vi.mocked(toggleSidebar)).toHaveBeenCalledWith(false);
   });
 
   it("recolhida: o «» existe fora da linha da logo, antes do menu", () => {
     comoPapel("admin");
     render(<Sidebar collapsed={true} />);
-    const botao = screen.getByRole("button", { name: "Expandir sidebar" });
+    const botao = screen.getByRole("button", { name: textoEmIndonesio("Perluas bilah samping") });
     expect(linhaDaLogo()?.contains(botao)).toBe(false);
     expect(rodape()?.contains(botao)).toBe(false);
     // Antes do menu, não depois: o controle é o primeiro thing do alto.
@@ -110,13 +111,13 @@ describe("Sidebar — a marca não disputa a barra com o botão (#2722 / review 
   it("aberta: o botão é só o ícone, mas mantém aria-label e ganha title", () => {
     comoPapel("admin");
     render(<Sidebar collapsed={false} />);
-    const botao = screen.getByRole("button", { name: "Recolher sidebar" });
+    const botao = screen.getByRole("button", { name: textoEmIndonesio("Ciutkan bilah samping") });
     // O rótulo deixa de ser texto visível: no review ele custava ~54px de uma
     // linha com ~207px úteis, e uma logo-palavra 5:1 (140px) já estourava.
-    expect(screen.queryByText("Recolher")).toBeNull();
+    expect(screen.queryByText(textoEmIndonesio("Ciutkan"))).toBeNull();
     // Acessibilidade intacta: mesmo nome para leitor de tela, tooltip no hover.
-    expect(botao.getAttribute("aria-label")).toBe("Recolher sidebar");
-    expect(botao).toHaveAttribute("title", "Recolher sidebar");
+    expect(botao.getAttribute("aria-label")).toBe(textoEmIndonesio("Ciutkan bilah samping"));
+    expect(botao).toHaveAttribute("title", textoEmIndonesio("Ciutkan bilah samping"));
   });
 
   it("recolhida: o tooltip diz o que o clique faz — Expandir, não Recolher", () => {
@@ -125,14 +126,14 @@ describe("Sidebar — a marca não disputa a barra com o botão (#2722 / review 
     // que o botão faz.
     comoPapel("admin");
     render(<Sidebar collapsed={true} />);
-    const botao = screen.getByRole("button", { name: "Expandir sidebar" });
-    expect(botao).toHaveAttribute("title", "Expandir sidebar");
+    const botao = screen.getByRole("button", { name: textoEmIndonesio("Perluas bilah samping") });
+    expect(botao).toHaveAttribute("title", textoEmIndonesio("Perluas bilah samping"));
   });
 
   it("aberta: o wrapper do botão é shrink-0, para não ser o primeiro espremido", () => {
     comoPapel("admin");
     render(<Sidebar collapsed={false} />);
-    const botao = screen.getByRole("button", { name: "Recolher sidebar" });
+    const botao = screen.getByRole("button", { name: textoEmIndonesio("Ciutkan bilah samping") });
     // O botão é o CONTROLE — se ele encolher, some o que o usuário clica.
     expect(botao.parentElement?.className).toContain("shrink-0");
   });
@@ -177,9 +178,9 @@ describe("Sidebar — a marca não disputa a barra com o botão (#2722 / review 
       </MarcaDaInstalacaoProvider>,
     );
     // Medido no review: 3 linhas (72px) dentro de uma linha de 56px.
-    const nome = screen.getByText("Clínica Odontológica Sorriso Feliz");
+    const nome = screen.getByText(textoEmIndonesio("Clínica Odontológica Sorriso Feliz"));
     expect(nome.className).toContain("truncate");
-    expect(nome).toHaveAttribute("title", "Clínica Odontológica Sorriso Feliz");
+    expect(nome).toHaveAttribute("title", textoEmIndonesio("Clínica Odontológica Sorriso Feliz"));
   });
 
   it("só com a arte do escuro: o nome do tema claro também trunca (é bloco)", () => {
@@ -206,7 +207,7 @@ describe("Sidebar — a marca não disputa a barra com o botão (#2722 / review 
         <Sidebar collapsed={false} />
       </MarcaDaInstalacaoProvider>,
     );
-    const nome = screen.getByText("Clínica Odontológica Sorriso Feliz");
+    const nome = screen.getByText(textoEmIndonesio("Clínica Odontológica Sorriso Feliz"));
     expect(nome.className).toContain("truncate");
     expect(nome.className.split(/\s+/)).toContain("block");
   });

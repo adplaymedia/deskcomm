@@ -1,3 +1,5 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
+import { nomeEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -47,9 +49,9 @@ describe("FichasDoModulo", () => {
 
     render(<FichasDoModulo modulo="odontograma" objeto="marcacao" contatoId="c1" />);
 
-    expect(await screen.findByText("Odontograma")).toBeTruthy();
-    expect(screen.getByText("11")).toBeTruthy();
-    expect(screen.getByText("restaurado")).toBeTruthy();
+    expect(await screen.findByText(textoEmIndonesio("Odontograma"))).toBeTruthy();
+    expect(screen.getByText(textoEmIndonesio("11"))).toBeTruthy();
+    expect(screen.getByText(textoEmIndonesio("restaurado"))).toBeTruthy();
   });
 
   it("dinheiro aparece formatado, nunca o inteiro de centavos", async () => {
@@ -58,7 +60,7 @@ describe("FichasDoModulo", () => {
     render(<FichasDoModulo modulo="odontograma" objeto="marcacao" contatoId="c1" />);
 
     await waitFor(() => expect(screen.getByText(/125,00/)).toBeTruthy());
-    expect(screen.queryByText("12500")).toBeNull();
+    expect(screen.queryByText(textoEmIndonesio("12500"))).toBeNull();
   });
 
   /**
@@ -88,9 +90,9 @@ describe("FichasDoModulo", () => {
     await waitFor(() => expect(fetchFalso).toHaveBeenCalled());
     await waitFor(() => expect(container.querySelector("[data-carregando]")).toBeNull());
 
-    expect(screen.queryByText(/nada guardado|nenhum registro/i)).toBeNull();
+    expect(screen.queryByText(nomeEmIndonesio(/nada guardado|nenhum registro/i))).toBeNull();
     expect(screen.queryByRole("table")).toBeNull();
-    expect(screen.queryByText("Odontograma")).toBeNull();
+    expect(screen.queryByText(textoEmIndonesio("Odontograma"))).toBeNull();
   });
 
   /**
@@ -110,8 +112,8 @@ describe("FichasDoModulo", () => {
     render(<FichasDoModulo modulo="odontograma" objeto="marcacao" contatoId="c1" />);
 
     await waitFor(() => expect(fetchFalso).toHaveBeenCalled());
-    expect(screen.queryByText(/Não foi possível carregar/i)).toBeNull();
-    expect(screen.queryByText("Odontograma")).toBeNull();
+    expect(screen.queryByText(nomeEmIndonesio(/Não foi possível carregar/i))).toBeNull();
+    expect(screen.queryByText(textoEmIndonesio("Odontograma"))).toBeNull();
     expect(screen.queryByRole("table")).toBeNull();
   });
 
@@ -125,9 +127,9 @@ describe("FichasDoModulo", () => {
       </div>,
     );
 
-    expect(await screen.findByText(/não foi possível/i)).toBeTruthy();
+    expect(await screen.findByText(nomeEmIndonesio(/não foi possível/i))).toBeTruthy();
     // O que importa: o conteúdo ao lado continua lá.
-    expect(screen.getByText("Resto da ficha")).toBeTruthy();
+    expect(screen.getByText(textoEmIndonesio("Resto da ficha"))).toBeTruthy();
   });
 
   it("o pedido leva o contato da ficha, e nunca pede a organização", async () => {

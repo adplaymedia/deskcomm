@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -91,16 +92,16 @@ describe("menu do card — Excluir", () => {
     const user = userEvent.setup();
     renderMenu();
 
-    await user.click(screen.getByRole("button", { name: "Ações do lead" }));
-    await user.click(await screen.findByRole("menuitem", { name: "Excluir" }));
+    await user.click(screen.getByRole("button", { name: textoEmIndonesio("Tindakan lead") }));
+    await user.click(await screen.findByRole("menuitem", { name: textoEmIndonesio("Hapus") }));
 
-    expect(await screen.findByText('Excluir "Proposta da ACME"?')).toBeTruthy();
+    expect(await screen.findByText(`${textoEmIndonesio("Excluir")} "Proposta da ACME"?`)).toBeTruthy();
     expect(post).not.toHaveBeenCalled();
     // Qual gate, e não só "algum gate": é `pipeline.move_card` que decide se
     // Excluir aparece, a mesma chave que a rota em lote cobra.
     expect(permissao).toHaveBeenCalledWith("pipeline.move_card");
 
-    await user.click(screen.getByRole("button", { name: "Excluir" }));
+    await user.click(screen.getByRole("button", { name: textoEmIndonesio("Hapus") }));
     await waitFor(() => expect(post).toHaveBeenCalledTimes(1));
     expect(post).toHaveBeenCalledWith("/api/v1/leads/bulk", {
       action: "delete",
@@ -114,9 +115,9 @@ describe("menu do card — Excluir", () => {
     const user = userEvent.setup();
     renderMenu();
 
-    await user.click(screen.getByRole("button", { name: "Ações do lead" }));
-    await user.click(await screen.findByRole("menuitem", { name: "Excluir" }));
-    await screen.findByText('Excluir "Proposta da ACME"?');
+    await user.click(screen.getByRole("button", { name: textoEmIndonesio("Tindakan lead") }));
+    await user.click(await screen.findByRole("menuitem", { name: textoEmIndonesio("Hapus") }));
+    await screen.findByText(`${textoEmIndonesio("Excluir")} "Proposta da ACME"?`);
 
     expect(await screen.findByText(/0002\/2026/)).toBeTruthy();
   });
@@ -126,24 +127,24 @@ describe("menu do card — Excluir", () => {
     const user = userEvent.setup();
     renderMenu();
 
-    await user.click(screen.getByRole("button", { name: "Ações do lead" }));
-    await user.click(await screen.findByRole("menuitem", { name: "Excluir" }));
-    await screen.findByText('Excluir "Proposta da ACME"?');
+    await user.click(screen.getByRole("button", { name: textoEmIndonesio("Tindakan lead") }));
+    await user.click(await screen.findByRole("menuitem", { name: textoEmIndonesio("Hapus") }));
+    await screen.findByText(`${textoEmIndonesio("Excluir")} "Proposta da ACME"?`);
 
-    expect(screen.queryByText(/continua em Propostas/)).toBeNull();
+    expect(screen.queryByText(new RegExp("tetap ada di Penawaran", ""))).toBeNull();
   });
 
   it("cancelar fecha a confirmação e segue sem excluir", async () => {
     const user = userEvent.setup();
     renderMenu();
 
-    await user.click(screen.getByRole("button", { name: "Ações do lead" }));
-    await user.click(await screen.findByRole("menuitem", { name: "Excluir" }));
-    await screen.findByText('Excluir "Proposta da ACME"?');
+    await user.click(screen.getByRole("button", { name: textoEmIndonesio("Tindakan lead") }));
+    await user.click(await screen.findByRole("menuitem", { name: textoEmIndonesio("Hapus") }));
+    await screen.findByText(`${textoEmIndonesio("Excluir")} "Proposta da ACME"?`);
 
-    await user.click(screen.getByRole("button", { name: "Cancelar" }));
+    await user.click(screen.getByRole("button", { name: textoEmIndonesio("Batal") }));
 
-    await waitFor(() => expect(screen.queryByText('Excluir "Proposta da ACME"?')).toBeNull());
+    await waitFor(() => expect(screen.queryByText(`${textoEmIndonesio("Excluir")} "Proposta da ACME"?`)).toBeNull());
     expect(post).not.toHaveBeenCalled();
   });
 
@@ -151,11 +152,11 @@ describe("menu do card — Excluir", () => {
     const user = userEvent.setup();
     renderMenu();
 
-    await user.click(screen.getByRole("button", { name: "Ações do lead" }));
-    await user.click(await screen.findByRole("menuitem", { name: "Excluir" }));
-    await screen.findByText('Excluir "Proposta da ACME"?');
+    await user.click(screen.getByRole("button", { name: textoEmIndonesio("Tindakan lead") }));
+    await user.click(await screen.findByRole("menuitem", { name: textoEmIndonesio("Hapus") }));
+    await screen.findByText(`${textoEmIndonesio("Excluir")} "Proposta da ACME"?`);
 
-    const confirmar = screen.getByRole("button", { name: "Excluir" });
+    const confirmar = screen.getByRole("button", { name: textoEmIndonesio("Hapus") });
     await user.click(confirmar);
     // Segundo clique no MESMO botão: enquanto a rota não responde ele está
     // `disabled`, e excluir em dobro é o erro que não tem desfazer.
@@ -175,9 +176,9 @@ describe("menu do card — Excluir", () => {
     const user = userEvent.setup();
     renderMenu();
 
-    await user.click(screen.getByRole("button", { name: "Ações do lead" }));
-    await user.click(await screen.findByRole("menuitem", { name: "Excluir" }));
-    await screen.findByText('Excluir "Proposta da ACME"?');
+    await user.click(screen.getByRole("button", { name: textoEmIndonesio("Tindakan lead") }));
+    await user.click(await screen.findByRole("menuitem", { name: textoEmIndonesio("Hapus") }));
+    await screen.findByText(`${textoEmIndonesio("Excluir")} "Proposta da ACME"?`);
     abrirDossie.mockReset();
 
     // O overlay: o irmão do conteúdo dentro do portal, o que cobre a tela.
@@ -203,9 +204,9 @@ describe("menu do card — Excluir", () => {
     const user = userEvent.setup();
     renderMenu();
 
-    await user.click(screen.getByRole("button", { name: "Ações do lead" }));
-    await screen.findByRole("menuitem", { name: "Editar" });
-    expect(screen.queryByRole("menuitem", { name: "Excluir" })).toBeNull();
+    await user.click(screen.getByRole("button", { name: textoEmIndonesio("Tindakan lead") }));
+    await screen.findByRole("menuitem", { name: textoEmIndonesio("Edit") });
+    expect(screen.queryByRole("menuitem", { name: textoEmIndonesio("Hapus") })).toBeNull();
   });
 
   it("sem permissão de mexer no funil, 'Levar para outro funil' também some", async () => {
@@ -213,24 +214,24 @@ describe("menu do card — Excluir", () => {
     const user = userEvent.setup();
     renderMenu();
 
-    await user.click(screen.getByRole("button", { name: "Ações do lead" }));
-    await screen.findByRole("menuitem", { name: "Editar" });
-    expect(screen.queryByRole("menuitem", { name: "Levar para outro funil" })).toBeNull();
+    await user.click(screen.getByRole("button", { name: textoEmIndonesio("Tindakan lead") }));
+    await screen.findByRole("menuitem", { name: textoEmIndonesio("Edit") });
+    expect(screen.queryByRole("menuitem", { name: textoEmIndonesio("Bawa ke pipeline lain") })).toBeNull();
   });
 
   it("com permissão, 'Levar para outro funil' aparece no menu — mesmo gate do Excluir", async () => {
     const user = userEvent.setup();
     renderMenu();
 
-    await user.click(screen.getByRole("button", { name: "Ações do lead" }));
+    await user.click(screen.getByRole("button", { name: textoEmIndonesio("Tindakan lead") }));
     expect(
-      await screen.findByRole("menuitem", { name: "Levar para outro funil" }),
+      await screen.findByRole("menuitem", { name: textoEmIndonesio("Bawa ke pipeline lain") }),
     ).toBeTruthy();
   });
 
   it("o botão do menu não depende de hover: no toque ele fica visível", () => {
     renderMenu();
-    const botao = screen.getByRole("button", { name: "Ações do lead" });
+    const botao = screen.getByRole("button", { name: textoEmIndonesio("Tindakan lead") });
     // Mesmo padrão de `components/inbox/MessageBubble.tsx`: visível por padrão,
     // escondido até o hover só onde existe hover.
     expect(botao.className).toContain("[@media(hover:hover)]:opacity-0");

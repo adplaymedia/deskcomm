@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 // components/kanban/RevisaoDoDocumento.test.tsx
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -61,17 +62,17 @@ describe("a revisão do documento no card (#3316)", () => {
     render(<RevisaoDoDocumento leadId="l1" podeDecidir />);
 
     // O valor que a IA leu e o que está no card hoje, lado a lado.
-    expect(await screen.findByText("ABC123")).toBeInTheDocument();
-    expect(screen.getByText(/hoje:/)).toBeInTheDocument();
+    expect(await screen.findByText(textoEmIndonesio("ABC123"))).toBeInTheDocument();
+    expect(screen.getByText(new RegExp("hari ini:", ""))).toBeInTheDocument();
     // O trecho é a coluna que permite CONFERIR em vez de acreditar: sem ele a
     // proposta não nasce no servidor, e sem ele a tela não deveria confirmá-la.
     expect(screen.getByText(/Localizador: ABC123/)).toBeInTheDocument();
     // O arquivo, para abrir o documento ao lado do trecho.
-    expect(screen.getByRole("link", { name: /Abrir o documento/ })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: new RegExp("Buka dokumen", "") })).toHaveAttribute(
       "href",
       "/api/v1/leads/l1/attachments/a1/media",
     );
-    expect(screen.getByText(/Nada foi gravado no card ainda/)).toBeInTheDocument();
+    expect(screen.getByText(new RegExp("Belum ada yang disimpan ke kartu\\. Periksa kutipan dokumen dan putuskan per kolom\\.", ""))).toBeInTheDocument();
   });
 
   it("sem nada pendente a seção NÃO existe — seção vazia ensina a ignorar o espaço", async () => {
@@ -94,7 +95,7 @@ describe("a revisão do documento no card (#3316)", () => {
     const user = userEvent.setup();
 
     render(<RevisaoDoDocumento leadId="l1" podeDecidir aoDecidir={aoDecidir} />);
-    await user.click(await screen.findByRole("button", { name: "Está certo, salvar" }));
+    await user.click(await screen.findByRole("button", { name: textoEmIndonesio("Sudah benar, simpan") }));
 
     await waitFor(() => expect(aoDecidir).toHaveBeenCalled());
     const chamada = fetchMock.mock.calls.find(([url]) => String(url).includes("/field-proposals/p1"));
@@ -115,13 +116,13 @@ describe("a revisão do documento no card (#3316)", () => {
 
     render(<RevisaoDoDocumento leadId="l1" podeDecidir />);
 
-    const campo = await screen.findByRole("textbox", { name: /Corrigir Localizador/ });
+    const campo = await screen.findByRole("textbox", { name: /Koreksi Localizador/ });
     // O input nasce com o valor PROPOSTO: corrigir é editar o que está lá, não
     // digitar tudo de novo.
     expect(campo).toHaveValue("ABC123");
     await user.clear(campo);
     await user.type(campo, "XYZ789");
-    await user.click(screen.getByRole("button", { name: "Está certo, salvar" }));
+    await user.click(screen.getByRole("button", { name: textoEmIndonesio("Sudah benar, simpan") }));
 
     await waitFor(() =>
       expect(fetchMock.mock.calls.some(([url]) => String(url).includes("/field-proposals/p1"))).toBe(
@@ -149,12 +150,12 @@ describe("a revisão do documento no card (#3316)", () => {
     const user = userEvent.setup();
 
     render(<RevisaoDoDocumento leadId="l1" podeDecidir />);
-    await user.click(await screen.findByRole("button", { name: "Está certo, salvar" }));
+    await user.click(await screen.findByRole("button", { name: textoEmIndonesio("Sudah benar, simpan") }));
 
     // A frase do servidor, não uma genérica: é ela que explica por que o clique
     // não valeu. E a proposta continua na tela — sumir diria "decidido".
-    expect(await screen.findByText("Esta sugestão venceu pelo prazo.")).toBeInTheDocument();
-    expect(screen.getByText("ABC123")).toBeInTheDocument();
+    expect(await screen.findByText(textoEmIndonesio("Saran ini telah habis masa berlakunya karena telah melewati tenggat waktu."))).toBeInTheDocument();
+    expect(screen.getByText(textoEmIndonesio("ABC123"))).toBeInTheDocument();
   });
 
   it("quem não pode editar o card LÊ a fila, mas não vê botão de decisão", async () => {
@@ -162,8 +163,8 @@ describe("a revisão do documento no card (#3316)", () => {
 
     render(<RevisaoDoDocumento leadId="l1" podeDecidir={false} />);
 
-    expect(await screen.findByText("ABC123")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Está certo, salvar" })).not.toBeInTheDocument();
+    expect(await screen.findByText(textoEmIndonesio("ABC123"))).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: textoEmIndonesio("Sudah benar, simpan") })).not.toBeInTheDocument();
     expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
   });
 });

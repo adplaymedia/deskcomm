@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -63,16 +64,32 @@ vi.mock("@/lib/api/client", () => ({
  * deixa de ser invisível.
  */
 const ETAPA = {
-  id: "s-1", organization_id: "org-1", pipeline_id: "p-1", name: "Novo", slug: "novo",
-  position: 1000, color: null, is_won: false, is_lost: false, is_archived: false,
+  id: "s-1",
+  organization_id: "org-1",
+  pipeline_id: "p-1",
+  name: "Novo",
+  slug: "novo",
+  position: 1000,
+  color: null,
+  is_won: false,
+  is_lost: false,
+  is_archived: false,
   expected_duration_hours: null,
 };
 vi.mock("@/hooks/pipelines/useDefaultPipeline", () => ({
   useDefaultPipeline: () => ({
     data: {
       pipeline: {
-        id: "p-1", organization_id: "org-1", name: "Funil", slug: "funil", description: null,
-        is_default: true, is_archived: false, position: 1000, vocabulary: {}, settings: {},
+        id: "p-1",
+        organization_id: "org-1",
+        name: "Funil",
+        slug: "funil",
+        description: null,
+        is_default: true,
+        is_archived: false,
+        position: 1000,
+        vocabulary: {},
+        settings: {},
       },
       stages: [ETAPA],
     },
@@ -118,7 +135,7 @@ describe("painel do inbox — campos do lead", () => {
     renderPainel();
 
     const secao = await screen.findByTestId("inbox-campos-lead");
-    await waitFor(() => expect(secao.textContent).toMatch(/não tem campos extras/i));
+    await waitFor(() => expect(secao.textContent).toMatch(/belum memiliki kolom tambahan/i));
     expect(screen.queryByLabelText("Empresa")).toBeNull();
   });
 
@@ -130,7 +147,7 @@ describe("painel do inbox — campos do lead", () => {
     await userEvent.clear(empresa);
     await userEvent.type(empresa, "Nova Co");
     const chamadasAntes = get.mock.calls.length;
-    await userEvent.click(screen.getByRole("button", { name: "Salvar" }));
+    await userEvent.click(screen.getByRole("button", { name: textoEmIndonesio("Simpan") }));
 
     await waitFor(() => expect(patch).toHaveBeenCalled());
     const [rota, corpo] = patch.mock.calls[0] as [string, Record<string, unknown>];
@@ -168,8 +185,8 @@ describe("painel do inbox — campos do lead", () => {
     renderPainel();
 
     const secao = await screen.findByTestId("inbox-campos-lead");
-    await waitFor(() => expect(secao.textContent).toMatch(/não consegui ler/i));
-    expect(secao.textContent).not.toMatch(/sem leads/i);
+    await waitFor(() => expect(secao.textContent).toMatch(/tidak bisa membaca/i));
+    expect(secao.textContent).not.toMatch(/tidak ada lead/i);
   });
 });
 
@@ -180,13 +197,13 @@ describe("painel do inbox — o botão diz o que faz (issue #908)", () => {
     get.mockResolvedValue({ data: RESPOSTA });
     renderPainel();
 
-    const botao = await screen.findByRole("button", { name: "Novo Lead" });
-    expect(screen.queryByRole("button", { name: "Lead" })).toBeNull();
+    const botao = await screen.findByRole("button", { name: textoEmIndonesio("Lead Baru") });
+    expect(screen.queryByRole("button", { name: textoEmIndonesio("Lead") })).toBeNull();
 
     // O rótulo sozinho não diz de QUEM ele é: sem o clique, trocá-lo com o do
     // editor de tags mantinha o caso verde.
     await userEvent.click(botao);
-    expect(await screen.findByRole("dialog", { name: "Novo Lead" })).toBeTruthy();
+    expect(await screen.findByRole("dialog", { name: textoEmIndonesio("Lead Baru") })).toBeTruthy();
   });
 });
 

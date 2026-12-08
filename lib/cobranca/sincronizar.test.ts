@@ -95,7 +95,7 @@ beforeEach(() => {
   m = {
     linha: { ...LINHA },
     plano: { id: "plano-a", preco_cents: 4990 },
-    org: { status: "active", suspended_kind: null, locale: "pt-BR", timezone: "America/Sao_Paulo" },
+    org: { status: "active", suspended_kind: null, locale: "id", timezone: "America/Sao_Paulo" },
     casPerdidos: 0,
     aoPerder: null,
     avisoGanho: true,
@@ -122,7 +122,7 @@ describe("sincronizar", () => {
     // no próprio fim do teste (não no "dia 28"), e fala de teste grátis.
     const aviso = rpcs("fn_cobranca_registrar_aviso")[0]?.args;
     expect(aviso).toMatchObject({ p_org: ORG, p_aviso: "suspende_em_breve", p_severidade: "critical" });
-    expect(aviso?.p_corpo).toContain("teste grátis");
+    expect(aviso?.p_corpo).toContain("Uji coba gratis");
     expect(enviarAviso).toHaveBeenCalledOnce();
   });
 
@@ -137,7 +137,7 @@ describe("sincronizar", () => {
     expect(rpcs("fn_cobranca_suspender_se_devendo")[0]?.args).toEqual({ p_org: ORG, p_motivo: "Falta de pagamento" });
     const aviso = rpcs("fn_cobranca_registrar_aviso")[0]?.args;
     expect(aviso).toMatchObject({ p_aviso: "suspensa", p_severidade: "critical" });
-    expect(aviso?.p_corpo).toContain("Assine em Plano e cobrança para reativar");
+    expect(aviso?.p_corpo).toContain("Berlangganan Paket dan penagihan untuk segera diaktifkan kembali");
     expect(enviarAviso).toHaveBeenCalledOnce();
   });
 
@@ -420,7 +420,7 @@ describe("sincronizar — entrada paga (plano sem dias de teste)", () => {
     await rodar();
     const aviso = rpcs("fn_cobranca_registrar_aviso")[0]?.args;
     expect(aviso).toMatchObject({ p_aviso: "suspensa" });
-    expect(`${aviso?.p_titulo} ${aviso?.p_corpo}`).not.toContain("teste grátis");
+    expect(`${aviso?.p_titulo} ${aviso?.p_corpo}`).not.toContain("Uji coba gratis");
   });
 
   it("pagamento confirmado: a entrada deixa de estar pendente e o acesso volta", async () => {

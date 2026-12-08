@@ -15,14 +15,14 @@ describe("o turco está registrado, mas em construção", () => {
   });
   it("não é visível: não está em IDIOMAS e não normaliza", () => {
     expect(IDIOMAS).not.toContain("tr");
-    expect(normalizarIdioma("tr")).toBe("pt-BR");
+    expect(normalizarIdioma("tr")).toBe("id");
   });
   it("o navegador em turco não leva ao turco; o próximo idioma visível vence", () => {
     expect(parseAcceptLanguage("tr-TR,tr;q=0.9")).toBeNull();
     expect(parseAcceptLanguage("tr-TR,tr;q=0.9,es;q=0.5")).toBe("es");
   });
-  it("nenhum catálogo é lido enquanto nenhum idioma de catálogo é visível", () => {
-    expect(IDIOMAS_COM_CATALOGO).toEqual([]);
+  it("os catálogos visíveis são o inglês e o indonésio, sem o turco", () => {
+    expect(IDIOMAS_COM_CATALOGO).toEqual(["en", "id"]);
   });
   it("o espanhol continua vindo do dicionário", () => {
     expect(traduzir("Plano atual", "es")).toBe("Plan actual");

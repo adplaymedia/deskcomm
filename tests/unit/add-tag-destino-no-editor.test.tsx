@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * O DESTINO DA `add_tag` FICA À VISTA NO EDITOR DE AUTOMAÇÕES (#2498).
  *
@@ -67,8 +68,8 @@ function montar(inicial: ActionItem) {
 async function abrirDestino(user: ReturnType<typeof userEvent.setup>) {
   await user.click(screen.getByRole("combobox"));
   return {
-    card: screen.getByRole("option", { name: "Card (comportamento atual)" }),
-    contato: screen.getByRole("option", { name: "Contato do lead" }),
+    card: screen.getByRole("option", { name: textoEmIndonesio("Kartu (perilaku saat ini)") }),
+    contato: screen.getByRole("option", { name: textoEmIndonesio("Kontak lead") }),
   };
 }
 
@@ -76,7 +77,7 @@ describe("o editor de automações expõe o destino da etiqueta", () => {
   it("o rótulo e as DUAS opções estão na tela", async () => {
     const { user } = montar(defaultActionConfig("add_tag"));
 
-    expect(screen.getByText("Destino da etiqueta")).toBeInTheDocument();
+    expect(screen.getByText(textoEmIndonesio("Tujuan tag"))).toBeInTheDocument();
     const opcoes = await abrirDestino(user);
     expect(opcoes.card).toBeInTheDocument();
     expect(opcoes.contato).toBeInTheDocument();
@@ -132,14 +133,14 @@ describe("o editor de automações expõe o destino da etiqueta", () => {
 
     // Padrão (sem a chave) e card: o card recebe a etiqueta mesmo sem
     // contato, então a frase seria falsa aqui.
-    expect(screen.queryByText(aviso)).toBeNull();
+    expect(screen.queryByText(textoEmIndonesio(aviso))).toBeNull();
 
     const opcoes = await abrirDestino(user);
     await user.click(opcoes.contato);
-    expect(screen.getByText(aviso)).toBeInTheDocument();
+    expect(screen.getByText(textoEmIndonesio(aviso))).toBeInTheDocument();
 
     const devolta = await abrirDestino(user);
     await user.click(devolta.card);
-    expect(screen.queryByText(aviso)).toBeNull();
+    expect(screen.queryByText(textoEmIndonesio(aviso))).toBeNull();
   });
 });

@@ -203,9 +203,9 @@ describe("recusa da transferência abre o aviso na Central (#2297, caminho 1)", 
       severity: "warn",
       ref_kind: "lead",
       ref_id: "lead-1",
-      title: TITULO_AVISO_DE_DESTINO_RECUSADO,
+      title: "Pemindahan ke pipeline intent ditolak",
     });
-    expect(String(inseridos[0]!.body)).toContain("campos obrigatórios");
+    expect(String(inseridos[0]!.body)).toContain("kolom wajib");
   });
 
   it("a recusa que NÃO lança ({ok:false}) abre o MESMO aviso", async () => {

@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * A etiqueta "Grupo" na lista de conversas.
  *
@@ -21,7 +22,7 @@ describe("ConversationListItem — etiqueta de grupo", () => {
         {...conversaDeExemplo.props}
       />,
     );
-    expect(screen.getByText("Grupo")).toBeInTheDocument();
+    expect(screen.getByText(textoEmIndonesio("Grup"))).toBeInTheDocument();
   });
 
   it("conversa individual não tem", () => {
@@ -31,7 +32,7 @@ describe("ConversationListItem — etiqueta de grupo", () => {
         {...conversaDeExemplo.props}
       />,
     );
-    expect(screen.queryByText("Grupo")).toBeNull();
+    expect(screen.queryByText(textoEmIndonesio("Grup"))).toBeNull();
   });
 });
 
@@ -52,8 +53,8 @@ describe("ConversationListItem — bolinha de quem atende", () => {
         {...conversaDeExemplo.props}
       />,
     );
-    const bolinha = screen.getByRole("img", { name: "Em atendimento" });
-    expect(bolinha).toHaveAttribute("title", "Em atendimento");
+    const bolinha = screen.getByRole("img", { name: textoEmIndonesio("Sedang ditangani") });
+    expect(bolinha).toHaveAttribute("title", textoEmIndonesio("Sedang ditangani"));
   });
 
   it("conversa encerrada: a bolinha diz Encerrada", () => {
@@ -63,7 +64,7 @@ describe("ConversationListItem — bolinha de quem atende", () => {
         {...conversaDeExemplo.props}
       />,
     );
-    expect(screen.getByRole("img", { name: "Encerrada" })).toHaveAttribute("title", "Encerrada");
+    expect(screen.getByRole("img", { name: textoEmIndonesio("Ditutup") })).toHaveAttribute("title", textoEmIndonesio("Ditutup"));
   });
 
   // O caminho comum da aba de fechadas: alguém assumiu e fechou. Fechar não solta
@@ -82,8 +83,8 @@ describe("ConversationListItem — bolinha de quem atende", () => {
         {...conversaDeExemplo.props}
       />,
     );
-    expect(screen.getByRole("img", { name: "Encerrada" })).toHaveAttribute("title", "Encerrada");
-    expect(screen.queryByRole("img", { name: "Em atendimento" })).toBeNull();
+    expect(screen.getByRole("img", { name: textoEmIndonesio("Ditutup") })).toHaveAttribute("title", textoEmIndonesio("Ditutup"));
+    expect(screen.queryByRole("img", { name: textoEmIndonesio("Sedang ditangani") })).toBeNull();
   });
 });
 

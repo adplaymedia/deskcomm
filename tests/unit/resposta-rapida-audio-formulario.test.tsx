@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * O formulário da resposta rápida de ÁUDIO (#2833) frente ao que a rota recusa.
  *
@@ -79,10 +80,10 @@ beforeEach(() => {
 describe("resposta rápida de áudio: o formulário não cria o que a rota vai recusar (#2833)", () => {
   it("(a) M4A é recusado na escolha: nenhum template é criado", async () => {
     abrir(null);
-    fireEvent.click(screen.getByRole("button", { name: "Áudio" }));
-    fireEvent.change(screen.getByLabelText("Título"), { target: { value: "Boas-vindas" } });
+    fireEvent.click(screen.getByRole("button", { name: textoEmIndonesio("Audio") }));
+    fireEvent.change(screen.getByLabelText(textoEmIndonesio("Judul")), { target: { value: "Boas-vindas" } });
     escolherAudio(arquivo("gravacao.m4a", "audio/mp4"));
-    fireEvent.submit(screen.getByLabelText("Título").closest("form")!);
+    fireEvent.submit(screen.getByLabelText(textoEmIndonesio("Judul")).closest("form")!);
 
     await new Promise((r) => setTimeout(r, 20));
     expect(h.post).not.toHaveBeenCalled();
@@ -95,10 +96,10 @@ describe("resposta rápida de áudio: o formulário não cria o que a rota vai r
     h.upload.mockRejectedValue(new Error("unsupported_media_type"));
     h.del.mockResolvedValue(undefined);
 
-    fireEvent.click(screen.getByRole("button", { name: "Áudio" }));
-    fireEvent.change(screen.getByLabelText("Título"), { target: { value: "Boas-vindas" } });
+    fireEvent.click(screen.getByRole("button", { name: textoEmIndonesio("Audio") }));
+    fireEvent.change(screen.getByLabelText(textoEmIndonesio("Judul")), { target: { value: "Boas-vindas" } });
     escolherAudio(arquivo("voz.ogg", "audio/ogg"));
-    fireEvent.submit(screen.getByLabelText("Título").closest("form")!);
+    fireEvent.submit(screen.getByLabelText(textoEmIndonesio("Judul")).closest("form")!);
 
     await waitFor(() => expect(h.ordem).toEqual(["post", "upload:voz.ogg", "delete"]));
     expect(h.del).toHaveBeenCalledWith(`/api/v1/message-templates/${TPL}`);
@@ -109,7 +110,7 @@ describe("resposta rápida de áudio: o formulário não cria o que a rota vai r
     h.upload.mockResolvedValue([audio(1), audio(2)]);
 
     escolherAudio(arquivo("nova.ogg", "audio/ogg"));
-    fireEvent.click(screen.getByRole("button", { name: /^salvar$/i }));
+    fireEvent.click(screen.getByRole("button", { name: new RegExp("^Simpan$", "i") }));
 
     await waitFor(() => expect(h.ordem).toEqual(["upload:nova.ogg", "patch"]));
     const [, corpo] = h.patch.mock.calls[0]!;
@@ -123,7 +124,7 @@ describe("resposta rápida de áudio: o formulário não cria o que a rota vai r
     h.upload.mockRejectedValue(new Error("unsupported_media_type"));
 
     escolherAudio(arquivo("nova.ogg", "audio/ogg"));
-    fireEvent.click(screen.getByRole("button", { name: /^salvar$/i }));
+    fireEvent.click(screen.getByRole("button", { name: new RegExp("^Simpan$", "i") }));
 
     await waitFor(() => expect(h.ordem).toEqual(["upload:nova.ogg"]));
     await new Promise((r) => setTimeout(r, 20));

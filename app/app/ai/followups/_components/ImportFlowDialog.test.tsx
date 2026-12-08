@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * A janela de importação mostra, no lugar onde a pessoa está olhando, (a) cada
  * problema de um arquivo recusado, com o caminho até o campo, e (b) depois de
@@ -42,10 +43,10 @@ async function colaEImporta(texto: string) {
   const user = userEvent.setup({ delay: null });
   montar();
   // `fireEvent.change` e não `user.type`: o userEvent interpreta `{` como tecla especial.
-  fireEvent.change(screen.getByLabelText("Ou cole o conteúdo do arquivo"), {
+  fireEvent.change(screen.getByLabelText(textoEmIndonesio("Atau tempelkan isi file")), {
     target: { value: texto },
   });
-  await user.click(screen.getByRole("button", { name: "Importar" }));
+  await user.click(screen.getByRole("button", { name: textoEmIndonesio("Impor") }));
 }
 
 describe("ImportFlowDialog", () => {
@@ -53,7 +54,7 @@ describe("ImportFlowDialog", () => {
 
   it("JSON quebrado é recusado na própria tela, sem chamar o servidor", async () => {
     await colaEImporta("{ isto não é json");
-    expect(await screen.findByRole("alert")).toHaveTextContent("O conteúdo não é um JSON válido.");
+    expect(await screen.findByRole("alert")).toHaveTextContent(textoEmIndonesio("Kontennya tidak valid JSON. Gunakan file yang diunduh dengan «Ekspor»."));
     expect(importar).not.toHaveBeenCalled();
   });
 
@@ -71,8 +72,8 @@ describe("ImportFlowDialog", () => {
     );
     await colaEImporta('{"flow":{}}');
     const alerta = await screen.findByRole("alert");
-    expect(alerta).toHaveTextContent("O arquivo não é um fluxo válido.");
-    expect(alerta).toHaveTextContent("flow.graph.nodes.1.config.duration_ms: muito pequeno");
+    expect(alerta).toHaveTextContent(textoEmIndonesio("File bukan alur yang valid. Cek poin di bawah dan coba lagi."));
+    expect(alerta).toHaveTextContent(textoEmIndonesio("flow.graph.nodes.1.config.duration_ms: muito pequeno"));
   });
 
   it("depois de importar, separa o que bloqueia do que foi ajustado e leva ao fluxo", async () => {
@@ -91,14 +92,14 @@ describe("ImportFlowDialog", () => {
       }),
     );
     await colaEImporta('{"flow":{}}');
-    expect(await screen.findByText("Retomada (importado)")).toBeInTheDocument();
-    expect(screen.getByText("Resolva antes de publicar:")).toBeInTheDocument();
-    expect(screen.getByText(/«Mover»: a etapa não existe nesta conta/)).toHaveTextContent(
+    expect(await screen.findByText(textoEmIndonesio("Retomada (importado)"))).toBeInTheDocument();
+    expect(screen.getByText(textoEmIndonesio("Selesaikan sebelum memublikasikan:"))).toBeInTheDocument();
+    expect(screen.getByText(/«Mover»: tahap tidak ada di akun ini/)).toHaveTextContent(
       "(Proposta · Vendas)",
     );
-    expect(screen.getByText("Ajustado automaticamente:")).toBeInTheDocument();
-    expect(screen.getByText(/«Ligar»: a pessoa da tarefa não é desta conta/)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Abrir o fluxo" })).toHaveAttribute(
+    expect(screen.getByText(textoEmIndonesio("Disesuaikan secara otomatis:"))).toBeInTheDocument();
+    expect(screen.getByText(/«Ligar»: orang yang ditugaskan tidak ada di akun ini/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: textoEmIndonesio("Buka alurnya") })).toHaveAttribute(
       "href",
       "/app/ai/followups/f1",
     );
@@ -107,11 +108,11 @@ describe("ImportFlowDialog", () => {
   it("nome digitado vai junto; em branco, não manda o campo", async () => {
     const user = userEvent.setup({ delay: null });
     montar();
-    fireEvent.change(screen.getByLabelText("Ou cole o conteúdo do arquivo"), {
+    fireEvent.change(screen.getByLabelText(textoEmIndonesio("Atau tempelkan isi file")), {
       target: { value: '{"a":1}' },
     });
-    await user.type(screen.getByLabelText("Nome (opcional)"), "Clínica B");
-    await user.click(screen.getByRole("button", { name: "Importar" }));
+    await user.type(screen.getByLabelText(textoEmIndonesio("Nama (opsional)")), "Clínica B");
+    await user.click(screen.getByRole("button", { name: textoEmIndonesio("Impor") }));
     expect(importar.mock.calls[0]![0]).toEqual({ file: { a: 1 }, name: "Clínica B" });
   });
 });

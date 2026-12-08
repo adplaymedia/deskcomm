@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -89,8 +90,8 @@ describe("ExtensionGuide", () => {
       </IdiomaProvider>,
     );
 
-    const action = await screen.findByRole("button", { name: "Abrir tarefas" });
-    expect(screen.queryByRole("link", { name: "Abrir tarefas" })).toBeNull();
+    const action = await screen.findByRole("button", { name: textoEmIndonesio("Abrir tarefas") });
+    expect(screen.queryByRole("link", { name: textoEmIndonesio("Abrir tarefas") })).toBeNull();
     await user.click(action);
 
     await waitFor(() => expect(router.push).toHaveBeenCalledWith("/app/tasks"));
@@ -135,14 +136,14 @@ describe("ExtensionGuide", () => {
 
     expect(
       await screen.findByText(
-        "O responsável pela instalação removeu esta extensão de todas as organizações.",
+        textoEmIndonesio("Pemilik instalasi menghapus ekstensi ini dari semua organisasi."),
       ),
     ).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Tentar novamente" })).toBeNull();
+    expect(screen.queryByRole("button", { name: textoEmIndonesio("Coba lagi") })).toBeNull();
     expect(
-      screen.queryByText("Volte à gestão para conferir se ela está ativa e qual é o próximo passo."),
+      screen.queryByText(textoEmIndonesio("Kembali ke manajemen untuk memeriksa apakah sudah aktif dan apa langkah selanjutnya.")),
     ).toBeNull();
-    expect(screen.getByRole("link", { name: "Voltar às extensões" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: textoEmIndonesio("Kembali ke ekstensi") })).toBeInTheDocument();
   });
 
   it("um card indicado que a versão vigente não tem é avisado, não perdido em silêncio", async () => {
@@ -159,7 +160,7 @@ describe("ExtensionGuide", () => {
     );
 
     expect(await screen.findByTestId("extension-guide-missing-card")).toHaveTextContent(
-      "O card indicado não existe na versão 1.0.0 desta extensão.",
+      textoEmIndonesio("O card indicado não existe na versão 1.0.0 desta extensão."),
     );
     rerender(
       <IdiomaProvider locale="pt-BR">
@@ -211,14 +212,14 @@ describe("ExtensionGuide", () => {
       </IdiomaProvider>,
     );
 
-    await user.click(await screen.findByRole("button", { name: "Abrir tarefas" }));
+    await user.click(await screen.findByRole("button", { name: textoEmIndonesio("Abrir tarefas") }));
 
     expect(
-      await screen.findByRole("heading", { name: "Este guia não está disponível" }),
+      await screen.findByRole("heading", { name: textoEmIndonesio("Panduan ini tidak tersedia") }),
     ).toBeInTheDocument();
     expect(router.push).not.toHaveBeenCalled();
     expect(
-      screen.getByText("Volte à gestão para conferir se ela está ativa e qual é o próximo passo."),
+      screen.getByText(textoEmIndonesio("Kembali ke manajemen untuk memeriksa apakah sudah aktif dan apa langkah selanjutnya.")),
     ).toBeInTheDocument();
   });
 

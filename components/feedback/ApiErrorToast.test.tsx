@@ -53,7 +53,7 @@ describe("ApiErrorToast", () => {
     showApiError(new ApiError(409, "conversation_already_claimed", undefined, "req-1"));
     expect(toast.warning).toHaveBeenCalledTimes(1);
     expect(toast.warning).toHaveBeenCalledWith(
-      "Outro atendente já assumiu.",
+      "Petugas lain sudah mengambil alih.",
       expect.objectContaining({ description: "ID: req-1" }),
     );
   });
@@ -62,7 +62,7 @@ describe("ApiErrorToast", () => {
     showApiError(new ApiError(409, "invalid_state", undefined, "req-3"));
     expect(toast.warning).toHaveBeenCalledTimes(1);
     expect(toast.warning).toHaveBeenCalledWith(
-      "Este caso já foi respondido ou fechado.",
+      "Kasus ini sudah terjawab atau ditutup.",
       expect.objectContaining({ description: "ID: req-3" }),
     );
   });
@@ -75,7 +75,7 @@ describe("ApiErrorToast", () => {
     );
     expect(toast.error).not.toHaveBeenCalled();
     expect(toast.warning).toHaveBeenCalledWith(
-      "Informe o motivo da perda.",
+      "Isi alasan deal gagal.",
       expect.objectContaining({ description: "ID: req-917" }),
     );
   });
@@ -95,10 +95,14 @@ describe("ApiErrorToast", () => {
   });
 
   it("empresa sem administrador com e-mail no link do dono é AVISO, com a frase da rota", () => {
-    const frase = "A empresa ainda não tem administrador com e-mail. Gere o link depois que um convite de administrador for aceito.";
+    const frase =
+      "A empresa ainda não tem administrador com e-mail. Gere o link depois que um convite de administrador for aceito.";
     showApiError(new ApiError(409, "empresa_sem_email", undefined, "req-d15", frase));
     expect(toast.error).not.toHaveBeenCalled();
-    expect(toast.warning).toHaveBeenCalledWith(frase, expect.objectContaining({ description: "ID: req-d15" }));
+    expect(toast.warning).toHaveBeenCalledWith(
+      "Perusahaan belum punya administrator dengan email. Buat link setelah undangan administrator diterima.",
+      expect.objectContaining({ description: "ID: req-d15" }),
+    );
   });
 
   it("falls back to toast.error for unknown ApiError code", () => {
@@ -114,6 +118,6 @@ describe("ApiErrorToast", () => {
   it("calls toast.error with generic message for non-ApiError", () => {
     showApiError(new Error("oops"));
     expect(toast.error).toHaveBeenCalledTimes(1);
-    expect(toast.error).toHaveBeenCalledWith("Erro inesperado. Tente novamente.");
+    expect(toast.error).toHaveBeenCalledWith("Kesalahan tak terduga. Coba lagi.");
   });
 });

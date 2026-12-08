@@ -1,3 +1,4 @@
+import { nomeEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 import { readFileSync } from "node:fs";
 
 import { render, screen } from "@testing-library/react";
@@ -100,24 +101,24 @@ describe("o selo na tela", () => {
 
   it("mostra o tempo restante quando aberta", () => {
     render(<JanelaSelo provider="zernio" lastInboundAt={new Date(Date.now() - 3_600_000).toISOString()} />);
-    expect(screen.getByText(/Janela \d+h/)).toBeInTheDocument();
+    expect(screen.getByText(/Jendela \d+h/)).toBeInTheDocument();
   });
 
   it("diz o que fazer quando fechada, não só que fechou", () => {
     // "Janela fechada" sozinho deixa o operador sem saída. O texto nomeia a
     // saída que existe: modelo aprovado.
     render(<JanelaSelo provider="zernio" lastInboundAt={new Date(Date.now() - 30 * 3_600_000).toISOString()} />);
-    expect(screen.getByText(/só modelo/i)).toBeInTheDocument();
+    expect(screen.getByText(new RegExp("hanya templat", "i"))).toBeInTheDocument();
   });
 
   it("e diz HÁ QUANTO fechou — 20 minutos e um mês pedem decisões diferentes", () => {
     render(<JanelaSelo provider="zernio" lastInboundAt={new Date(Date.now() - 30 * 3_600_000).toISOString()} />);
-    expect(screen.getByText(/fechada há 6h/i)).toBeInTheDocument();
+    expect(screen.getByText(/Jendela tertutup sejak 6h/i)).toBeInTheDocument();
   });
 
   it("cliente que nunca escreveu não ganha um prazo inventado", () => {
     render(<JanelaSelo provider="zernio" lastInboundAt={null} />);
-    expect(screen.getByText(/nunca escreveu/i)).toBeInTheDocument();
+    expect(screen.getByText(nomeEmIndonesio(/nunca escreveu/i))).toBeInTheDocument();
   });
 });
 
@@ -213,6 +214,6 @@ describe("os elos que somem sem barulho", () => {
 
 it("rede social com janela fechada orienta aguardar o cliente sem oferecer modelo", () => {
   render(<JanelaSelo provider="zernio_social" lastInboundAt={null} />);
-  expect(screen.getByText(/aguardando o cliente/)).toBeInTheDocument();
-  expect(screen.queryByText(/só modelo/)).not.toBeInTheDocument();
+  expect(screen.getByText(new RegExp("menunggu pelanggan", ""))).toBeInTheDocument();
+  expect(screen.queryByText(new RegExp("hanya templat", ""))).not.toBeInTheDocument();
 });

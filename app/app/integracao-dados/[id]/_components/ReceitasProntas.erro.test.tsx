@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * Receitas prontas — o ramo de ERRO da tela.
  *
@@ -79,9 +80,9 @@ describe("ReceitasProntas — erro na leitura", () => {
       refetch: vi.fn(),
     });
 
-    expect(screen.getByText("Não foi possível carregar as receitas.")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /tentar de novo/i })).toBeInTheDocument();
-    expect(screen.queryByText("Carregando receitas…")).not.toBeInTheDocument();
+    expect(screen.getByText(textoEmIndonesio("Tidak bisa memuat resep."))).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: new RegExp("Coba lagi", "i") })).toBeInTheDocument();
+    expect(screen.queryByText(textoEmIndonesio("Memuat resep…"))).not.toBeInTheDocument();
   });
 });
 
@@ -115,15 +116,15 @@ describe("ReceitasProntas — o 422 da gravação", () => {
     );
 
     await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: /Editar/i })!);
+      fireEvent.click(screen.getByRole("button", { name: new RegExp("Edit", "i") })!);
     });
     await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: /Salvar/i })!);
+      fireEvent.click(screen.getByRole("button", { name: new RegExp("Simpan", "i") })!);
     });
 
     expect(vi.mocked(toast.error)).toHaveBeenCalledTimes(1);
     const texto = vi.mocked(toast.error).mock.calls[0]![0] as string;
-    expect(texto).toContain("Campo a esconder");
+    expect(texto).toContain("Kolom yang disembunyikan");
     // E o caminho cru NÃO vaza para a tela.
     expect(texto).not.toContain("esconder.meta_key");
   });
@@ -151,14 +152,14 @@ describe("ReceitasProntas — o 422 da gravação", () => {
     );
 
     await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: /Editar/i })!);
+      fireEvent.click(screen.getByRole("button", { name: new RegExp("Edit", "i") })!);
     });
     await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: /Salvar/i })!);
+      fireEvent.click(screen.getByRole("button", { name: new RegExp("Simpan", "i") })!);
     });
 
     const texto = vi.mocked(toast.error).mock.calls[0]![0] as string;
-    expect(texto).toContain("Valores a esconder");
+    expect(texto).toContain("Nilai yang disembunyikan");
     expect(texto).not.toContain("esconder.valores");
   });
 });

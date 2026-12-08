@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * O diálogo "Agendar pausa" (#2388) — o que a tela converte e o que ela mostra.
  *
@@ -14,7 +15,6 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
-vi.mock("@/hooks/i18n/useT", () => ({ useT: () => (s: string) => s }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock("@/lib/api/client", () => ({
   apiClient: {
@@ -52,7 +52,9 @@ beforeAll(() => {
 
 describe("paredeParaInstante — a hora digitada vira instante no fuso da organização", () => {
   it("03:00 em São Paulo é 06:00 UTC, e não 03:00 UTC", () => {
-    expect(paredeParaInstante("2026-10-10T03:00", "America/Sao_Paulo")).toBe("2026-10-10T06:00:00.000Z");
+    expect(paredeParaInstante("2026-10-10T03:00", "America/Sao_Paulo")).toBe(
+      "2026-10-10T06:00:00.000Z",
+    );
   });
 
   it("03:00 em Tóquio é 18:00 UTC do dia anterior", () => {
@@ -72,7 +74,9 @@ describe("AgendaDePausa — o que o operador lê", () => {
     async () => {
       const user = userEvent.setup({ delay: null });
       render(
-        <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <QueryClientProvider
+          client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
+        >
           <AgendaDePausa
             canais={[
               { id: LOJA, display_name: "Loja Centro", phone_number: "5511999990000" },
@@ -82,15 +86,15 @@ describe("AgendaDePausa — o que o operador lê", () => {
         </QueryClientProvider>,
       );
 
-      await user.click(screen.getByRole("button", { name: "Agendar pausa" }));
+      await user.click(screen.getByRole("button", { name: textoEmIndonesio("Jadwalkan jeda") }));
 
       // 18:00 UTC de 10/10 é 03:00 de 11/10 em Tóquio — o fuso que veio do GET.
       const linha = await screen.findByText(/Loja Centro/);
-      expect(linha.textContent).toMatch(/11\/10\/2026.*03:00/);
+      expect(linha.textContent).toMatch(/11\/10\/26.*03\.00/);
 
       await user.click(screen.getByRole("combobox"));
       const opcoes = (await screen.findAllByRole("option")).map((o) => o.textContent);
-      expect(opcoes).toEqual(["Para todas as conexões", "Loja Centro", "5511888880000"]);
+      expect(opcoes).toEqual(["Untuk semua koneksi", "Loja Centro", "5511888880000"]);
       expect(opcoes.join(" ")).not.toContain(LOJA);
     },
   );

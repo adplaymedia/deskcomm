@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -87,7 +88,7 @@ function renderHeader(conv = conversation) {
 // A barra é quem segura os botões, não um índice fixo: desde o #1625 o
 // `children[1]` do header é a coluna que empilha a barra e o selo do automático.
 function barraDeAcoes() {
-  const barra = screen.getByText("Transferir").closest("button")?.parentElement;
+  const barra = screen.getByText(textoEmIndonesio("Alihkan")).closest("button")?.parentElement;
   expect(barra, "a barra de ações não renderizou").toBeTruthy();
   return barra as HTMLElement;
 }
@@ -128,7 +129,7 @@ describe("header do inbox — não trava a largura da tela", () => {
     // Se um dia alguém "resolver" o aperto colapsando ações num menu, este caso
     // reprova. Esconder ação de quem atende é pior que uma segunda linha.
     for (const rotulo of ["Assumir", "Transferir", "Fechar"]) {
-      expect(screen.getByText(rotulo), `a ação "${rotulo}" sumiu do header`).toBeTruthy();
+      expect(screen.getByText(textoEmIndonesio(rotulo)), `a ação "${rotulo}" sumiu do header`).toBeTruthy();
     }
   });
 
@@ -145,7 +146,7 @@ describe("header do inbox — não trava a largura da tela", () => {
     } as typeof conversation);
 
     const selo = screen.getByTestId("badge-atendimento-humano");
-    expect(selo.textContent).toBe("Automático volta em instantes");
+    expect(selo.textContent).toBe(textoEmIndonesio("Otomatis segera dilanjutkan"));
 
     const barra = barraDeAcoes();
     expect(barra.contains(selo), "o selo voltou para a linha das ações").toBe(false);
@@ -153,10 +154,10 @@ describe("header do inbox — não trava a largura da tela", () => {
     expect(linhaDoNome.contains(selo), "o selo voltou para a linha do nome").toBe(false);
 
     for (const rotulo of ["Liberar", "Devolver ao automático", "Transferir", "Lembrar", "Fechar", "Arquivar"]) {
-      const botao = screen.getByRole("button", { name: rotulo });
+      const botao = screen.getByRole("button", { name: textoEmIndonesio(rotulo) });
       expect(barra.contains(botao), `a ação "${rotulo}" saiu da barra`).toBe(true);
     }
-    expect(screen.queryByRole("button", { name: "Mais ações" }), "ação de quem atende escondida num menu").toBeNull();
+    expect(screen.queryByRole("button", { name: textoEmIndonesio("Tindakan lain") }), "ação de quem atende escondida num menu").toBeNull();
   });
 
   it("no celular a barra é UMA fileira que rola, não três ou quatro que comem a conversa", () => {
@@ -173,7 +174,7 @@ describe("header do inbox — não trava a largura da tela", () => {
   it("no celular Assumir vem primeiro, a fileira mostra que rola e some com o teclado (F2)", () => {
     // Só CSS: a ordem do DOM (a do computador e a do teclado) não muda.
     renderHeader();
-    const assumir = screen.getByRole("button", { name: "Assumir" });
+    const assumir = screen.getByRole("button", { name: textoEmIndonesio("Ambil alih") });
     expect(assumir.className.split(/\s+/)).toContain("max-md:order-first");
 
     const barra = barraDeAcoes();
@@ -199,7 +200,7 @@ describe("header do inbox — não trava a largura da tela", () => {
     // em que o painel lateral entra na tela com um "Ver contato" próprio. A
     // distinção importa — remover do DOM tiraria a ação de quem usa 1024px, que
     // é onde o painel não existe e esta é a única porta para o contato.
-    const link = screen.getByText("Ver contato").closest("a, button") as HTMLElement;
+    const link = screen.getByText(textoEmIndonesio("Lihat kontak")).closest("a, button") as HTMLElement;
     expect(link, "o link para o contato sumiu do markup").toBeTruthy();
     const classes = `${link.className} ${link.parentElement?.className ?? ""}`;
     expect(

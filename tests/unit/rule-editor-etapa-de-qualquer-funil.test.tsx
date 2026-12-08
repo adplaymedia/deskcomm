@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * A condição "Etapa de destino" alcança TODOS os funis — medido no editor real.
  *
@@ -114,25 +115,25 @@ describe("condição 'Etapa de destino' com mais de um funil", () => {
   it("⭐ a regra que aponta para etapa de outro funil abre mostrando essa etapa", async () => {
     montar(regraComEtapa("etapa-21"));
 
-    const seletor = screen.getByRole("combobox", { name: "Etapa" });
+    const seletor = screen.getByRole("combobox", { name: textoEmIndonesio("Tahap") });
     await waitFor(() =>
       expect(
         seletor.textContent,
         "a etapa do segundo funil abriu em branco: a tela só conhece o funil padrão",
-      ).toContain("Onboarding · Pós-venda"),
+      ).toContain(textoEmIndonesio("Onboarding · Pós-venda")),
     );
   });
 
   it("⭐ escolher a etapa do segundo funil grava o id dela, distinguindo etapas homônimas", async () => {
     montar(regraComEtapa("etapa-1"));
 
-    const seletor = screen.getByRole("combobox", { name: "Etapa" });
+    const seletor = screen.getByRole("combobox", { name: textoEmIndonesio("Tahap") });
     await waitFor(() => expect(seletor).not.toBeDisabled());
     fireEvent.click(seletor);
     // Os dois funis têm «Novo»: o nome do funil viaja junto para não serem a mesma opção.
-    fireEvent.click(await screen.findByRole("option", { name: "Novo · Pós-venda" }));
+    fireEvent.click(await screen.findByRole("option", { name: textoEmIndonesio("Novo · Pós-venda") }));
 
-    fireEvent.click(screen.getByRole("button", { name: "Salvar alterações" }));
+    fireEvent.click(screen.getByRole("button", { name: textoEmIndonesio("Simpan perubahan") }));
     await waitFor(() => expect(h.atualizar).toHaveBeenCalledTimes(1));
     const payload = h.atualizar.mock.calls[0]![0] as {
       conditions: Array<{ field: string; op: string; value: string }>;

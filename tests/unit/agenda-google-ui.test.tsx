@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -88,9 +89,9 @@ function open(child: React.ReactNode) {
 describe("seleção explícita de fontes e destino", () => {
   it("escolha atravessa contas, leitura não recebe destino e envia revisões originais", async () => {
     open(<AgendasConectadas />);
-    await screen.findByText("Secundária");
-    const secondary = screen.getByText("Secundária").parentElement!;
-    const readonly = screen.getByText("Leitura").parentElement!;
+    await screen.findByText(textoEmIndonesio("Secundária"));
+    const secondary = screen.getByText(textoEmIndonesio("Secundária")).parentElement!;
+    const readonly = screen.getByText(textoEmIndonesio("Leitura")).parentElement!;
     expect(within(readonly).getByRole("radio")).toBeDisabled();
     fireEvent.click(within(secondary).getByRole("radio"));
     fireEvent.click(within(readonly).getByRole("checkbox"));
@@ -103,7 +104,7 @@ describe("seleção explícita de fontes e destino", () => {
         })),
       }),
     );
-    fireEvent.click(screen.getByRole("button", { name: "Salvar agendas" }));
+    fireEvent.click(screen.getByRole("button", { name: textoEmIndonesio("Simpan kalender") }));
     await waitFor(() =>
       expect(api.patch).toHaveBeenCalledWith("/api/v1/agenda/google/calendarios", {
         sources: ["Principal", "Secundária"],
@@ -123,18 +124,18 @@ describe("seleção explícita de fontes e destino", () => {
       },
     });
     open(<AgendasConectadas />);
-    await screen.findByText("Acesso perdido");
-    expect(screen.getByText(/Leitura permitida/)).toBeVisible();
-    expect(screen.getByText(/Leitura em andamento/)).toBeVisible();
+    await screen.findByText(textoEmIndonesio("Acesso perdido"));
+    expect(screen.getByText(new RegExp("Bisa dibaca\\. Kalender ini belum bisa dipakai untuk publikasi\\.", ""))).toBeVisible();
+    expect(screen.getByText(new RegExp("Pembacaan berlangsung\\. Cakupannya akan dikonfirmasi setelah selesai\\.", ""))).toBeVisible();
   });
 });
 describe("decisão de conflito e retry no detalhe", () => {
   it("mostra ambos horários e decide com os valores exatos, sem conversão bigint", async () => {
     const saved = vi.fn();
     open(<SincronizacaoDoCompromisso id="appointment" sync={initial} onSaved={saved} />);
-    expect(screen.getByText(/Aqui/)).toBeVisible();
-    expect(screen.getByText(/No Google/)).toBeVisible();
-    fireEvent.click(screen.getByRole("button", { name: "Usar horário do Google" }));
+    expect(screen.getByText(new RegExp("Di sini", ""))).toBeVisible();
+    expect(screen.getByText(new RegExp("Di Google", ""))).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: textoEmIndonesio("Pakai waktu dari Google") }));
     await waitFor(() =>
       expect(api.post).toHaveBeenCalledWith(
         "/api/v1/agenda/agendamentos/appointment/google/resolver",
@@ -159,8 +160,8 @@ describe("decisão de conflito e retry no detalhe", () => {
         onSaved={() => {}}
       />,
     );
-    expect(screen.getByRole("button", { name: "Preservar campos do Google" })).toBeVisible();
-    expect(screen.queryByRole("button", { name: "Usar horário do Google" })).toBeNull();
+    expect(screen.getByRole("button", { name: textoEmIndonesio("Pertahankan kolom dari Google") })).toBeVisible();
+    expect(screen.queryByRole("button", { name: textoEmIndonesio("Pakai waktu dari Google") })).toBeNull();
   });
   it("presença histórica incompatível e outro dono não ganham autorização", () => {
     open(
@@ -174,7 +175,7 @@ describe("decisão de conflito e retry no detalhe", () => {
         onSaved={() => {}}
       />,
     );
-    expect(screen.getByText(/Preservamos o histórico/)).toBeVisible();
+    expect(screen.getByText(new RegExp("Riwayat di sini tetap disimpan\\. Tinjau jadwalnya di Google atau buat janji baru dari Kalender\\.", ""))).toBeVisible();
     expect(screen.queryByRole("button")).toBeNull();
   });
   it("retry envia mesma revisão e aparece junto do erro", async () => {
@@ -185,7 +186,7 @@ describe("decisão de conflito e retry no detalhe", () => {
         onSaved={() => {}}
       />,
     );
-    fireEvent.click(screen.getByRole("button", { name: "Tentar sincronizar novamente" }));
+    fireEvent.click(screen.getByRole("button", { name: textoEmIndonesio("Coba sinkronkan lagi") }));
     await waitFor(() =>
       expect(api.post).toHaveBeenCalledWith(
         "/api/v1/agenda/agendamentos/a/google/retry",

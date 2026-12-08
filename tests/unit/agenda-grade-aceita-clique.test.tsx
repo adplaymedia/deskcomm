@@ -88,7 +88,7 @@ describe("clicar num bloco vazio", () => {
     montar({ interacao: interacao() });
     expect(screen.getByTestId(`bloco-${DIA}-09:00`)).toHaveAttribute(
       "aria-label",
-      expect.stringContaining("Marcar às 09:20"),
+      expect.stringContaining("Buat janji pukul 09:20"),
     );
   });
 
@@ -162,7 +162,7 @@ describe("o bloco recusado DIZ por quê — a razão sai da mesma conta que o ap
     montar({ interacao: interacao({ horariosPorDia: {}, motivo: "sem-jornada" }) });
     expect(screen.getByTestId(`bloco-${DIA}-09:00`)).toHaveAttribute(
       "aria-label",
-      expect.stringContaining("você ainda não publicou seus horários"),
+      expect.stringContaining("kamu belum memublikasikan jam layananmu"),
     );
   });
 
@@ -172,7 +172,7 @@ describe("o bloco recusado DIZ por quê — a razão sai da mesma conta que o ap
     montar({ interacao: interacao({ horariosPorDia: {}, motivo: "erro" }) });
     expect(screen.getByTestId(`bloco-${DIA}-09:00`)).toHaveAttribute(
       "aria-label",
-      expect.stringContaining("não consegui carregar os horários"),
+      expect.stringContaining("jadwal belum bisa dimuat"),
     );
   });
 
@@ -189,7 +189,7 @@ describe("o bloco recusado DIZ por quê — a razão sai da mesma conta que o ap
     montar({ interacao: interacao(), agendamentos: [compromisso] });
     expect(screen.getByTestId(`bloco-${DIA}-11:00`)).toHaveAttribute(
       "aria-label",
-      expect.stringContaining("já há um compromisso neste horário"),
+      expect.stringContaining("sudah ada janji saat ini"),
     );
   });
 
@@ -199,7 +199,7 @@ describe("o bloco recusado DIZ por quê — a razão sai da mesma conta que o ap
     montar({ interacao: interacao() });
     expect(screen.getByTestId(`bloco-${DIA}-07:00`)).toHaveAttribute(
       "aria-label",
-      expect.stringContaining("já passou"),
+      expect.stringContaining("telah berlalu"),
     );
   });
 });

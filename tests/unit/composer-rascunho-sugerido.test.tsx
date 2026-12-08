@@ -1,3 +1,5 @@
+import { nomeEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -32,7 +34,7 @@ it("prévia de resposta a contato mostra nome sem vCard bruto", () => {
     id: "c1", direction: "inbound", type: "contact", metadata: {},
     body: "BEGIN:VCARD\nFN:Rafa Baldin\nTEL:+5511999999999\nEND:VCARD",
   } });
-  expect(screen.getByText("Rafa Baldin")).toBeInTheDocument();
+  expect(screen.getByText(textoEmIndonesio("Rafa Baldin"))).toBeInTheDocument();
   expect(screen.queryByText(/BEGIN:VCARD/)).toBeNull();
 });
 
@@ -81,9 +83,9 @@ describe("Composer + rascunho sugerido", () => {
   it("abre com o texto no campo e o aviso de origem — sem ter enviado nada", () => {
     renderComposer({ initialDraft: sugerido.leitura.estado === "sugerido" ? sugerido.leitura.texto : "", rascunho: sugerido });
 
-    expect(screen.getByLabelText(/mensagem/i)).toHaveValue("Sua cobrança venceu hoje.");
-    expect(screen.getByTestId("aviso-rascunho")).toHaveTextContent(/texto sugerido por/i);
-    expect(screen.getByTestId("aviso-rascunho")).toHaveTextContent(/revise antes de enviar/i);
+    expect(screen.getByLabelText(new RegExp("pesan", "i"))).toHaveValue("Sua cobrança venceu hoje.");
+    expect(screen.getByTestId("aviso-rascunho")).toHaveTextContent(new RegExp("Teks disarankan oleh", "i"));
+    expect(screen.getByTestId("aviso-rascunho")).toHaveTextContent(new RegExp("Tinjau sebelum mengirim\\.", "i"));
     // Critério da issue: NENHUM envio aconteceu até aqui.
     expect(sendMock).not.toHaveBeenCalled();
     expect(postMock).not.toHaveBeenCalled();
@@ -96,7 +98,7 @@ describe("Composer + rascunho sugerido", () => {
       rascunho: sugerido,
     });
 
-    fireEvent.click(screen.getByRole("button", { name: /^enviar$/i }));
+    fireEvent.click(screen.getByRole("button", { name: new RegExp("^Kirim$", "i") }));
 
     expect(sendMock).toHaveBeenCalledWith(
       expect.objectContaining({ conversation_id: CONV, body: "Sua cobrança venceu hoje." }),
@@ -118,7 +120,7 @@ describe("Composer + rascunho sugerido", () => {
       rascunho: sugerido,
     });
 
-    fireEvent.click(screen.getByRole("button", { name: /^enviar$/i }));
+    fireEvent.click(screen.getByRole("button", { name: new RegExp("^Kirim$", "i") }));
 
     expect(postMock).not.toHaveBeenCalled();
     expect(screen.getByTestId("aviso-rascunho")).toBeInTheDocument();
@@ -132,8 +134,8 @@ describe("Composer + rascunho sugerido", () => {
       },
     });
 
-    expect(screen.getByLabelText(/mensagem/i)).toHaveValue("");
-    expect(screen.getByTestId("aviso-rascunho")).toHaveTextContent(/expirou/i);
+    expect(screen.getByLabelText(new RegExp("pesan", "i"))).toHaveValue("");
+    expect(screen.getByTestId("aviso-rascunho")).toHaveTextContent(nomeEmIndonesio(/expirou/i));
     expect(sendMock).not.toHaveBeenCalled();
   });
 
@@ -144,7 +146,7 @@ describe("Composer + rascunho sugerido", () => {
       rascunho: sugerido,
     });
 
-    fireEvent.click(screen.getByRole("button", { name: /nota interna/i }));
+    fireEvent.click(screen.getByRole("button", { name: new RegExp("Catatan internal", "i") }));
     // Em modo nota a faixa some — e o consumo continua não tendo acontecido.
     expect(screen.queryByTestId("aviso-rascunho")).not.toBeInTheDocument();
     expect(postMock).not.toHaveBeenCalled();

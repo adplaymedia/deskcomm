@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 import * as fs from "node:fs";
 import * as path from "node:path";
 
@@ -156,7 +157,7 @@ describe("audit: a lista do painel é derivada do vocabulário", () => {
 
   it("o popover oferece EXATAMENTE o vocabulário, e a busca recorta a família", () => {
     render(<AuditFiltersAdmin filters={{}} onChange={() => {}} tenants={[]} />);
-    fireEvent.click(screen.getByRole("button", { name: "Actions" }));
+    fireEvent.click(screen.getByRole("button", { name: textoEmIndonesio("Actions") }));
 
     const painel = screen.getByRole("dialog");
     const opcoes = () =>
@@ -168,7 +169,7 @@ describe("audit: a lista do painel é derivada do vocabulário", () => {
     // opção nascer aqui sem tocar em nada — é este caso que prova a derivação.
     expect(new Set(opcoes())).toEqual(new Set(AUDIT_ACTIONS));
 
-    const busca = within(painel).getByPlaceholderText("Buscar...");
+    const busca = within(painel).getByPlaceholderText(textoEmIndonesio("Cari..."));
     fireEvent.change(busca, { target: { value: "followup" } });
 
     // Esperado calculado do vocabulário, nunca fixado num literal: fixar 15 aqui

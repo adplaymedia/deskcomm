@@ -1,3 +1,5 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
+import { nomeEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * "Novo Lead" pelo funil nasce sem contato (#852, fatia S2).
  *
@@ -91,11 +93,11 @@ describe("Novo Lead pelo funil — o lead nasce com contato", () => {
       />,
     );
 
-    await user.type(await screen.findByLabelText("Contato"), "Michelle");
+    await user.type(await screen.findByLabelText(textoEmIndonesio("Kontak")), "Michelle");
     await user.click(await screen.findByRole("button", { name: /Michelle/ }));
 
-    await user.type(screen.getByLabelText("Título"), "Consulta trabalhista");
-    await user.click(screen.getByRole("button", { name: "Criar lead" }));
+    await user.type(screen.getByLabelText(textoEmIndonesio("Judul")), "Consulta trabalhista");
+    await user.click(screen.getByRole("button", { name: textoEmIndonesio("Buat lead") }));
 
     await waitFor(() => expect(criarLead).toHaveBeenCalledTimes(1));
     expect(criarLead.mock.calls[0]?.[0]).toMatchObject({ contact_id: MICHELLE.id });
@@ -116,7 +118,7 @@ describe("Novo Lead pelo funil — o lead nasce com contato", () => {
       />,
     );
 
-    await user.type(await screen.findByLabelText("Contato"), "Michelle");
+    await user.type(await screen.findByLabelText(textoEmIndonesio("Kontak")), "Michelle");
     await user.click(await screen.findByRole("button", { name: /Michelle/ }));
 
     rerender(
@@ -136,8 +138,8 @@ describe("Novo Lead pelo funil — o lead nasce com contato", () => {
       />,
     );
 
-    await user.type(await screen.findByLabelText("Título"), "Outro assunto");
-    await user.click(screen.getByRole("button", { name: "Criar lead" }));
+    await user.type(await screen.findByLabelText(textoEmIndonesio("Judul")), "Outro assunto");
+    await user.click(screen.getByRole("button", { name: textoEmIndonesio("Buat lead") }));
 
     await waitFor(() => expect(criarLead).toHaveBeenCalledTimes(1));
     expect(criarLead.mock.calls[0]?.[0]).not.toHaveProperty("contact_id");
@@ -154,10 +156,10 @@ describe("Novo Lead pelo funil — o lead nasce com contato", () => {
       />,
     );
 
-    expect(await screen.findByText(/não recebe WhatsApp/i)).toBeTruthy();
+    expect(await screen.findByText(nomeEmIndonesio(/não recebe WhatsApp/i))).toBeTruthy();
 
-    await user.type(screen.getByLabelText("Título"), "Consulta trabalhista");
-    await user.click(screen.getByRole("button", { name: "Criar lead" }));
+    await user.type(screen.getByLabelText(textoEmIndonesio("Judul")), "Consulta trabalhista");
+    await user.click(screen.getByRole("button", { name: textoEmIndonesio("Buat lead") }));
 
     await waitFor(() => expect(criarLead).toHaveBeenCalledTimes(1));
     expect(criarLead.mock.calls[0]?.[0]).not.toHaveProperty("contact_id");
@@ -175,9 +177,9 @@ describe("Novo Lead pelo funil — o lead nasce com contato", () => {
       />,
     );
 
-    await user.type(await screen.findByLabelText("Título"), "Consulta trabalhista");
-    expect(screen.queryByLabelText("Contato")).toBeNull();
+    await user.type(await screen.findByLabelText(textoEmIndonesio("Judul")), "Consulta trabalhista");
+    expect(screen.queryByLabelText(textoEmIndonesio("Kontak"))).toBeNull();
     // O contato veio na prop; avisar que falta contato seria mentira.
-    expect(screen.queryByText(/não recebe WhatsApp/i)).toBeNull();
+    expect(screen.queryByText(nomeEmIndonesio(/não recebe WhatsApp/i))).toBeNull();
   });
 });

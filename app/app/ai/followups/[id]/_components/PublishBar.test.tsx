@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * A barra de publicação é o call-site do canvas: é ela quem segura o botão que
  * apaga o nó ou a aresta selecionada — no MESMO assento do irmão que apaga o
@@ -87,8 +88,8 @@ describe("PublishBar — excluir a seleção pede confirmação", () => {
     await usuario().click(screen.getByTestId("delete-selection"));
 
     const dialogo = await screen.findByRole("alertdialog");
-    expect(dialogo).toHaveTextContent("Excluir este nó?");
-    expect(dialogo).toHaveTextContent("Não é possível desfazer");
+    expect(dialogo).toHaveTextContent(textoEmIndonesio("Hapus node ini?"));
+    expect(dialogo).toHaveTextContent("tidak bisa dibatalkan");
     expect(onDeleteSelection).not.toHaveBeenCalled();
   });
 
@@ -98,7 +99,7 @@ describe("PublishBar — excluir a seleção pede confirmação", () => {
 
     await user.click(screen.getByTestId("delete-selection"));
     const dialogo = await screen.findByRole("alertdialog");
-    await user.click(within(dialogo).getByRole("button", { name: "Cancelar" }));
+    await user.click(within(dialogo).getByRole("button", { name: textoEmIndonesio("Batal") }));
 
     await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
     expect(onDeleteSelection).not.toHaveBeenCalled();
@@ -110,7 +111,7 @@ describe("PublishBar — excluir a seleção pede confirmação", () => {
 
     await user.click(screen.getByTestId("delete-selection"));
     const dialogo = await screen.findByRole("alertdialog");
-    await user.click(within(dialogo).getByRole("button", { name: "Excluir" }));
+    await user.click(within(dialogo).getByRole("button", { name: textoEmIndonesio("Hapus") }));
 
     expect(onDeleteSelection).toHaveBeenCalledTimes(1);
     await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
@@ -123,10 +124,10 @@ describe("PublishBar — excluir a seleção pede confirmação", () => {
     await user.click(screen.getByTestId("delete-selection"));
     const dialogo = await screen.findByRole("alertdialog");
 
-    expect(dialogo).toHaveTextContent("Excluir esta aresta?");
-    expect(dialogo).not.toHaveTextContent("Excluir este nó?");
+    expect(dialogo).toHaveTextContent(textoEmIndonesio("Hapus koneksi ini?"));
+    expect(dialogo).not.toHaveTextContent(textoEmIndonesio("Excluir este nó?"));
 
-    await user.click(within(dialogo).getByRole("button", { name: "Excluir" }));
+    await user.click(within(dialogo).getByRole("button", { name: textoEmIndonesio("Hapus") }));
     expect(onDeleteSelection).toHaveBeenCalledTimes(1);
   });
 

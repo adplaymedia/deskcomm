@@ -27,7 +27,11 @@ import { readFileSync } from "node:fs";
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { InboxFilters, visibleInboxTabs, type InboxFiltersValue } from "@/components/inbox/InboxFilters";
+import {
+  InboxFilters,
+  visibleInboxTabs,
+  type InboxFiltersValue,
+} from "@/components/inbox/InboxFilters";
 import type { ActiveOrg } from "@/lib/auth/types";
 
 const activeOrgRef: { current: ActiveOrg | null } = { current: null };
@@ -57,9 +61,7 @@ const VALUE: InboxFiltersValue = { tab: "ai", search: "", onlyUnread: false };
 
 /** O rótulo de cada aba, sem o contador que vem colado no `textContent`. */
 function abasRenderizadas(): string[] {
-  return screen
-    .getAllByRole("tab")
-    .map((el) => (el.textContent ?? "").replace(/\d+$/, "").trim());
+  return screen.getAllByRole("tab").map((el) => (el.textContent ?? "").replace(/\d+$/, "").trim());
 }
 
 beforeEach(() => {
@@ -71,12 +73,12 @@ describe("as seis abas, na ordem pedida pela #2498", () => {
   it("Automático, Fila, Minhas, Todas, Fechadas, Arquivadas — nessa ordem", () => {
     render(<InboxFilters value={VALUE} onChange={() => {}} />);
     expect(abasRenderizadas()).toEqual([
-      "Automático",
-      "Fila",
-      "Minhas",
-      "Todas",
-      "Fechadas",
-      "Arquivadas",
+      "Otomatis",
+      "Antrean",
+      "Milik saya",
+      "Semua",
+      "Ditutup",
+      "Diarsipkan",
     ]);
   });
 
@@ -102,12 +104,12 @@ describe("as seis abas, na ordem pedida pela #2498", () => {
 
   it("cada aba continua com o SEU contador (nada trocou de chave)", () => {
     render(<InboxFilters value={VALUE} onChange={() => {}} />);
-    expect(screen.getByRole("tab", { name: /^Automático/ })).toHaveTextContent("7");
-    expect(screen.getByRole("tab", { name: /^Fila/ })).toHaveTextContent("3");
-    expect(screen.getByRole("tab", { name: /^Minhas/ })).toHaveTextContent("2");
-    expect(screen.getByRole("tab", { name: /^Todas/ })).toHaveTextContent("5");
-    expect(screen.getByRole("tab", { name: /^Fechadas/ })).toHaveTextContent("4");
-    expect(screen.getByRole("tab", { name: /^Arquivadas/ })).toHaveTextContent("1");
+    expect(screen.getByRole("tab", { name: new RegExp("^Otomatis", "") })).toHaveTextContent("7");
+    expect(screen.getByRole("tab", { name: new RegExp("^Antrean", "") })).toHaveTextContent("3");
+    expect(screen.getByRole("tab", { name: new RegExp("^Milik saya", "") })).toHaveTextContent("2");
+    expect(screen.getByRole("tab", { name: new RegExp("^Semua", "") })).toHaveTextContent("5");
+    expect(screen.getByRole("tab", { name: new RegExp("^Ditutup", "") })).toHaveTextContent("4");
+    expect(screen.getByRole("tab", { name: new RegExp("^Diarsipkan", "") })).toHaveTextContent("1");
   });
 });
 
@@ -151,6 +153,6 @@ describe("só a ordem muda — as permissões continuam quem eram", () => {
     // que embaralhasse os índices devolveria o operador à vizinha errada.
     render(<InboxFilters value={{ ...VALUE, tab: "closed" }} onChange={() => {}} />);
     const ativa = screen.getByRole("tab", { selected: true });
-    expect(ativa.textContent ?? "").toMatch(/^Fechadas/);
+    expect(ativa.textContent ?? "").toMatch(/^Ditutup/);
   });
 });

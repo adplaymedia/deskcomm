@@ -1,3 +1,4 @@
+import { nomeEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * A TELA DA CHAVE POR ASSUNTO JURÍDICO: SEGUNDO INTERRUPTOR, ABAIXO DO PRIMEIRO,
  * DESABILITADO QUANDO O DE CIMA ESTÁ DESLIGADO.
@@ -145,7 +146,7 @@ function abrirEditor() {
 async function salvarRascunho() {
   acoes.salvar.mockClear();
   acoes.salvar.mockResolvedValue({ ok: true, data: { version_id: "v2", version_number: 2 } });
-  fireEvent.click(screen.getByRole("button", { name: /salvar rascunho/i }));
+  fireEvent.click(screen.getByRole("button", { name: new RegExp("Simpan draf", "i") }));
   await vi.waitFor(() => expect(acoes.salvar).toHaveBeenCalled());
   // saveAgentDraftAction(agentId, toVersionPayload, cadastro) — a CHAVE vai no 2º.
   return acoes.salvar.mock.calls[0]?.[1] as Record<string, unknown> | undefined;
@@ -193,14 +194,14 @@ describe("o interruptor de assunto jurídico na tela", () => {
   it("o texto diz o que acontece nos dois lados", () => {
     abrirEditor();
     expect(
-      screen.getByText(/Passar para uma pessoa quando o cliente falar de assunto jurídico/i),
+      screen.getByText(new RegExp("Alihkan ke manusia saat pelanggan membahas masalah hukum \\(Procon, pengacara, gugatan\\)", "i")),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/Desligue se assunto jurídico é o trabalho normal deste agente/i),
+      screen.getByText(new RegExp("Matikan jika urusan hukum memang tugas AI agent ini\\. Pelanggan yang meminta berbicara dengan manusia tetap akan dialihkan\\.", "i")),
     ).toBeInTheDocument();
     // Os dois lados: quando passa (rótulo) e o que o desligado faz + a condição 4.
     expect(
-      screen.getByText(/Quem pede para falar com uma pessoa continua sendo passado/i),
+      screen.getByText(nomeEmIndonesio(/Quem pede para falar com uma pessoa continua sendo passado/i)),
     ).toBeInTheDocument();
   });
 

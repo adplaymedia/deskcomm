@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * D-6 / spec da cobrança §9: o painel do tenant mostra o TIPO da suspensão.
  * "Reativar tenant" só para a administrativa; a de cobrança sai pelo card
@@ -34,20 +35,20 @@ afterEach(cleanup);
 describe("TenantActions — o tipo da suspensão decide a saída", () => {
   it("⭐ suspensa por cobrança: diz o tipo, esconde 'Reativar tenant' e aponta o card Cobrança", () => {
     render(<TenantActions organization={org("suspended", "cobranca")} counts={COUNTS} />);
-    expect(screen.getByTestId("tipo-da-suspensao").textContent).toBe("Suspensa por falta de pagamento");
-    expect(screen.queryByRole("button", { name: "Reativar tenant" })).toBeNull();
-    expect(screen.getByText("Para reativar, use o card Cobrança: Dar prazo ou Tornar isenta.")).toBeTruthy();
+    expect(screen.getByTestId("tipo-da-suspensao").textContent).toBe(textoEmIndonesio("Ditangguhkan karena tidak membayar"));
+    expect(screen.queryByRole("button", { name: textoEmIndonesio("Aktifkan kembali organisasi") })).toBeNull();
+    expect(screen.getByText(textoEmIndonesio("Untuk mengaktifkan kembali, gunakan kartu Penagihan: Beri tenggat atau Bebaskan biaya."))).toBeTruthy();
   });
 
   it("suspensão administrativa: diz o tipo e mantém 'Reativar tenant'", () => {
     render(<TenantActions organization={org("suspended", "administrativa")} counts={COUNTS} />);
-    expect(screen.getByTestId("tipo-da-suspensao").textContent).toBe("Suspensão administrativa");
-    expect(screen.getByRole("button", { name: "Reativar tenant" })).toBeTruthy();
+    expect(screen.getByTestId("tipo-da-suspensao").textContent).toBe(textoEmIndonesio("Penangguhan administratif"));
+    expect(screen.getByRole("button", { name: textoEmIndonesio("Aktifkan kembali organisasi") })).toBeTruthy();
   });
 
   it("ativa: nenhum tipo, e 'Suspender tenant' presente", () => {
     render(<TenantActions organization={org("active")} counts={COUNTS} />);
     expect(screen.queryByTestId("tipo-da-suspensao")).toBeNull();
-    expect(screen.getByRole("button", { name: "Suspender tenant" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: textoEmIndonesio("Tangguhkan tenant") })).toBeTruthy();
   });
 });

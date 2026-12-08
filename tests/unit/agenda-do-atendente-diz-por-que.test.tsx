@@ -166,7 +166,7 @@ describe("(b) folga e jornada inexistente pedem coisas diferentes", () => {
     expect(screen.queryByTestId("encaixe")).toBeNull();
     const bloco = screen.getByTestId("sem-jornada-publicada").textContent ?? "";
 
-    expect(bloco).toContain("A jornada de atendimento ainda não foi publicada");
+    expect(bloco).toContain("Jam layanan belum dipublikasikan");
     expect(screen.getByTestId("painel-de-marcacao").textContent).not.toContain(
       "fora da jornada publicada",
     );

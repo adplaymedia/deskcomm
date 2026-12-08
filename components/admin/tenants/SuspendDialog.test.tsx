@@ -1,3 +1,5 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
+import { nomeEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * O diálogo de suspensão é onde o dono decide. Ele dizia que a suspensão só
  * bloqueava o acesso e que "pode ser revertida" — e desde a migration 0501
@@ -14,9 +16,9 @@ import { SuspendDialog } from "./SuspendDialog";
 describe("SuspendDialog", () => {
   it("diz o que a suspensão para e o que ela descarta sem volta — e não promete reversão", () => {
     render(<SuspendDialog open onClose={() => {}} organizationId="org-1" />);
-    const descricao = screen.getByText(/a IA, os envios e as automações dela param/);
-    expect(descricao).toHaveTextContent("são descartadas e não saem ao reativar");
-    expect(descricao).toHaveTextContent("os follow-ups em andamento retomam de onde pararam");
+    const descricao = screen.getByText(nomeEmIndonesio(/a IA, os envios e as automações dela param/));
+    expect(descricao).toHaveTextContent(textoEmIndonesio("são descartadas e não saem ao reativar"));
+    expect(descricao).toHaveTextContent(textoEmIndonesio("os follow-ups em andamento retomam de onde pararam"));
     expect(screen.queryByText(/pode ser revertida/)).toBeNull();
   });
 });

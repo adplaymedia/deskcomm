@@ -297,7 +297,7 @@ export function UpdatePanel() {
   // quem clicou tem o direito de saber que a base estava ocupada, quantas
   // retentativas custou e em qual passada fechou. Sem registro na rodada isto é
   // `null`, e a tela fica calada em vez de afirmar zero.
-  const contaDoBanco = textoDaRodadaDoBanco(data.run?.rodada_do_banco);
+  const contaDoBanco = textoDaRodadaDoBanco(data.run?.rodada_do_banco, t);
   // O ponteiro para o `.update.log` vem junto do resumo, mas só quando a
   // rodada REGISTROU disputa — é aí que existe passada por passada para ler.
   // Rodada medida e limpa fica com o resumo só: endereço de log que ninguém
@@ -320,7 +320,7 @@ export function UpdatePanel() {
           )}
         </p>
         {contaDoBanco ? (
-          <p className="mt-3 text-sm text-muted-foreground">{t(contaDoBanco)}</p>
+          <p className="mt-3 text-sm text-muted-foreground">{contaDoBanco}</p>
         ) : null}
         {/* O resumo é a ponta; quem quer ver passada por passada precisa saber
             ONDE. Esse endereço até aqui só existia no log do servidor — quem
@@ -385,7 +385,7 @@ export function UpdatePanel() {
           )}
         </p>
         {contaDoBanco ? (
-          <p className="mt-3 text-sm text-muted-foreground">{t(contaDoBanco)}</p>
+          <p className="mt-3 text-sm text-muted-foreground">{contaDoBanco}</p>
         ) : null}
         {detalheNoLog ? (
           <p className="mt-3 text-sm text-muted-foreground">

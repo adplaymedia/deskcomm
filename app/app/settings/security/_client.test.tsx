@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -72,19 +73,19 @@ describe("Configurações › Segurança — confirmação por AlertDialog", () 
     const user = userEvent.setup();
     renderTela();
 
-    await user.click(screen.getByRole("button", { name: "Desligar" }));
+    await user.click(screen.getByRole("button", { name: textoEmIndonesio("Matikan") }));
 
     const dialogo = await screen.findByRole("alertdialog");
-    expect(within(dialogo).getByText("Desligar a verificação em duas etapas?")).toBeTruthy();
+    expect(within(dialogo).getByText(textoEmIndonesio("Matikan verifikasi dua langkah?"))).toBeTruthy();
     expect(desligarMfa).not.toHaveBeenCalled();
 
-    await user.click(within(dialogo).getByRole("button", { name: "Cancelar" }));
+    await user.click(within(dialogo).getByRole("button", { name: textoEmIndonesio("Batal") }));
     await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
     expect(desligarMfa).not.toHaveBeenCalled();
 
-    await user.click(screen.getByRole("button", { name: "Desligar" }));
+    await user.click(screen.getByRole("button", { name: textoEmIndonesio("Matikan") }));
     const dialogo2 = await screen.findByRole("alertdialog");
-    await user.click(within(dialogo2).getByRole("button", { name: "Desligar" }));
+    await user.click(within(dialogo2).getByRole("button", { name: textoEmIndonesio("Matikan") }));
 
     await waitFor(() => expect(desligarMfa).toHaveBeenCalledTimes(1));
   });
@@ -93,12 +94,12 @@ describe("Configurações › Segurança — confirmação por AlertDialog", () 
     const user = userEvent.setup();
     renderTela();
 
-    await user.click(screen.getByRole("button", { name: "Regenerar códigos de recuperação" }));
+    await user.click(screen.getByRole("button", { name: textoEmIndonesio("Buat ulang kode pemulihan") }));
     const dialogo = await screen.findByRole("alertdialog");
-    expect(within(dialogo).getByText("Gerar novos códigos de recuperação?")).toBeTruthy();
+    expect(within(dialogo).getByText(textoEmIndonesio("Buat kode pemulihan baru?"))).toBeTruthy();
     expect(regenerar).not.toHaveBeenCalled();
 
-    await user.click(within(dialogo).getByRole("button", { name: "Confirmar" }));
+    await user.click(within(dialogo).getByRole("button", { name: textoEmIndonesio("Konfirmasi") }));
     await waitFor(() => expect(regenerar).toHaveBeenCalledTimes(1));
   });
 
@@ -106,12 +107,12 @@ describe("Configurações › Segurança — confirmação por AlertDialog", () 
     const user = userEvent.setup();
     renderTela();
 
-    await user.click(screen.getByRole("button", { name: "Sair de todos os dispositivos" }));
+    await user.click(screen.getByRole("button", { name: textoEmIndonesio("Keluar dari semua perangkat") }));
     const dialogo = await screen.findByRole("alertdialog");
-    expect(within(dialogo).getByText("Sair de todos os dispositivos?")).toBeTruthy();
+    expect(within(dialogo).getByText(textoEmIndonesio("Keluar dari semua perangkat?"))).toBeTruthy();
     expect(sair).not.toHaveBeenCalled();
 
-    await user.click(within(dialogo).getByRole("button", { name: "Confirmar" }));
+    await user.click(within(dialogo).getByRole("button", { name: textoEmIndonesio("Konfirmasi") }));
     await waitFor(() => expect(sair).toHaveBeenCalledTimes(1));
   });
 });
@@ -123,9 +124,9 @@ describe("Configurações › Segurança — regenerar sem o código desta sess�
     const user = userEvent.setup();
     renderTela();
 
-    await user.click(screen.getByRole("button", { name: "Regenerar códigos de recuperação" }));
+    await user.click(screen.getByRole("button", { name: textoEmIndonesio("Buat ulang kode pemulihan") }));
     const dialogo = await screen.findByRole("alertdialog");
-    await user.click(within(dialogo).getByRole("button", { name: "Confirmar" }));
+    await user.click(within(dialogo).getByRole("button", { name: textoEmIndonesio("Konfirmasi") }));
 
     await waitFor(() => expect(irAoDesafioDeMfa).toHaveBeenCalledTimes(1));
   });
@@ -135,8 +136,8 @@ describe("Configurações › Segurança — Exigir da equipe no celular (ADR-00
   it("Nível mínimo e Dias de carência têm 44px de altura abaixo de md", () => {
     // Contrato de classe: o jsdom não aplica media query, e nenhuma spec mede esta tela.
     renderTela({ podeExigirDaEquipe: true });
-    expect(screen.getByLabelText("Nível mínimo")).toHaveClass("max-md:min-h-11");
-    expect(screen.getByLabelText("Dias de carência")).toHaveClass("max-md:min-h-11");
+    expect(screen.getByLabelText(textoEmIndonesio("Tingkat minimum"))).toHaveClass("max-md:min-h-11");
+    expect(screen.getByLabelText(textoEmIndonesio("Hari tenggang"))).toHaveClass("max-md:min-h-11");
   });
 });
 
@@ -147,22 +148,22 @@ describe("Configurações › Segurança — sem códigos de recuperação váli
     const user = userEvent.setup();
     renderTela({ semCodigos: true });
 
-    expect(screen.getByText(AVISO)).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Regenerar códigos de recuperação" })).toBeNull();
+    expect(screen.getByText(textoEmIndonesio(AVISO))).toBeTruthy();
+    expect(screen.queryByRole("button", { name: textoEmIndonesio("Buat ulang kode pemulihan") })).toBeNull();
 
-    await user.click(screen.getByRole("button", { name: "Gere novos códigos de recuperação" }));
+    await user.click(screen.getByRole("button", { name: textoEmIndonesio("Buat kode pemulihan baru") }));
     const dialogo = await screen.findByRole("alertdialog");
-    await user.click(within(dialogo).getByRole("button", { name: "Confirmar" }));
+    await user.click(within(dialogo).getByRole("button", { name: textoEmIndonesio("Konfirmasi") }));
 
     await waitFor(() => expect(regenerar).toHaveBeenCalledTimes(1));
-    await waitFor(() => expect(screen.queryByText(AVISO)).toBeNull());
+    await waitFor(() => expect(screen.queryByText(textoEmIndonesio(AVISO))).toBeNull());
   });
 
   it("quem tem códigos, ou não tem a verificação ligada, não vê o aviso", () => {
     const { unmount } = renderTela({ semCodigos: false });
-    expect(screen.queryByText(AVISO)).toBeNull();
+    expect(screen.queryByText(textoEmIndonesio(AVISO))).toBeNull();
     unmount();
     renderTela({ mfaEnrolled: false, semCodigos: true });
-    expect(screen.queryByText(AVISO)).toBeNull();
+    expect(screen.queryByText(textoEmIndonesio(AVISO))).toBeNull();
   });
 });

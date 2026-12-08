@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 import { render, screen } from "@testing-library/react";
 import { format, subDays } from "date-fns";
 import { describe, expect, it } from "vitest";
@@ -66,21 +67,21 @@ const pintar = (conv: ConversationWithContact, queuePosition?: number) =>
     />,
   );
 
-const cantoDaFila = () => screen.getByTitle("Desde quando o cliente espera resposta");
+const cantoDaFila = () => screen.getByTitle(textoEmIndonesio("Berapa lama klien menunggu balasan"));
 
 describe("na Fila, o relógio da linha é o relógio da ordem", () => {
   it("⭐ a hora do canto é a da ESPERA — a mensagem mais antiga sem resposta", () => {
     pintar(base, 3);
-    expect(cantoDaFila()).toHaveTextContent(horaDaEspera);
+    expect(cantoDaFila()).toHaveTextContent(textoEmIndonesio(horaDaEspera));
   });
 
   it("⭐ não é a ÚLTIMA mensagem do cliente, nem a da atividade, nem a criação", () => {
     // É a troca que a #990 descreve, na linha: quem insiste faz a própria espera
     // "recomeçar" e a pílula volta para "há 1 min" enquanto a posição afunda.
     pintar(base, 3);
-    expect(screen.queryByText(horaDaUltimaDoCliente)).not.toBeInTheDocument();
-    expect(screen.queryByText(horaDaAtividade)).not.toBeInTheDocument();
-    expect(screen.queryByText(horaDaCriacao)).not.toBeInTheDocument();
+    expect(screen.queryByText(textoEmIndonesio(horaDaUltimaDoCliente))).not.toBeInTheDocument();
+    expect(screen.queryByText(textoEmIndonesio(horaDaAtividade))).not.toBeInTheDocument();
+    expect(screen.queryByText(textoEmIndonesio(horaDaCriacao))).not.toBeInTheDocument();
   });
 
   it("⭐ sem mensagem do cliente, cai no MESMO fallback da pílula de espera", () => {
@@ -92,7 +93,7 @@ describe("na Fila, o relógio da linha é o relógio da ordem", () => {
       { ...base, awaiting_since: null, last_inbound_at: null } as unknown as ConversationWithContact,
       1,
     );
-    expect(cantoDaFila()).toHaveTextContent(horaDaCriacao);
+    expect(cantoDaFila()).toHaveTextContent(textoEmIndonesio(horaDaCriacao));
   });
 
   it("o rótulo diz o que o número é — o mesmo canto significa outra coisa na Fila", () => {
@@ -107,12 +108,12 @@ describe("fora da Fila, nada muda", () => {
     // de cima — e a aba Todas, que ordena por atividade recente, ficaria com a
     // coluna de horas fora de ordem de novo, só no sentido oposto.
     pintar(base);
-    expect(screen.getByText(horaDaAtividade)).toBeInTheDocument();
-    expect(screen.queryByText(horaDaEspera)).not.toBeInTheDocument();
+    expect(screen.getByText(textoEmIndonesio(horaDaAtividade))).toBeInTheDocument();
+    expect(screen.queryByText(textoEmIndonesio(horaDaEspera))).not.toBeInTheDocument();
   });
 
   it("o rótulo só aparece onde a leitura muda", () => {
     pintar(base);
-    expect(screen.queryByTitle("Última mensagem do cliente")).not.toBeInTheDocument();
+    expect(screen.queryByTitle(textoEmIndonesio("Pesan terakhir pelanggan"))).not.toBeInTheDocument();
   });
 });

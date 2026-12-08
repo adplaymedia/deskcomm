@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -64,7 +65,9 @@ describe("MoveToOtherPipelineDialog", () => {
     const user = userEvent.setup();
     renderDialog();
 
-    await user.click(await screen.findByRole("combobox", { name: "Funil de destino" }));
+    await user.click(
+      await screen.findByRole("combobox", { name: textoEmIndonesio("Pipeline tujuan") }),
+    );
     expect(await screen.findByRole("option", { name: "Suporte" })).toBeTruthy();
     expect(await screen.findByRole("option", { name: "Cobrança" })).toBeTruthy();
     expect(get).toHaveBeenCalledWith(`/api/v1/leads/${LEAD_ID}/clone`);
@@ -72,7 +75,7 @@ describe("MoveToOtherPipelineDialog", () => {
 
   it("confirmar sem escolher destino não envia nada — botão fica desabilitado", () => {
     renderDialog();
-    expect(screen.getByRole("button", { name: "Confirmar" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: textoEmIndonesio("Konfirmasi") })).toBeDisabled();
     expect(post).not.toHaveBeenCalled();
   });
 
@@ -81,9 +84,11 @@ describe("MoveToOtherPipelineDialog", () => {
     const onOpenChange = vi.fn();
     renderDialog(onOpenChange);
 
-    await user.click(await screen.findByRole("combobox", { name: "Funil de destino" }));
+    await user.click(
+      await screen.findByRole("combobox", { name: textoEmIndonesio("Pipeline tujuan") }),
+    );
     await user.click(await screen.findByRole("option", { name: "Suporte" }));
-    await user.click(screen.getByRole("button", { name: "Confirmar" }));
+    await user.click(screen.getByRole("button", { name: textoEmIndonesio("Konfirmasi") }));
 
     await waitFor(() =>
       expect(post).toHaveBeenCalledWith(`/api/v1/leads/${LEAD_ID}/clone`, {
@@ -99,11 +104,15 @@ describe("MoveToOtherPipelineDialog", () => {
 
     expect(
       await screen.findByText(
-        "Este é o único funil. Crie outro funil para poder levar o negócio até ele.",
+        textoEmIndonesio(
+          "Ini satu-satunya pipeline. Buat pipeline lain agar peluang bisa dibawa ke sana.",
+        ),
       ),
     ).toBeTruthy();
-    expect(screen.queryByRole("combobox", { name: "Funil de destino" })).toBeNull();
-    expect(screen.getByRole("button", { name: "Confirmar" })).toBeDisabled();
+    expect(
+      screen.queryByRole("combobox", { name: textoEmIndonesio("Pipeline tujuan") }),
+    ).toBeNull();
+    expect(screen.getByRole("button", { name: textoEmIndonesio("Konfirmasi") })).toBeDisabled();
   });
 
   it("cancelar fecha sem chamar a API", async () => {
@@ -111,7 +120,7 @@ describe("MoveToOtherPipelineDialog", () => {
     const onOpenChange = vi.fn();
     renderDialog(onOpenChange);
 
-    await user.click(screen.getByRole("button", { name: "Cancelar" }));
+    await user.click(screen.getByRole("button", { name: textoEmIndonesio("Batal") }));
 
     expect(onOpenChange).toHaveBeenCalledWith(false);
     expect(post).not.toHaveBeenCalled();

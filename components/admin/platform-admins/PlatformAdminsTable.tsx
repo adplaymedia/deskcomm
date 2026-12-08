@@ -140,7 +140,7 @@ export function PlatformAdminsTable({ data }: PlatformAdminsTableProps) {
             <TableHead className="min-w-[200px]">{t("Usuário")}</TableHead>
             <TableHead className="w-[140px]">{t("Concedido em")}</TableHead>
             <TableHead className="w-[160px]">{t("Concedido por")}</TableHead>
-            <TableHead className="w-[120px]">Scope</TableHead>
+            <TableHead className="w-[120px]">{t("Scope")}</TableHead>
             <TableHead className="w-[60px]">MFA</TableHead>
             <TableHead className="w-[90px]">{t("Status")}</TableHead>
             <TableHead>{t("Motivo")}</TableHead>

@@ -1,3 +1,5 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
+import { nomeEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 import { apiClient } from "@/lib/api/client";
 /**
  * ERRO DE LEITURA NÃO É LISTA VAZIA.
@@ -95,7 +97,7 @@ describe("os três estados da lista de tipos", () => {
   it("EXISTING_TYPE_VISIBLE_IN_SETTINGS: tipo cadastrado aparece", () => {
     montar({ tiposIniciais: [TIPO] });
 
-    expect(screen.getByText("Retirada de pedido")).toBeTruthy();
+    expect(screen.getByText(textoEmIndonesio("Retirada de pedido"))).toBeTruthy();
     expect(screen.queryByTestId("sem-tipos")).toBeNull();
     expect(screen.queryByTestId("erro-ao-ler-tipos")).toBeNull();
   });
@@ -112,7 +114,7 @@ describe("os três estados da lista de tipos", () => {
     // levaria ao erro de duplicidade que ninguém consegue explicar.
     expect(screen.queryByTestId("sem-tipos")).toBeNull();
     // A mensagem técnica fica visível para quem for consertar a instalação.
-    expect(erro.textContent).toContain("reminder_extra_offsets_minutes");
+    expect(erro.textContent).toContain(textoEmIndonesio("reminder_extra_offsets_minutes"));
   });
 
   it("a página repassa o erro da leitura em vez de descartá-lo", () => {
@@ -134,7 +136,7 @@ describe("canal dos lembretes pela tela", () => {
     const seletor = screen.getByTestId(`editar-lembrete-canal-${TIPO.id}`) as HTMLSelectElement;
     expect(seletor.value).toBe("");
     fireEvent.change(seletor, { target: { value: "clinica" } });
-    expect(screen.getByText(/vale para todas as reservas deste tipo/)).toBeTruthy();
+    expect(screen.getByText(nomeEmIndonesio(/vale para todas as reservas deste tipo/))).toBeTruthy();
     fireEvent.submit(screen.getByTestId(`form-editar-${TIPO.id}`));
     await waitFor(() => expect(apiClient.patch).toHaveBeenCalledWith("/api/v1/agenda/tipos", expect.objectContaining({ reminder_channel_session_id: "clinica" })));
   });
@@ -145,6 +147,6 @@ describe("canal dos lembretes pela tela", () => {
     expect(seletor.value).toBe("clinica"); expect(seletor.disabled).toBe(true);
     const dados = new FormData(screen.getByTestId(`form-editar-${TIPO.id}`) as HTMLFormElement);
     expect(dados.has("reminder_channel_session_id")).toBe(false);
-    expect(screen.getByText(/A escolha guardada será preservada/)).toBeTruthy();
+    expect(screen.getByText(nomeEmIndonesio(/A escolha guardada será preservada/))).toBeTruthy();
   });
 });

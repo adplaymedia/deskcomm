@@ -124,7 +124,7 @@ describe("tela de Notificações — o que ela afirma sobre esta instalação", 
     expect(
       html,
       "a tela afirma que o Push já funciona numa instalação sem as chaves",
-    ).not.toMatch(/já funcionam/i);
+    ).not.toMatch(/sudah berfungsi/i);
 
     // ⚠️ MENCIONAR O LIMITE NÃO É PROMETÊ-LO, e esta distinção me custou um
     // vermelho. Escrevi este caso primeiro como um `&&` de duas condições
@@ -141,7 +141,7 @@ describe("tela de Notificações — o que ela afirma sobre esta instalação", 
     // O que separa uma da outra é a CONDIÇÃO ao lado. Então é ela que se cobra:
     // se a tela fala em aba fechada neste estado, tem de ser dizendo o que
     // fazer para consegui-la.
-    if (/aba fechada/i.test(html)) {
+    if (/tab tertutup/i.test(html)) {
       expect(
         html,
         "a tela fala em aba fechada sem dizer que ela depende de configuração",
@@ -154,7 +154,7 @@ describe("tela de Notificações — o que ela afirma sobre esta instalação", 
 
     expect(html).toContain("push-status-pronto");
     expect(html).not.toContain("push-status-faltando-chaves");
-    expect(html).toMatch(/aba fechada/i);
+    expect(html).toMatch(/tab tertutup/i);
 
     // Capacidade que já está de pé não pode continuar pedindo que o operador
     // rode um comando: seria mandá-lo mexer no `.env` de produção à toa.

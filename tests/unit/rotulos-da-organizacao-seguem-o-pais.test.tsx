@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * A TELA DA ORGANIZAÇÃO LÊ OS RÓTULOS DO PERFIL DO PAÍS (issue #1946, item 4).
  *
@@ -52,30 +53,30 @@ function tela(country: string | null, locale: "pt-BR" | "es" = "pt-BR") {
 describe("os rótulos da organização seguem o perfil do país", () => {
   it("Brasil rotula 'Razão social' e 'CNPJ', e nada de rótulo português", () => {
     tela("BR");
-    expect(screen.getByLabelText("Razão social")).toBeTruthy();
-    expect(screen.getByLabelText("CNPJ")).toBeTruthy();
-    expect(screen.queryByLabelText("Denominação social")).toBeNull();
-    expect(screen.queryByLabelText("NIPC")).toBeNull();
+    expect(screen.getByLabelText(textoEmIndonesio("Nama badan usaha"))).toBeTruthy();
+    expect(screen.getByLabelText(textoEmIndonesio("CNPJ"))).toBeTruthy();
+    expect(screen.queryByLabelText(textoEmIndonesio("Nama perusahaan"))).toBeNull();
+    expect(screen.queryByLabelText(textoEmIndonesio("NIPC"))).toBeNull();
   });
 
   it("Portugal rotula 'Denominação social' e 'NIPC', e nada de rótulo brasileiro", () => {
     tela("PT");
-    expect(screen.getByLabelText("Denominação social")).toBeTruthy();
-    expect(screen.getByLabelText("NIPC")).toBeTruthy();
-    expect(screen.queryByLabelText("Razão social")).toBeNull();
-    expect(screen.queryByLabelText("CNPJ")).toBeNull();
+    expect(screen.getByLabelText(textoEmIndonesio("Nama perusahaan"))).toBeTruthy();
+    expect(screen.getByLabelText(textoEmIndonesio("NIPC"))).toBeTruthy();
+    expect(screen.queryByLabelText(textoEmIndonesio("Nama badan usaha"))).toBeNull();
+    expect(screen.queryByLabelText(textoEmIndonesio("CNPJ"))).toBeNull();
   });
 
   it("país vazio (a coluna nula) vale Brasil — o mesmo degrau do resto do perfil", () => {
     tela(null);
-    expect(screen.getByLabelText("Razão social")).toBeTruthy();
-    expect(screen.getByLabelText("CNPJ")).toBeTruthy();
+    expect(screen.getByLabelText(textoEmIndonesio("Nama badan usaha"))).toBeTruthy();
+    expect(screen.getByLabelText(textoEmIndonesio("CNPJ"))).toBeTruthy();
   });
 
   it("em espanhol os rótulos de Portugal saem traduzidos", () => {
     tela("PT", "es");
-    expect(screen.getByLabelText("Denominación social")).toBeTruthy();
-    expect(screen.getByLabelText("NIPC")).toBeTruthy();
+    expect(screen.getByLabelText(textoEmIndonesio("Denominación social"))).toBeTruthy();
+    expect(screen.getByLabelText(textoEmIndonesio("NIPC"))).toBeTruthy();
   });
 
   it("o arquivo não guarda mais os literais brasileiros — o defeito era literal", () => {

@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -53,14 +54,14 @@ describe("ContactTagsEditor", () => {
     // lado de outro — 1637ms contra 436ms sozinho. O que estoura é o custo frio
     // do primeiro render do arquivo sob concorrência, não a consulta, que já
     // está resolvida no mock.
-    const sugestao = await screen.findByRole("button", { name: "+ google" }, { timeout: 5000 });
+    const sugestao = await screen.findByRole("button", { name: textoEmIndonesio("+ google") }, { timeout: 5000 });
     // Nada mais no repositório amarra o hook à rota: `/api/v1/contact-tags`
     // aparece em três lugares e nenhum deles é um portão. Trocar a URL por
     // `/api/v1/conversation-tags`, que existe, deixava typecheck, eslint e a
     // suíte inteira verdes — e o editor do CONTATO passaria a sugerir tags de
     // CONVERSA, que é outro vocabulário, sem ninguém notar.
     expect(get).toHaveBeenCalledWith("/api/v1/contact-tags");
-    expect(screen.queryByRole("button", { name: "+ vip" })).toBeNull();
+    expect(screen.queryByRole("button", { name: textoEmIndonesio("+ vip") })).toBeNull();
 
     await userEvent.click(sugestao);
 
@@ -88,7 +89,7 @@ describe("ContactTagsEditor", () => {
       </QueryClientProvider>,
     );
 
-    await screen.findByRole("button", { name: "+ google" }, { timeout: 5000 });
+    await screen.findByRole("button", { name: textoEmIndonesio("+ google") }, { timeout: 5000 });
     expect(screen.queryByRole("button", { name: /\+ ?VIP/i })).toBeNull();
   });
 
@@ -106,8 +107,8 @@ describe("ContactTagsEditor", () => {
       </QueryClientProvider>,
     );
 
-    await userEvent.type(screen.getByLabelText("Adicionar tag ao contato"), "vip");
-    await userEvent.click(screen.getByRole("button", { name: "Adicionar tag" }));
+    await userEvent.type(screen.getByLabelText(textoEmIndonesio("Tambah tag ke kontak")), "vip");
+    await userEvent.click(screen.getByRole("button", { name: textoEmIndonesio("Tambah tag") }));
 
     expect(mutate).not.toHaveBeenCalled();
   });
@@ -121,7 +122,7 @@ describe("ContactTagsEditor", () => {
       </QueryClientProvider>,
     );
 
-    await screen.findByRole("button", { name: "+ google" }, { timeout: 5000 });
+    await screen.findByRole("button", { name: textoEmIndonesio("+ google") }, { timeout: 5000 });
     expect(screen.queryByRole("button", { name: /\+ ?vip/i })).toBeNull();
   });
 
@@ -142,9 +143,9 @@ describe("ContactTagsEditor", () => {
       </QueryClientProvider>,
     );
 
-    const google = await screen.findByRole("button", { name: "+ google" }, { timeout: 5000 });
+    const google = await screen.findByRole("button", { name: textoEmIndonesio("+ google") }, { timeout: 5000 });
     expect(screen.getAllByRole("button", { name: /^\+ ?vip$/i })).toHaveLength(1);
-    expect(screen.getByRole("button", { name: "+ vip" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: textoEmIndonesio("+ vip") })).toBeTruthy();
 
     await userEvent.click(google);
 
@@ -169,14 +170,14 @@ describe("ContactTagsEditor", () => {
       </QueryClientProvider>,
     );
 
-    const google = await screen.findByRole("button", { name: "+ google" }, { timeout: 5000 });
+    const google = await screen.findByRole("button", { name: textoEmIndonesio("+ google") }, { timeout: 5000 });
     const ponto = google.querySelector('[data-ponto-da-etiqueta="google"]');
     expect(ponto).not.toBeNull();
     expect(ponto?.getAttribute("style") ?? "").toMatch(/rgb\(227,\s*85,\s*55\)|#e35537/i);
 
     // A que não tem cor continua sem ponto: um ponto cinza ao lado de cada
     // etiqueta transformaria "não escolhi" em "escolhi cinza".
-    const vip = screen.getByRole("button", { name: "+ vip" });
+    const vip = screen.getByRole("button", { name: textoEmIndonesio("+ vip") });
     expect(vip.querySelector("[data-ponto-da-etiqueta]")).toBeNull();
   });
 });

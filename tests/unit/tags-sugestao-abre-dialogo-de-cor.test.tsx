@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -80,7 +81,7 @@ describe("sugestão de etiqueta — caixa de diálogo antes de enviar", () => {
   it("clicar na sugestão ABRE o diálogo e ainda NÃO grava a tag", async () => {
     montar();
 
-    const sugestao = await screen.findByRole("button", { name: "+ google" }, { timeout: 5000 });
+    const sugestao = await screen.findByRole("button", { name: textoEmIndonesio("+ google") }, { timeout: 5000 });
     await userEvent.click(sugestao);
 
     // O diálogo é o sinal de que o caminho foi desviado — e a gravação fica para
@@ -93,12 +94,12 @@ describe("sugestão de etiqueta — caixa de diálogo antes de enviar", () => {
   it("confirmar grava a tag E define o tom escolhido no vocabulário", async () => {
     montar();
 
-    const sugestao = await screen.findByRole("button", { name: "+ google" }, { timeout: 5000 });
+    const sugestao = await screen.findByRole("button", { name: textoEmIndonesio("+ google") }, { timeout: 5000 });
     await userEvent.click(sugestao);
 
     const caixa = dialogo();
-    await userEvent.click(within(caixa).getByRole("button", { name: "Índigo" }));
-    await userEvent.click(within(caixa).getByRole("button", { name: "Adicionar tag" }));
+    await userEvent.click(within(caixa).getByRole("button", { name: textoEmIndonesio("Nila") }));
+    await userEvent.click(within(caixa).getByRole("button", { name: textoEmIndonesio("Tambah tag") }));
 
     expect(mutate).toHaveBeenCalledWith({ tags: ["vip", "google"] });
     // Sem esta linha o clique poderia gravar a tag SÓ sem cor — o defeito
@@ -110,10 +111,10 @@ describe("sugestão de etiqueta — caixa de diálogo antes de enviar", () => {
   it("cancelar não grava nada e fecha o diálogo", async () => {
     montar();
 
-    const sugestao = await screen.findByRole("button", { name: "+ google" }, { timeout: 5000 });
+    const sugestao = await screen.findByRole("button", { name: textoEmIndonesio("+ google") }, { timeout: 5000 });
     await userEvent.click(sugestao);
 
-    await userEvent.click(within(dialogo()).getByRole("button", { name: "Cancelar" }));
+    await userEvent.click(within(dialogo()).getByRole("button", { name: textoEmIndonesio("Batal") }));
 
     expect(mutate).not.toHaveBeenCalled();
     expect(definirCor).not.toHaveBeenCalled();
@@ -130,11 +131,11 @@ describe("sugestão de etiqueta — caixa de diálogo antes de enviar", () => {
     );
     montar();
 
-    const sugestao = await screen.findByRole("button", { name: "+ google" }, { timeout: 5000 });
+    const sugestao = await screen.findByRole("button", { name: textoEmIndonesio("+ google") }, { timeout: 5000 });
     await userEvent.click(sugestao);
 
     const caixa = dialogo();
-    expect(within(caixa).getByRole("button", { name: "Índigo" }).getAttribute("aria-pressed")).toBe("true");
+    expect(within(caixa).getByRole("button", { name: textoEmIndonesio("Nila") }).getAttribute("aria-pressed")).toBe("true");
   });
 
   it("Sem cor sobre sugestão colorida apaga a cor do vocabulário", async () => {
@@ -146,10 +147,10 @@ describe("sugestão de etiqueta — caixa de diálogo antes de enviar", () => {
         : { data: ["google", "vip"] },
     );
     montar();
-    await userEvent.click(await screen.findByRole("button", { name: "+ google" }, { timeout: 5000 }));
+    await userEvent.click(await screen.findByRole("button", { name: textoEmIndonesio("+ google") }, { timeout: 5000 }));
     const caixa = dialogo();
-    await userEvent.click(within(caixa).getByRole("button", { name: "Sem cor" }));
-    await userEvent.click(within(caixa).getByRole("button", { name: "Adicionar tag" }));
+    await userEvent.click(within(caixa).getByRole("button", { name: textoEmIndonesio("Tanpa warna") }));
+    await userEvent.click(within(caixa).getByRole("button", { name: textoEmIndonesio("Tambah tag") }));
     expect(mutate).toHaveBeenCalledWith({ tags: ["vip", "google"] });
     expect(definirCor).toHaveBeenCalledWith("google", null);
   });
@@ -163,11 +164,11 @@ describe("sugestão de etiqueta — caixa de diálogo antes de enviar", () => {
         : { data: ["google", "vip"] },
     );
     montar();
-    await userEvent.click(await screen.findByRole("button", { name: "+ google" }, { timeout: 5000 }));
+    await userEvent.click(await screen.findByRole("button", { name: textoEmIndonesio("+ google") }, { timeout: 5000 }));
     const caixa = dialogo();
-    expect(within(caixa).getByText("google").style.backgroundColor).not.toBe("");
-    await userEvent.click(within(caixa).getByRole("button", { name: "Sem cor" }));
-    expect(within(caixa).getByText("google").style.backgroundColor).toBe("");
+    expect(within(caixa).getByText(textoEmIndonesio("google")).style.backgroundColor).not.toBe("");
+    await userEvent.click(within(caixa).getByRole("button", { name: textoEmIndonesio("Tanpa warna") }));
+    expect(within(caixa).getByText(textoEmIndonesio("google")).style.backgroundColor).toBe("");
   });
 
   it("confirmar o tom já marcado grava a tag sem regravar a cor", async () => {
@@ -177,8 +178,8 @@ describe("sugestão de etiqueta — caixa de diálogo antes de enviar", () => {
         : { data: ["google", "vip"] },
     );
     montar();
-    await userEvent.click(await screen.findByRole("button", { name: "+ google" }, { timeout: 5000 }));
-    await userEvent.click(within(dialogo()).getByRole("button", { name: "Adicionar tag" }));
+    await userEvent.click(await screen.findByRole("button", { name: textoEmIndonesio("+ google") }, { timeout: 5000 }));
+    await userEvent.click(within(dialogo()).getByRole("button", { name: textoEmIndonesio("Tambah tag") }));
     expect(mutate).toHaveBeenCalledWith({ tags: ["vip", "google"] });
     expect(definirCor).not.toHaveBeenCalled();
   });
@@ -196,16 +197,16 @@ describe("sugestão de etiqueta — caixa de diálogo antes de enviar", () => {
         : Promise.resolve({ data: ["google", "vip"] }),
     );
     montar();
-    await userEvent.click(await screen.findByRole("button", { name: "+ google" }, { timeout: 5000 }));
+    await userEvent.click(await screen.findByRole("button", { name: textoEmIndonesio("+ google") }, { timeout: 5000 }));
     const caixa = dialogo();
-    expect(within(caixa).getByRole("button", { name: "Sem cor" }).getAttribute("aria-pressed")).toBe("true");
+    expect(within(caixa).getByRole("button", { name: textoEmIndonesio("Tanpa warna") }).getAttribute("aria-pressed")).toBe("true");
 
     await act(async () => soltarCores({ data: [{ tag: "google", cor: "#3e63dd" }] }));
     await waitFor(() =>
       expect(document.querySelector('[data-ponto-da-etiqueta="google"]')).not.toBeNull(),
     );
 
-    await userEvent.click(within(caixa).getByRole("button", { name: "Adicionar tag" }));
+    await userEvent.click(within(caixa).getByRole("button", { name: textoEmIndonesio("Tambah tag") }));
     expect(mutate).toHaveBeenCalledWith({ tags: ["vip", "google"] });
     expect(definirCor).not.toHaveBeenCalled();
   });
@@ -214,7 +215,7 @@ describe("sugestão de etiqueta — caixa de diálogo antes de enviar", () => {
     estado.papel = "agent";
     montar();
 
-    const sugestao = await screen.findByRole("button", { name: "+ google" }, { timeout: 5000 });
+    const sugestao = await screen.findByRole("button", { name: textoEmIndonesio("+ google") }, { timeout: 5000 });
     await userEvent.click(sugestao);
 
     // POST /api/v1/tags/vocabulario exige manager + MFA: a tela não oferece o
@@ -235,12 +236,12 @@ describe("sugestão de etiqueta no editor da CONVERSA", () => {
       </QueryClientProvider>,
     );
 
-    await userEvent.click(await screen.findByRole("button", { name: "+ google" }, { timeout: 5000 }));
+    await userEvent.click(await screen.findByRole("button", { name: textoEmIndonesio("+ google") }, { timeout: 5000 }));
     expect(mutateConversa).not.toHaveBeenCalled();
 
     const caixa = dialogo();
-    await userEvent.click(within(caixa).getByRole("button", { name: "Índigo" }));
-    await userEvent.click(within(caixa).getByRole("button", { name: "Adicionar tag" }));
+    await userEvent.click(within(caixa).getByRole("button", { name: textoEmIndonesio("Nila") }));
+    await userEvent.click(within(caixa).getByRole("button", { name: textoEmIndonesio("Tambah tag") }));
 
     expect(mutateConversa).toHaveBeenCalledWith({ conversation_id: "conv-1", tags: ["vip", "google"] });
     expect(definirCor).toHaveBeenCalledWith("google", "#3e63dd");

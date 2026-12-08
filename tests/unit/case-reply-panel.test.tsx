@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { describe, expect, it, vi, beforeEach } from "vitest";
@@ -34,15 +35,15 @@ describe("CaseReplyPanel", () => {
   it("desabilitado fora de awaiting_human, com explicação visível", () => {
     renderWith("awaiting_lead");
 
-    expect(screen.getByText(/aguardando o cliente responder/i)).toBeInTheDocument();
-    expect(screen.getByRole("radio", { name: /concluí/i })).toBeDisabled();
-    expect(screen.getByRole("button", { name: "Enviar" })).toBeDisabled();
-    expect(screen.getByPlaceholderText(/escreva sua resposta/i)).toBeDisabled();
+    expect(screen.getByText(new RegExp("Menunggu pelanggan merespons · AI memberi tahu kamu jika ada informasinya\\.", "i"))).toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: new RegExp("Selesaikan", "i") })).toBeDisabled();
+    expect(screen.getByRole("button", { name: textoEmIndonesio("Kirim") })).toBeDisabled();
+    expect(screen.getByPlaceholderText(new RegExp("Tulis tanggapan kamu untuk AI\\.\\.\\.", "i"))).toBeDisabled();
   });
 
   it("botão Enviar desabilitado com texto vazio, mesmo em awaiting_human", () => {
     renderWith("awaiting_human");
-    expect(screen.getByRole("button", { name: "Enviar" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: textoEmIndonesio("Kirim") })).toBeDisabled();
   });
 
   it("nenhuma ação vem pré-selecionada e o envio exige escolher uma", () => {
@@ -55,26 +56,26 @@ describe("CaseReplyPanel", () => {
       expect(radio).toHaveAttribute("aria-checked", "false");
     }
 
-    fireEvent.change(screen.getByPlaceholderText(/escreva sua resposta/i), {
+    fireEvent.change(screen.getByPlaceholderText(new RegExp("Tulis tanggapan kamu untuk AI\\.\\.\\.", "i")), {
       target: { value: "Preciso do e-mail do pedido" },
     });
-    expect(screen.getByRole("button", { name: "Enviar" })).toBeDisabled();
-    expect(screen.getByText(/escolha uma das opções acima/i)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: textoEmIndonesio("Kirim") })).toBeDisabled();
+    expect(screen.getByText(new RegExp("Pilih salah satu opsi di atas untuk dikirim\\.", "i"))).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("radio", { name: /preciso de info do cliente/i }));
-    expect(screen.getByRole("button", { name: "Enviar" })).not.toBeDisabled();
+    fireEvent.click(screen.getByRole("radio", { name: new RegExp("Saya memerlukan informasi pelanggan", "i") }));
+    expect(screen.getByRole("button", { name: textoEmIndonesio("Kirim") })).not.toBeDisabled();
   });
 
   it("enviar com ação need_lead_info chama o POST com {action, body} e invalida as queries", async () => {
     postMock.mockResolvedValue({ data: { status: "awaiting_lead" } });
     const { invalidateSpy } = renderWith("awaiting_human");
 
-    fireEvent.click(screen.getByRole("radio", { name: /preciso de info do cliente/i }));
-    fireEvent.change(screen.getByPlaceholderText(/escreva sua resposta/i), {
+    fireEvent.click(screen.getByRole("radio", { name: new RegExp("Saya memerlukan informasi pelanggan", "i") }));
+    fireEvent.change(screen.getByPlaceholderText(new RegExp("Tulis tanggapan kamu untuk AI\\.\\.\\.", "i")), {
       target: { value: "Qual seu CPF?" },
     });
 
-    const sendBtn = screen.getByRole("button", { name: "Enviar" });
+    const sendBtn = screen.getByRole("button", { name: textoEmIndonesio("Kirim") });
     expect(sendBtn).not.toBeDisabled();
     fireEvent.click(sendBtn);
 
@@ -91,11 +92,11 @@ describe("CaseReplyPanel", () => {
     postMock.mockRejectedValue(new Error("conflito"));
     renderWith("awaiting_human");
 
-    fireEvent.click(screen.getByRole("radio", { name: /concluí/i }));
-    fireEvent.change(screen.getByPlaceholderText(/escreva sua resposta/i), {
+    fireEvent.click(screen.getByRole("radio", { name: new RegExp("Selesaikan", "i") }));
+    fireEvent.change(screen.getByPlaceholderText(new RegExp("Tulis tanggapan kamu untuk AI\\.\\.\\.", "i")), {
       target: { value: "Concluído, avisei o cliente." },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Enviar" }));
+    fireEvent.click(screen.getByRole("button", { name: textoEmIndonesio("Kirim") }));
 
     await waitFor(() => expect(showApiErrorMock).toHaveBeenCalled());
   });

@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * O cartão do pino mostra à equipe o endereço aproximado que o Google deu
  * (chave de Mapas, 0504) — e, sem ele, o mesmo "Localização compartilhada" de antes.
@@ -14,16 +15,16 @@ describe("LocationCard", () => {
         localizacao={{ latitude: -25.43, longitude: -49.27, aproximado: { rua: "Rua XV de Novembro", cidade: "Curitiba", regiao: "Paraná" } }}
       />,
     );
-    expect(screen.getByTestId("pino-detalhe").textContent).toBe("Rua XV de Novembro, Curitiba, Paraná (aprox.)");
+    expect(screen.getByTestId("pino-detalhe").textContent).toBe("Rua XV de Novembro, Curitiba, Paraná (kira-kira)");
   });
 
   it("o nome que o cliente escolheu no WhatsApp vem antes do aproximado — é exato", () => {
     render(<LocationCard localizacao={{ latitude: -23.55, longitude: -46.63, nome: "Praça da Matriz", aproximado: { cidade: "São Paulo" } }} />);
-    expect(screen.getByTestId("pino-detalhe").textContent).toBe("Praça da Matriz");
+    expect(screen.getByTestId("pino-detalhe").textContent).toBe(textoEmIndonesio("Praça da Matriz"));
   });
 
   it("controle: só coordenadas, o texto de sempre", () => {
     render(<LocationCard localizacao={{ latitude: -23.55, longitude: -46.63 }} />);
-    expect(screen.getByTestId("pino-detalhe").textContent).toBe("Localização compartilhada");
+    expect(screen.getByTestId("pino-detalhe").textContent).toBe(textoEmIndonesio("Lokasi dibagikan"));
   });
 });

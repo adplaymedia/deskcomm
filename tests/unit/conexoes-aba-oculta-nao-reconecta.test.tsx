@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * Central de Conexões — a aba OCULTA não pergunta o status da sessão (refs #2821).
  *
@@ -135,12 +136,12 @@ describe("o pareamento não pergunta o status com a aba oculta (refs #2821)", ()
     await esvaziar();
 
     // Reconectar abre o diálogo de QR, que pergunta o status na hora.
-    fireEvent.click(screen.getByRole("button", { name: /^Reconectar/ }));
+    fireEvent.click(screen.getByRole("button", { name: new RegExp("^Hubungkan ulang", "") }));
     await esvaziar();
     await esvaziar();
     expect(
       screen.getByText(
-        "Escolha QR Code ou código de pareamento e confirme no WhatsApp do celular.",
+        textoEmIndonesio("Pilih Kode QR atau kode penautan, lalu konfirmasi di WhatsApp pada ponsel."),
       ),
     ).toBeInTheDocument();
 

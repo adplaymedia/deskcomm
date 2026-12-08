@@ -1,3 +1,5 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
+import { nomeEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * A TELA "AVISO NO WHATSAPP" — o que ela mostra e o que ela recusa a oferecer.
  *
@@ -54,8 +56,20 @@ function estado(patch: Partial<EstadoDoAviso> = {}): EstadoDoAviso {
       atualizado_em: "2026-09-18T12:00:00.000Z",
     },
     conexoes: [
-      { id: CANAL_QR, nome: "Plantão", status: "WORKING", aceitaMensagemLivre: true, atendeClientes: false },
-      { id: CANAL_OFICIAL, nome: "Oficial", status: "WORKING", aceitaMensagemLivre: false, atendeClientes: true },
+      {
+        id: CANAL_QR,
+        nome: "Plantão",
+        status: "WORKING",
+        aceitaMensagemLivre: true,
+        atendeClientes: false,
+      },
+      {
+        id: CANAL_OFICIAL,
+        nome: "Oficial",
+        status: "WORKING",
+        aceitaMensagemLivre: false,
+        atendeClientes: true,
+      },
     ],
     avisos: [],
     pode_ligar: true,
@@ -65,8 +79,15 @@ function estado(patch: Partial<EstadoDoAviso> = {}): EstadoDoAviso {
   };
 }
 
-function montar(dados: EstadoDoAviso | undefined, extra: { isLoading?: boolean; error?: unknown } = {}) {
-  consulta.mockReturnValue({ data: dados, isLoading: extra.isLoading ?? false, error: extra.error ?? null });
+function montar(
+  dados: EstadoDoAviso | undefined,
+  extra: { isLoading?: boolean; error?: unknown } = {},
+) {
+  consulta.mockReturnValue({
+    data: dados,
+    isLoading: extra.isLoading ?? false,
+    error: extra.error ?? null,
+  });
   return render(
     <QueryClientProvider client={new QueryClient()}>
       <AvisoNoWhatsApp />
@@ -79,14 +100,20 @@ describe("o seletor de conexão", () => {
     montar(estado());
     // O canal oficial está na lista de conexões e NÃO está no seletor: ele
     // aceitaria a configuração e nunca entregaria um aviso.
-    expect(screen.queryByText("Oficial")).toBeNull();
+    expect(screen.queryByText(textoEmIndonesio("Oficial"))).toBeNull();
   });
 
   it("sem nenhuma conexão que sirva, o seletor fica desabilitado", () => {
     montar(
       estado({
         conexoes: [
-          { id: CANAL_OFICIAL, nome: "Oficial", status: "WORKING", aceitaMensagemLivre: false, atendeClientes: true },
+          {
+            id: CANAL_OFICIAL,
+            nome: "Oficial",
+            status: "WORKING",
+            aceitaMensagemLivre: false,
+            atendeClientes: true,
+          },
         ],
         config: null,
       }),
@@ -107,12 +134,14 @@ describe("os avisos de estado viram frase", () => {
     );
     const bloqueio = screen.getByTestId("alerta-sem_endereco_publico");
     expect(bloqueio.dataset.bloqueia).toBe("sim");
-    expect(bloqueio.textContent).toContain("endereço público do sistema ainda não foi configurado");
+    expect(bloqueio.textContent).toContain(
+      textoEmIndonesio("endereço público do sistema ainda não foi configurado"),
+    );
 
     const alerta = screen.getByTestId("alerta-conexao_atende_clientes");
     expect(alerta.dataset.bloqueia).toBe("nao");
     // Permitido, com alerta — é decisão registrada do dono do produto.
-    expect(alerta.textContent).toContain("mais seguro");
+    expect(alerta.textContent).toContain("lebih aman");
   });
 
   it("o aquecimento mostra os NÚMEROS, que é a informação que faltava", () => {
@@ -166,12 +195,16 @@ describe("os avisos de estado viram frase", () => {
       });
     const { unmount } = montar(descarte(0));
     expect(screen.getByTestId("alerta-descarte_acontecendo").textContent).toContain(
-      "não chega ao CRM",
+      textoEmIndonesio("não chega ao CRM"),
     );
-    expect(screen.getByTestId("alerta-descarte_acontecendo").textContent).not.toContain("RESPONDER");
+    expect(screen.getByTestId("alerta-descarte_acontecendo").textContent).not.toContain(
+      "RESPONDER",
+    );
     unmount();
     montar(descarte(1));
-    expect(screen.getByTestId("alerta-descarte_acontecendo").textContent).toContain("RESPONDER");
+    expect(screen.getByTestId("alerta-descarte_acontecendo").textContent).toContain(
+      textoEmIndonesio("RESPONDER"),
+    );
   });
 
   it("instalação saudável não mostra bloco de alerta nenhum", () => {
@@ -183,7 +216,9 @@ describe("os avisos de estado viram frase", () => {
 describe("o switch e o botão de teste", () => {
   it("o switch fica travado quando a regra diz que não dá para ligar", () => {
     montar(estado({ pode_ligar: false, config: null }));
-    expect(screen.getByRole("switch", { name: "Receber avisos no WhatsApp" })).toBeDisabled();
+    expect(
+      screen.getByRole("switch", { name: textoEmIndonesio("Terima peringatan di WhatsApp") }),
+    ).toBeDisabled();
   });
 
   it("sem endereço público o switch fica travado MESMO com conexão e número salvos", () => {
@@ -195,32 +230,40 @@ describe("o switch e o botão de teste", () => {
         avisos: [{ codigo: "sem_endereco_publico", bloqueia: true }],
       }),
     );
-    expect(screen.getByRole("switch", { name: "Receber avisos no WhatsApp" })).toBeDisabled();
+    expect(
+      screen.getByRole("switch", { name: textoEmIndonesio("Terima peringatan di WhatsApp") }),
+    ).toBeDisabled();
   });
 
   it("com tudo em ordem o switch destrava", () => {
     montar(estado());
-    expect(screen.getByRole("switch", { name: "Receber avisos no WhatsApp" })).toBeEnabled();
+    expect(
+      screen.getByRole("switch", { name: textoEmIndonesio("Terima peringatan di WhatsApp") }),
+    ).toBeEnabled();
   });
 
   it("o botão de teste só fica ativo com configuração SALVA", () => {
     montar(estado({ config: null }));
-    expect(screen.getByRole("button", { name: /teste/i })).toBeDisabled();
+    expect(screen.getByRole("button", { name: new RegExp("tes", "i") })).toBeDisabled();
 
     montar(estado());
-    expect(screen.getAllByRole("button", { name: /teste/i }).at(-1)).toBeEnabled();
+    expect(screen.getAllByRole("button", { name: new RegExp("tes", "i") }).at(-1)).toBeEnabled();
   });
 
   it("o preço do teste está escrito ANTES do clique", () => {
     montar(estado());
-    expect(screen.getByText(/conta no limite diário desse número/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(nomeEmIndonesio(/conta no limite diário desse número/i)),
+    ).toBeInTheDocument();
   });
 });
 
 describe("a lista de entregas", () => {
   it("vazia, explica o que vai aparecer ali — e não finge que está tudo bem", () => {
     montar(estado());
-    expect(screen.getByTestId("entregas-vazias").textContent).toContain("inclusive se ela falhar");
+    expect(screen.getByTestId("entregas-vazias").textContent).toContain(
+      textoEmIndonesio("inclusive se ela falhar"),
+    );
   });
 
   it("mostra a situação, o destino MASCARADO e a frase do erro", () => {
@@ -241,8 +284,10 @@ describe("a lista de entregas", () => {
       }),
     );
     const lista = screen.getByTestId("lista-de-entregas");
-    expect(lista.textContent).toContain("••••6398");
-    expect(lista.textContent).toContain("limite diário do período de aquecimento");
+    expect(lista.textContent).toContain(textoEmIndonesio("••••6398"));
+    expect(lista.textContent).toContain(
+      textoEmIndonesio("limite diário do período de aquecimento"),
+    );
     // O número inteiro nunca entra nesta lista: quem a lê pode ser `manager`.
     expect(lista.textContent).not.toContain("998966398");
   });
@@ -251,13 +296,13 @@ describe("a lista de entregas", () => {
 describe("o que a tela diz sem ninguém perguntar", () => {
   it("avisa que o aviso NÃO se repete quando o caso volta a esperar", () => {
     montar(estado());
-    expect(screen.getByText(/o aviso não se repete/i)).toBeInTheDocument();
+    expect(screen.getByText(nomeEmIndonesio(/o aviso não se repete/i))).toBeInTheDocument();
   });
 
   it("o laço de retorno sem amostra diz que não há amostra, e não mostra zero", () => {
     montar(estado());
     const laco = screen.getByTestId("laco-do-aviso");
-    expect(laco.textContent).toContain("Ainda não há casos suficientes");
+    expect(laco.textContent).toContain(textoEmIndonesio("Ainda não há casos suficientes"));
     expect(laco.textContent).not.toContain("0 min");
   });
 
@@ -272,42 +317,46 @@ describe("o que a tela diz sem ninguém perguntar", () => {
       }),
     );
     const laco = screen.getByTestId("laco-do-aviso");
-    expect(laco.textContent).toContain("12 min");
-    expect(laco.textContent).toContain("190 min");
+    expect(laco.textContent).toContain(textoEmIndonesio("12 min"));
+    expect(laco.textContent).toContain(textoEmIndonesio("190 min"));
   });
 });
 
 describe("a remoção do destinatário (issue #3338)", () => {
   it("só aparece com configuração SALVA — antes disso não há o que remover", () => {
     montar(estado({ config: null }));
-    expect(screen.queryByRole("button", { name: /remover destinatário/i })).toBeNull();
+    expect(screen.queryByRole("button", { name: new RegExp("Hapus penerima", "i") })).toBeNull();
 
     montar(estado());
     expect(
-      screen.getAllByRole("button", { name: /remover destinatário/i }).at(-1),
+      screen.getAllByRole("button", { name: new RegExp("Hapus penerima", "i") }).at(-1),
     ).toBeInTheDocument();
   });
 
   it("a confirmação diz a consequência ANTES de apagar, e dá como voltar atrás", () => {
     montar(estado());
-    fireEvent.click(screen.getByRole("button", { name: "Remover destinatário" }));
+    fireEvent.click(screen.getByRole("button", { name: textoEmIndonesio("Hapus penerima") }));
 
     const bloco = screen.getByTestId("confirmar-remocao");
-    expect(bloco.textContent).toContain("volta a ser um número comum");
+    expect(bloco.textContent).toContain(textoEmIndonesio("volta a ser um número comum"));
     // A configuração apagada também é lida pela Agenda e pela ação "Mensagem
     // para a equipe": a confirmação tem de dizer que esses envios param junto.
-    expect(bloco.textContent).toContain("Agenda");
-    expect(bloco.textContent).toContain("Mensagem para a equipe");
-    expect(screen.getByRole("button", { name: "Manter" })).toBeInTheDocument();
+    expect(bloco.textContent).toContain("kalender");
+    expect(bloco.textContent).toContain("Pesan ke tim");
+    expect(
+      screen.getByRole("button", { name: textoEmIndonesio("Pertahankan") }),
+    ).toBeInTheDocument();
 
     // Desistir fecha a pergunta e não é remoção nenhuma.
-    fireEvent.click(screen.getByRole("button", { name: "Manter" }));
+    fireEvent.click(screen.getByRole("button", { name: textoEmIndonesio("Pertahankan") }));
     expect(screen.queryByTestId("confirmar-remocao")).toBeNull();
   });
 
   it("a remoção é OUTRA coisa que o switch: a tela diz isso", () => {
     montar(estado());
-    expect(screen.getByText(/sai da configuração e volta a entrar no Inbox/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(nomeEmIndonesio(/sai da configuração e volta a entrar no Inbox/i)),
+    ).toBeInTheDocument();
   });
 });
 
@@ -315,6 +364,13 @@ describe("a tela degrada sem mentir", () => {
   it("falha de leitura não vira formulário vazio ligável", () => {
     montar(undefined, { error: new Error("boom") });
     expect(screen.queryByRole("switch")).toBeNull();
-    expect(screen.getByText(/Não foi possível abrir esta tela agora/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        new RegExp(
+          "Tidak bisa membuka layar ini sekarang\\. Muat ulang halaman; jika hal ini terus terjadi, beri tahu siapa pun yang menginstal sistem\\.",
+          "i",
+        ),
+      ),
+    ).toBeInTheDocument();
   });
 });

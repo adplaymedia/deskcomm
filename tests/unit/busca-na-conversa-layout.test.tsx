@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { RefObject } from "react";
@@ -23,7 +24,13 @@ const { ORG, CONV_A, CONV_B, linha } = vi.hoisted(() => {
     contact_id: `${id.slice(0, -2)}c1`,
     status: "open",
     tags: [],
-    contacts: { id: `${id.slice(0, -2)}c1`, display_name: id, name: null, phone_number: "+5511900000000", tags: [] },
+    contacts: {
+      id: `${id.slice(0, -2)}c1`,
+      display_name: id,
+      name: null,
+      phone_number: "+5511900000000",
+      tags: [],
+    },
   });
   return { ORG, CONV_A, CONV_B, linha };
 });
@@ -39,7 +46,9 @@ const get = vi.fn(async (bruta?: string): Promise<unknown> => {
 
 vi.mock("@/lib/api/client", () => ({ apiClient: { get: (url: string) => get(url) } }));
 const LISTA = { data: { pages: [{ data: [linha(CONV_A), linha(CONV_B)] }] }, realtimeStatus: "ok" };
-vi.mock("@/hooks/inbox/useConversationsRealtime", () => ({ useConversationsRealtime: () => LISTA }));
+vi.mock("@/hooks/inbox/useConversationsRealtime", () => ({
+  useConversationsRealtime: () => LISTA,
+}));
 vi.mock("@/components/feedback/ApiErrorToast", () => ({ showApiError: vi.fn() }));
 vi.mock("@/lib/supabase/browser", () => ({
   prepareRealtimeAuthentication: vi.fn().mockResolvedValue(undefined),
@@ -75,9 +84,13 @@ vi.mock("@/components/inbox/ConversationList", () => ({
 }));
 vi.mock("@/components/inbox/InboxFilters", () => ({ InboxFilters: () => null }));
 vi.mock("@/components/inbox/ChatThread", () => ({
-  ChatThread: ({ conversationId, searchTerm = "" }: { conversationId: string; searchTerm?: string }) => (
-    <div data-testid="fio" data-conversa={conversationId} data-termo={searchTerm} />
-  ),
+  ChatThread: ({
+    conversationId,
+    searchTerm = "",
+  }: {
+    conversationId: string;
+    searchTerm?: string;
+  }) => <div data-testid="fio" data-conversa={conversationId} data-termo={searchTerm} />,
 }));
 vi.mock("@/components/inbox/Composer", () => ({ Composer: () => null }));
 vi.mock("@/components/inbox/ConversationHeader", () => ({
@@ -91,12 +104,14 @@ vi.mock("@/components/inbox/ConversationHeader", () => ({
     botaoBuscaRef?: RefObject<HTMLButtonElement | null>;
   }) => (
     <button ref={botaoBuscaRef} onClick={onBuscar} aria-expanded={buscaAberta}>
-      Buscar nesta conversa
+      Cari di percakapan ini
     </button>
   ),
 }));
 vi.mock("@/components/inbox/RetentionNotice", () => ({ RetentionNotice: () => null }));
-vi.mock("@/components/inbox/InboxKeyboardShortcuts", () => ({ InboxKeyboardShortcuts: () => null }));
+vi.mock("@/components/inbox/InboxKeyboardShortcuts", () => ({
+  InboxKeyboardShortcuts: () => null,
+}));
 vi.mock("@/components/inbox/ShortcutsHelpDialog", () => ({ ShortcutsHelpDialog: () => null }));
 vi.mock("@/components/inbox/JanelaFechadaAviso", () => ({ JanelaFechadaAviso: () => null }));
 
@@ -118,9 +133,11 @@ function montar() {
 }
 
 async function abrirBusca() {
-  const botao = await screen.findByRole("button", { name: "Buscar nesta conversa" });
+  const botao = await screen.findByRole("button", {
+    name: textoEmIndonesio("Cari di percakapan ini"),
+  });
   fireEvent.click(botao);
-  return { botao, campo: screen.getByRole("searchbox", { name: CAMPO }) };
+  return { botao, campo: screen.getByRole("searchbox", { name: textoEmIndonesio(CAMPO) }) };
 }
 
 describe("busca dentro da conversa: o campo", () => {
@@ -150,7 +167,7 @@ describe("busca dentro da conversa: o campo", () => {
     montar();
     const { campo } = await abrirBusca();
     fireEvent.change(campo, { target: { value: "pix" } });
-    fireEvent.click(screen.getByRole("button", { name: "Fechar busca" }));
+    fireEvent.click(screen.getByRole("button", { name: textoEmIndonesio("Tutup pencarian") }));
     expect(screen.getByTestId("fio")).toHaveAttribute("data-termo", "");
 
     const { campo: denovo } = await abrirBusca();
@@ -162,7 +179,7 @@ describe("busca dentro da conversa: o campo", () => {
     const { campo } = await abrirBusca();
     fireEvent.change(campo, { target: { value: "boleto" } });
 
-    fireEvent.click(screen.getByRole("button", { name: "Abrir B" }));
+    fireEvent.click(screen.getByRole("button", { name: textoEmIndonesio("Abrir B") }));
     await waitFor(() => expect(screen.getByTestId("fio")).toHaveAttribute("data-conversa", CONV_B));
     expect(screen.queryByRole("searchbox")).toBeNull();
     expect(screen.getByTestId("fio")).toHaveAttribute("data-termo", "");
@@ -170,7 +187,7 @@ describe("busca dentro da conversa: o campo", () => {
 
   it("trocar de conversa pelo voltar do navegador também fecha a busca", async () => {
     const { renderDeNovo } = montar();
-    fireEvent.click(await screen.findByRole("button", { name: "Abrir B" }));
+    fireEvent.click(await screen.findByRole("button", { name: textoEmIndonesio("Abrir B") }));
     await waitFor(() => expect(screen.getByTestId("fio")).toHaveAttribute("data-conversa", CONV_B));
     const { campo } = await abrirBusca();
     fireEvent.change(campo, { target: { value: "boleto" } });

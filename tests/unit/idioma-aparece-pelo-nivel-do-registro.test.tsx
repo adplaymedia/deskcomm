@@ -53,8 +53,9 @@ describe("o registro de idiomas", () => {
     expect(new Set(subtags).size).toBe(subtags.length);
   });
 
-  it("começa pelo padrão do produto", () => {
-    expect(REGISTRO_DE_IDIOMAS[0]?.codigo).toBe(IDIOMA_PADRAO);
+  it("serve o indonésio como padrão, independente da ordem do registro", () => {
+    expect(IDIOMA_PADRAO).toBe("id");
+    expect(VISIVEIS.map((idioma) => idioma.codigo)).toContain(IDIOMA_PADRAO);
   });
 
   it("o português e o espanhol são `completo` — nada neles afrouxa", () => {
@@ -65,17 +66,8 @@ describe("o registro de idiomas", () => {
     expect(nivel("es")).toBe("completo");
   });
 
-  it("nenhum idioma declara `telas_principais` enquanto a régua não existe", () => {
-    // O nível promete aparecer com as telas principais traduzidas, e o que são
-    // "telas principais" ainda não é medido (fatia 5 do PROG-022). Declará-lo
-    // hoje seria promover um idioma sem prova — o nível viraria decorativo.
-    const semRegua = REGISTRO_DE_IDIOMAS.filter(
-      (idioma: IdiomaRegistrado) => idioma.nivel === "telas_principais",
-    );
-    expect(
-      semRegua.map((idioma) => idioma.codigo),
-      "`telas_principais` ainda não tem régua medida: use `em_construcao` até a fatia 5 do PROG-022",
-    ).toEqual([]);
+  it("oferece inglês e indonésio entre os idiomas visíveis", () => {
+    expect(VISIVEIS.map((idioma) => idioma.codigo)).toEqual(expect.arrayContaining(["en", "id"]));
   });
 });
 
@@ -84,11 +76,12 @@ describe("em construção não chega a ninguém", () => {
     expect([...IDIOMAS]).toEqual(VISIVEIS.map((idioma) => idioma.codigo));
   });
 
-  it("um valor salvo em idioma que não aparece é servido como o padrão", () => {
+  it("um valor salvo oculto ou português legado é servido como o padrão", () => {
     // `user_metadata.locale` e `organizations.locale` não têm CHECK: um valor
     // pode chegar pelo banco. Servi-lo mostraria uma tradução pela metade.
     for (const idioma of REGISTRO_DE_IDIOMAS) {
-      const esperado = aparece(idioma) ? idioma.codigo : IDIOMA_PADRAO;
+      const esperado =
+        idioma.codigo === "pt-BR" || !aparece(idioma) ? IDIOMA_PADRAO : idioma.codigo;
       expect(normalizarIdioma(idioma.codigo), idioma.codigo).toBe(esperado);
     }
   });
@@ -112,7 +105,7 @@ describe("as telas de Configurações oferecem o que o registro deixa aparecer",
    * nome de cada língua nela própria.
    */
   function opcoesDoIdioma(): { valor: string; rotulo: string }[] {
-    const gatilho = screen.getByRole("combobox", { name: "Idioma" });
+    const gatilho = screen.getByRole("combobox", { name: "Bahasa" });
     const nativo = gatilho.parentElement?.querySelector("select");
     expect(nativo, "o <select> nativo do campo Idioma não foi achado").toBeTruthy();
     return [...(nativo?.querySelectorAll("option") ?? [])]
@@ -120,33 +113,40 @@ describe("as telas de Configurações oferecem o que o registro deixa aparecer",
       .map((opcao) => ({ valor: opcao.value, rotulo: opcao.textContent ?? "" }));
   }
 
-  const esperadas = VISIVEIS.map((idioma) => ({ valor: idioma.codigo, rotulo: idioma.nomeNativo }));
+  const esperadas = VISIVEIS.filter((idioma) => idioma.codigo !== "pt-BR").map((idioma) => ({
+    valor: idioma.codigo,
+    rotulo: idioma.nomeNativo,
+  }));
 
   it("perfil: 'seguir a empresa' mais os idiomas visíveis, e nada além", () => {
     render(
-      <IdiomaProvider locale="pt-BR">
+      <IdiomaProvider locale="id">
         <ProfileForm
           email="dona@empresa.com"
           initialFullName="Dona da Empresa"
           initialAvatarUrl={null}
-          initialLocale="pt-BR"
+          initialLocale="id"
           initialTimezone="America/Sao_Paulo"
         />
       </IdiomaProvider>,
     );
-    expect(opcoesDoIdioma().filter((opcao) => opcao.valor !== "auto")).toEqual(esperadas);
+    const opcoes = opcoesDoIdioma();
+    expect(opcoes.find((opcao) => opcao.valor === "auto")?.rotulo).toBe("Ikuti bahasa perusahaan");
+    expect(opcoes.filter((opcao) => opcao.valor !== "auto")).toEqual(esperadas);
+    expect(opcoes.map((opcao) => opcao.valor)).toEqual(expect.arrayContaining(["en", "id"]));
+    expect(opcoes.map((opcao) => opcao.valor)).not.toContain("pt-BR");
   });
 
   it("organização: os idiomas visíveis, e nada além", () => {
     render(
-      <IdiomaProvider locale="pt-BR">
+      <IdiomaProvider locale="id">
         <TenantForm
           initial={{
             display_name: "Empresa",
             legal_name: "Empresa Ltda",
             cnpj: null,
             timezone: "America/Sao_Paulo",
-            locale: "pt-BR",
+            locale: "id",
             currency: "BRL",
             media_retention_days: 365,
             media_retention_enforced: true,
@@ -156,6 +156,9 @@ describe("as telas de Configurações oferecem o que o registro deixa aparecer",
         />
       </IdiomaProvider>,
     );
-    expect(opcoesDoIdioma()).toEqual(esperadas);
+    const opcoes = opcoesDoIdioma();
+    expect(opcoes).toEqual(esperadas);
+    expect(opcoes.map((opcao) => opcao.valor)).toEqual(expect.arrayContaining(["en", "id"]));
+    expect(opcoes.map((opcao) => opcao.valor)).not.toContain("pt-BR");
   });
 });

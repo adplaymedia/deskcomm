@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -57,8 +58,8 @@ describe("ContactTagsEditor — cor na criação (#2718)", () => {
   it("sem cor: o “+” só anexa a tag no contato", async () => {
     const user = userEvent.setup();
     renderEditor();
-    await user.type(screen.getByLabelText("Adicionar tag ao contato"), "vip");
-    await user.click(screen.getByRole("button", { name: "Adicionar tag" }));
+    await user.type(screen.getByLabelText(textoEmIndonesio("Tambah tag ke kontak")), "vip");
+    await user.click(screen.getByRole("button", { name: textoEmIndonesio("Tambah tag") }));
     expect(mutateSpy).toHaveBeenCalledWith({ tags: ["vip"] });
     expect(apiClient.post).not.toHaveBeenCalled();
   });
@@ -66,10 +67,10 @@ describe("ContactTagsEditor — cor na criação (#2718)", () => {
   it("com cor: anexa E grava definir_cor com a mesma grafia", async () => {
     const user = userEvent.setup();
     renderEditor();
-    await user.click(screen.getByRole("button", { name: "Cor da etiqueta" }));
-    await user.click(screen.getByRole("button", { name: "Azul" }));
-    await user.type(screen.getByLabelText("Adicionar tag ao contato"), "vip");
-    await user.click(screen.getByRole("button", { name: "Adicionar tag" }));
+    await user.click(screen.getByRole("button", { name: textoEmIndonesio("Warna label") }));
+    await user.click(screen.getByRole("button", { name: textoEmIndonesio("Biru") }));
+    await user.type(screen.getByLabelText(textoEmIndonesio("Tambah tag ke kontak")), "vip");
+    await user.click(screen.getByRole("button", { name: textoEmIndonesio("Tambah tag") }));
     expect(mutateSpy).toHaveBeenCalledWith({ tags: ["vip"] });
     expect(apiClient.post).toHaveBeenCalledWith("/api/v1/tags/vocabulario", {
       acao: "definir_cor",
@@ -83,7 +84,7 @@ describe("ContactTagsEditor — cor na criação (#2718)", () => {
     papel = "agent";
     renderEditor();
     expect(
-      screen.queryByRole("button", { name: "Cor da etiqueta" }),
+      screen.queryByRole("button", { name: textoEmIndonesio("Warna label") }),
     ).not.toBeInTheDocument();
   });
 });
@@ -115,8 +116,8 @@ describe("ContactTagsEditor — sugestões filtram pelo digitado (#3180)", () =>
   });
   afterEach(() => cleanup());
 
-  const campo = () => screen.getByLabelText("Adicionar tag ao contato");
-  const sugestao = (tag: string) => screen.queryByRole("button", { name: `+ ${tag}` });
+  const campo = () => screen.getByLabelText(textoEmIndonesio("Tambah tag ke kontak"));
+  const sugestao = (tag: string) => screen.queryByRole("button", { name: textoEmIndonesio(`+ ${tag}`) });
 
   it("digitar “carteira” acha carteira-* com hífen e acento fora da conta", async () => {
     const user = userEvent.setup();

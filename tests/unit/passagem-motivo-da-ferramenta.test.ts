@@ -64,9 +64,9 @@ describe("o motivo da passagem acionada pela ferramenta", () => {
     expect(passagem[8]).toContain("Concluir o agendamento");
     expect(passagem[8]).not.toContain(FRASE_DO_MOTIVO.requested_human);
     const central = consulta(/insert into agent_inbox_items/).params;
-    expect(central[2]).toContain(FRASE_DO_MOTIVO.critical_stage);
+    expect(central[2]).toContain("Deal itu mencapai tahap yang membutuhkan seseorang");
     expect(central[2]).not.toContain("Concluir o agendamento");
-    expect(central[2]).not.toContain(FRASE_DO_MOTIVO.requested_human);
+    expect(central[2]).not.toContain("Pelanggan meminta bicara dengan seseorang");
 
     // Classificar não muda autoridade, isolamento ou o silêncio após a passagem.
     expect(consulta(/update contacts set force_human/).params).toEqual([ids.tenantId, ids.leadId]);

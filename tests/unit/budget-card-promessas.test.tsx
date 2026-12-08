@@ -1,3 +1,4 @@
+import { nomeEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
@@ -71,11 +72,11 @@ describe("o card diz a verdade sobre a MEDIÇÃO", () => {
   it("com modelo sem preço conhecido, avisa que o gasto está incompleto", () => {
     montar(estado({ gasto_incompleto: true }));
     const aviso = screen.getByTestId("aviso-medicao-incompleta");
-    expect(aviso.textContent ?? "").toMatch(/não sabe.*preço do modelo/iu);
+    expect(aviso.textContent ?? "").toMatch(/harga model belum diketahui/iu);
     expect(
       aviso.textContent ?? "",
       "a ressalva precisa dizer a CONSEQUÊNCIA — o número é menor e a parada pode não disparar",
-    ).toMatch(/menor que o real/iu);
+    ).toMatch(/lebih rendah dari biaya sebenarnya/iu);
   });
 
   it("com a medição completa, o aviso NÃO aparece (controle negativo)", () => {
@@ -99,8 +100,8 @@ describe("o card diz a verdade sobre o PERÍODO", () => {
     montar(estado());
     const agora = new Date();
     const mes = new Date(Date.UTC(agora.getUTCFullYear(), agora.getUTCMonth(), 1))
-      .toLocaleDateString("pt-BR", { month: "long", year: "numeric", timeZone: "UTC" });
-    expect(screen.getByText(new RegExp(`Gasto de ${mes}`, "iu"))).toBeInTheDocument();
+      .toLocaleDateString("id-ID", { month: "long", year: "numeric", timeZone: "UTC" });
+    expect(screen.getByText(new RegExp(`Pengeluaran sebesar ${mes}`, "iu"))).toBeInTheDocument();
   });
 });
 
@@ -116,12 +117,12 @@ describe("o card diz a verdade sobre a PARADA", () => {
         enforcement_effective_at: "2026-01-01T00:00:00.000Z",
       }),
     );
-    const frase = screen.getByText(/A IA para de responder ao chegar em/);
-    expect(frase.textContent ?? "").toMatch(/fila de atendimento humano/iu);
+    const frase = screen.getByText(new RegExp("AI berhenti membalas saat mencapai", ""));
+    expect(frase.textContent ?? "").toMatch(/antrean layanan manusia/iu);
     expect(
       frase.textContent ?? "",
       "sem o caminho de volta, quem lê acha que aumentar o limite religa as conversas paradas",
-    ).toMatch(/uma a uma/iu);
+    ).toMatch(/satu per satu/iu);
   });
 
   it("a faixa do kill switch aparece quando a instalação afrouxa a proteção", () => {
@@ -134,12 +135,12 @@ describe("o card diz a verdade sobre a PARADA", () => {
     // resolve; o que a faixa precisa entregar é o mesmo de antes: dizer que o
     // controle não vale AGORA e para onde ir.
     montar(estado({ enforcement_mode: "bloquear", enforcement_env: "off" }));
-    const faixa = screen.getByText(/proteção de gasto está desligada nesta instalação/iu);
-    expect(faixa.textContent ?? "").toMatch(/não vale/iu);
+    const faixa = screen.getByText(nomeEmIndonesio(/proteção de gasto está desligada nesta instalação/iu));
+    expect(faixa.textContent ?? "").toMatch(/baru berlaku setelah fitur diaktifkan kembali/iu);
     expect(
       faixa.textContent ?? "",
       "sem o destino, a pessoa sabe que o controle não vale e não sabe onde religar",
-    ).toMatch(/Comportamento/u);
+    ).toMatch(/Perilaku/u);
   });
 
   it("no modo só-avisar, a faixa diz que a IA continua respondendo — e onde foi escolhido", () => {
@@ -147,8 +148,8 @@ describe("o card diz a verdade sobre a PARADA", () => {
     // escolhe "Parar a IA" e nada para. Sem este caso, trocar o texto de um dos
     // dois ramos passaria batido.
     montar(estado({ enforcement_mode: "bloquear", enforcement_env: "avisar" }));
-    const faixa = screen.getByText(/proteção só avisa/iu);
-    expect(faixa.textContent ?? "").toMatch(/continuar respondendo/iu);
-    expect(faixa.textContent ?? "").toMatch(/Comportamento/u);
+    const faixa = screen.getByText(nomeEmIndonesio(/proteção só avisa/iu));
+    expect(faixa.textContent ?? "").toMatch(/tetap membalas/iu);
+    expect(faixa.textContent ?? "").toMatch(/Perilaku/u);
   });
 });

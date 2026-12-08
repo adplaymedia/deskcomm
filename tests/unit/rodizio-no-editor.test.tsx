@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * A fila do rodízio (#2041) NO EDITOR DE REGRAS — dois defeitos que a prova
  * pela tela achou e que este arquivo guarda:
@@ -89,8 +90,8 @@ describe("fila do rodízio no editor", () => {
 
     responder(MEMBROS);
 
-    expect(await within(fila).findByText("Ana Souza")).toBeTruthy();
-    expect(within(fila).getByText("Beto Lima")).toBeTruthy();
+    expect(await within(fila).findByText(textoEmIndonesio("Ana Souza"))).toBeTruthy();
+    expect(within(fila).getByText(textoEmIndonesio("Beto Lima"))).toBeTruthy();
     expect(fila.querySelectorAll("[data-esqueleto]")).toHaveLength(0);
     expect(fila.getAttribute("aria-busy")).toBe("false");
   });
@@ -100,7 +101,7 @@ describe("fila do rodízio no editor", () => {
     montar();
 
     const fila = screen.getByTestId("fila-do-rodizio");
-    await within(fila).findByText("Ana Souza");
+    await within(fila).findByText(textoEmIndonesio("Ana Souza"));
     const itens = within(fila).getAllByRole("listitem");
     expect(itens).toHaveLength(2);
 
@@ -113,7 +114,7 @@ describe("fila do rodízio no editor", () => {
     }
 
     const grupoDoBeto = within(itens[1]!).getByTestId("pessoa-da-fila");
-    expect(within(grupoDoBeto).getByText("Beto Lima")).toBeTruthy();
-    expect(within(grupoDoBeto).getByText("pausado")).toBeTruthy();
+    expect(within(grupoDoBeto).getByText(textoEmIndonesio("Beto Lima"))).toBeTruthy();
+    expect(within(grupoDoBeto).getByText(textoEmIndonesio("dijeda"))).toBeTruthy();
   });
 });

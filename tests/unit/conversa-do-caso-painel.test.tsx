@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * O PAINEL DE "CONVERSAR SOBRE O CASO" — CADA ESTADO VIRA FRASE.
  *
@@ -89,11 +90,11 @@ describe("CaseChatPanel — os rótulos que NÃO podem colidir com os e2e obriga
     comChat(dados());
     pintar();
 
-    expect(screen.getByRole("button", { name: "Perguntar" })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Enviar" })).not.toBeInTheDocument();
-    expect(screen.getByPlaceholderText("Pergunte à IA sobre este caso…")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: textoEmIndonesio("Tanya") })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: textoEmIndonesio("Kirim") })).not.toBeInTheDocument();
+    expect(screen.getByPlaceholderText(textoEmIndonesio("Tanyakan kepada AI tentang kasus ini…"))).toBeInTheDocument();
     expect(
-      screen.queryByPlaceholderText("Escreva sua resposta para a IA..."),
+      screen.queryByPlaceholderText(textoEmIndonesio("Tulis tanggapan kamu untuk AI...")),
     ).not.toBeInTheDocument();
   });
 });
@@ -107,7 +108,7 @@ describe("CaseChatPanel — o que a tela promete sobre si mesma", () => {
     pintar();
     expect(
       screen.getByText(
-        "Conversa interna. O cliente não vê nada disto, e a IA aqui não envia mensagem nem muda o caso.",
+        textoEmIndonesio("Percakapan internal. Pelanggan tidak melihat semua ini, dan AI di sini tidak mengirim pesan atau mengubah kasus."),
       ),
     ).toBeInTheDocument();
   });
@@ -118,7 +119,7 @@ describe("CaseChatPanel — o que a tela promete sobre si mesma", () => {
     comChat(dados());
     pintar();
     expect(
-      screen.getByText("As perguntas dos colegas aparecem aqui em alguns segundos."),
+      screen.getByText(textoEmIndonesio("Pertanyaan rekan kerja muncul di sini dalam beberapa detik.")),
     ).toBeInTheDocument();
   });
 });
@@ -128,10 +129,10 @@ describe("CaseChatPanel — vazio", () => {
     comChat(dados({ mensagens: [] }));
     pintar();
 
-    expect(screen.getByText("Pergunte antes de decidir.")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Por que a IA não resolveu sozinha?" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "O que o cliente já tentou?" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "O que muda se eu concluir agora?" })).toBeInTheDocument();
+    expect(screen.getByText(textoEmIndonesio("Tanyakan sebelum memutuskan."))).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: textoEmIndonesio("Por que a IA não resolveu sozinha?") })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: textoEmIndonesio("Apa yang sudah dicoba klien?") })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: textoEmIndonesio("Apa perubahannya jika saya menyelesaikannya sekarang?") })).toBeInTheDocument();
   });
 
   it("a sugestão PREENCHE o campo e não gasta uma chamada paga", async () => {
@@ -140,10 +141,10 @@ describe("CaseChatPanel — vazio", () => {
     comChat(dados({ mensagens: [] }));
     pintar();
 
-    await userEvent.click(screen.getByRole("button", { name: "O que o cliente já tentou?" }));
+    await userEvent.click(screen.getByRole("button", { name: textoEmIndonesio("Apa yang sudah dicoba klien?") }));
 
-    expect(screen.getByPlaceholderText("Pergunte à IA sobre este caso…")).toHaveValue(
-      "O que o cliente já tentou?",
+    expect(screen.getByPlaceholderText(textoEmIndonesio("Tanyakan kepada AI tentang kasus ini…"))).toHaveValue(
+      "Apa yang sudah dicoba klien?",
     );
     expect(mutateMock).not.toHaveBeenCalled();
   });
@@ -159,18 +160,18 @@ describe("CaseChatPanel — instalação fresca, sem chave de IA", () => {
     comChat(dados({ estado: { ...ESTADO_BOM, ia_configurada: false } }));
     pintar();
 
-    expect(screen.queryByPlaceholderText("Pergunte à IA sobre este caso…")).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Perguntar" })).not.toBeInTheDocument();
+    expect(screen.queryByPlaceholderText(textoEmIndonesio("Tanyakan kepada AI tentang kasus ini…"))).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: textoEmIndonesio("Tanya") })).not.toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: "Por que a IA não resolveu sozinha?" }),
+      screen.queryByRole("button", { name: textoEmIndonesio("Por que a IA não resolveu sozinha?") }),
     ).not.toBeInTheDocument();
 
     expect(
       screen.getByText(
-        "Nenhum provedor de IA está configurado. Peça a quem administra para configurar em IA › Provedores.",
+        textoEmIndonesio("Belum ada provider AI yang diatur. Minta admin mengaturnya di AI › Provider."),
       ),
     ).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Abrir IA › Provedores" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: textoEmIndonesio("Buka AI › Provider") })).toHaveAttribute(
       "href",
       "/app/ai/providers",
     );
@@ -182,10 +183,10 @@ describe("CaseChatPanel — recusas e avisos sobre o contato", () => {
     comChat(dados({ estado: { ...ESTADO_BOM, contato_anonimizado: true } }));
     pintar();
 
-    expect(screen.queryByPlaceholderText("Pergunte à IA sobre este caso…")).not.toBeInTheDocument();
+    expect(screen.queryByPlaceholderText(textoEmIndonesio("Tanyakan kepada AI tentang kasus ini…"))).not.toBeInTheDocument();
     expect(
       screen.getByText(
-        "Este contato foi anonimizado a pedido dele. A IA não responde sobre casos de contato anonimizado.",
+        textoEmIndonesio("Kontak ini dianonimkan atas permintaan mereka. AI tidak menjawab tentang kasus dengan kontak yang dianonimkan."),
       ),
     ).toBeInTheDocument();
   });
@@ -196,11 +197,11 @@ describe("CaseChatPanel — recusas e avisos sobre o contato", () => {
 
     expect(
       screen.getByText(
-        "Este contato pediu para não receber mensagens. Dá para entender o caso aqui, mas nada pode ser enviado a ele.",
+        textoEmIndonesio("Kontak ini meminta berhenti menerima pesan. Kamu bisa meninjau kasusnya di sini, tapi tidak ada pesan yang bisa dikirim kepadanya."),
       ),
     ).toBeInTheDocument();
     // Bloqueado NÃO é recusa: perguntar continua valendo.
-    expect(screen.getByRole("button", { name: "Perguntar" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: textoEmIndonesio("Tanya") })).toBeInTheDocument();
   });
 });
 
@@ -211,11 +212,11 @@ describe("CaseChatPanel — quem está respondendo", () => {
     comChat(dados({ persona: { fonte: "padrao_da_organizacao", nome: null, motivo: "pausado" } }));
     pintar();
 
-    expect(screen.getByText(/A IA que abriu este caso não está mais no ar/)).toBeInTheDocument();
-    expect(screen.getByText(/o agente está pausado/)).toBeInTheDocument();
+    expect(screen.getByText(/AI yang membuka kasus ini tidak lagi mengudara/)).toBeInTheDocument();
+    expect(screen.getByText(/agent dijeda/)).toBeInTheDocument();
     expect(
       screen.getByText(
-        /Quem responde aqui é o assistente padrão da organização — ele não tem as instruções daquele agente\./,
+        /Yang membalas di sini adalah asisten default organisasi\. Asisten ini tidak memiliki instruksi agent tersebut\./,
       ),
     ).toBeInTheDocument();
   });
@@ -223,7 +224,7 @@ describe("CaseChatPanel — quem está respondendo", () => {
   it("agente no ar: nenhuma faixa de substituição aparece", () => {
     comChat(dados());
     pintar();
-    expect(screen.queryByText(/A IA que abriu este caso não está mais no ar/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/AI yang membuka kasus ini tidak lagi mengudara/)).not.toBeInTheDocument();
   });
 });
 
@@ -233,7 +234,7 @@ describe("CaseChatPanel — o atendimento mudou debaixo do caso", () => {
     pintar();
     expect(
       screen.getByText(
-        "O atendimento que originou este caso já foi encerrado e reaberto. A conversa abaixo pode não ser a que gerou o caso.",
+        textoEmIndonesio("Layanan yang mengarah pada kasus ini kini telah ditutup dan dibuka kembali. Percakapan di bawah ini mungkin bukan percakapan yang mengarah pada kasus ini."),
       ),
     ).toBeInTheDocument();
   });
@@ -244,7 +245,7 @@ describe("CaseChatPanel — o atendimento mudou debaixo do caso", () => {
     // afirmar o que ninguém mediu.
     comChat(dados({ estado: { ...ESTADO_BOM, caso_obsoleto: null } }));
     pintar();
-    expect(screen.getByText("Não deu para conferir se o atendimento mudou.")).toBeInTheDocument();
+    expect(screen.getByText(textoEmIndonesio("Tidak bisa memeriksa apakah percakapan berubah."))).toBeInTheDocument();
   });
 });
 
@@ -260,10 +261,10 @@ describe("CaseChatPanel — conversa de outra pessoa", () => {
 
     expect(
       screen.getByText(
-        "Este atendimento é de outra pessoa. Peça para ela, ou para quem administra, se precisar acompanhar.",
+        textoEmIndonesio("Layanan ini ditangani orang lain. Minta izin kepadanya atau ke admin jika kamu perlu mengikutinya."),
       ),
     ).toBeInTheDocument();
-    expect(screen.queryByPlaceholderText("Pergunte à IA sobre este caso…")).not.toBeInTheDocument();
+    expect(screen.queryByPlaceholderText(textoEmIndonesio("Tanyakan kepada AI tentang kasus ini…"))).not.toBeInTheDocument();
   });
 });
 
@@ -301,12 +302,12 @@ describe("CaseChatPanel — a thread", () => {
 
     const thread = screen.getByRole("log");
     expect(thread).toHaveAttribute("aria-live", "polite");
-    expect(within(thread).getByText("Pergunta da equipe")).toBeInTheDocument();
+    expect(within(thread).getByText(textoEmIndonesio("Pertanyaan tim"))).toBeInTheDocument();
     expect(within(thread).getByText("Por que a IA não resolveu sozinha?")).toBeInTheDocument();
     // O nome da persona identifica QUEM respondeu — a promessa da feature.
     expect(within(thread).getByText("Ana")).toBeInTheDocument();
     expect(
-      within(thread).getByText("O desconto pedido passa do limite da política."),
+      within(thread).getByText(textoEmIndonesio("O desconto pedido passa do limite da política.")),
     ).toBeInTheDocument();
   });
 
@@ -343,10 +344,10 @@ describe("CaseChatPanel — a thread", () => {
 
     expect(
       screen.getByText(
-        "Nenhum provedor de IA está configurado. Peça a quem administra para configurar em IA › Provedores.",
+        textoEmIndonesio("Belum ada provider AI yang diatur. Minta admin mengaturnya di AI › Provider."),
       ),
     ).toBeInTheDocument();
-    expect(screen.queryByText("llm_not_configured")).not.toBeInTheDocument();
+    expect(screen.queryByText(textoEmIndonesio("llm_not_configured"))).not.toBeInTheDocument();
   });
 
   it("linha apagada pela LGPD diz que foi apagada, em vez de sumir sem explicação", () => {
@@ -360,7 +361,7 @@ describe("CaseChatPanel — a thread", () => {
       }),
     );
     pintar();
-    expect(screen.getByText("Mensagem apagada a pedido do contato.")).toBeInTheDocument();
+    expect(screen.getByText(textoEmIndonesio("Pesan dihapus atas permintaan kontak."))).toBeInTheDocument();
   });
 });
 
@@ -370,8 +371,8 @@ describe("CaseChatPanel — pensando", () => {
     comChat(dados());
     pintar();
 
-    expect(screen.getByText("A IA está lendo o caso…")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Perguntando…" })).toBeDisabled();
+    expect(screen.getByText(textoEmIndonesio("AI sedang membaca kasus ini…"))).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: textoEmIndonesio("Bertanya…") })).toBeDisabled();
   });
 });
 
@@ -393,7 +394,7 @@ describe("CaseChatPanel — falhas da pergunta", () => {
       ),
     ).toBeInTheDocument();
     // O id é ANEXO, não a mensagem: quem lê não sabe o que é um uuid.
-    expect(screen.getByText("req-42").tagName).toBe("CODE");
+    expect(screen.getByText(textoEmIndonesio("req-42")).tagName).toBe("CODE");
   });
 
   it("429: a frase fala com quem perguntou, não com quem opera o servidor", () => {
@@ -408,7 +409,7 @@ describe("CaseChatPanel — falhas da pergunta", () => {
     pintar();
 
     expect(
-      screen.getByText("Você fez muitas perguntas seguidas. Tente de novo em um minuto."),
+      screen.getByText(textoEmIndonesio("Kamu bertanya terlalu banyak berturut-turut. Coba lagi dalam satu menit.")),
     ).toBeInTheDocument();
   });
 
@@ -419,7 +420,7 @@ describe("CaseChatPanel — falhas da pergunta", () => {
 
     expect(
       screen.getByText(
-        "Não deu para responder agora. Tente de novo; se continuar, mande este código para quem instalou o sistema.",
+        textoEmIndonesio("Tidak dapat merespons saat ini. Coba lagi; jika terus terjadi, kirimkan kode ini kepada siapa pun yang menginstal sistem."),
       ),
     ).toBeInTheDocument();
   });
@@ -432,7 +433,7 @@ describe("CaseChatPanel — mandar a pergunta", () => {
     comChat(dados());
     pintar();
 
-    const campo = screen.getByPlaceholderText("Pergunte à IA sobre este caso…");
+    const campo = screen.getByPlaceholderText(textoEmIndonesio("Tanyakan kepada AI tentang kasus ini…"));
     await userEvent.click(campo);
     await userEvent.keyboard("Por que travou?");
     await userEvent.keyboard("{Enter}");
@@ -452,8 +453,8 @@ describe("CaseChatPanel — mandar a pergunta", () => {
     comChat(dados());
     pintar();
 
-    expect(screen.getByRole("button", { name: "Perguntar" })).toBeDisabled();
-    await userEvent.type(screen.getByPlaceholderText("Pergunte à IA sobre este caso…"), "oi?");
-    expect(screen.getByRole("button", { name: "Perguntar" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: textoEmIndonesio("Tanya") })).toBeDisabled();
+    await userEvent.type(screen.getByPlaceholderText(textoEmIndonesio("Tanyakan kepada AI tentang kasus ini…")), "oi?");
+    expect(screen.getByRole("button", { name: textoEmIndonesio("Tanya") })).toBeEnabled();
   });
 });

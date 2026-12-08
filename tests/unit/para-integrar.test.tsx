@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
@@ -18,9 +19,11 @@ describe("ParaIntegrar — dados não-secretos da conexão", () => {
         ajuda={<p>onde obter o token</p>}
       />,
     );
-    expect(screen.getByText("https://graph.facebook.com/v22.0")).toBeInTheDocument();
+    expect(
+      screen.getByText(textoEmIndonesio("https://graph.facebook.com/v22.0")),
+    ).toBeInTheDocument();
     // Campo sem valor não vira linha; o rótulo Número não aparece.
-    expect(screen.queryByText("Número")).not.toBeInTheDocument();
+    expect(screen.queryByText(textoEmIndonesio("Nomor"))).not.toBeInTheDocument();
   });
 
   it("copia os dados preenchidos ao clicar", async () => {
@@ -30,14 +33,18 @@ describe("ParaIntegrar — dados não-secretos da conexão", () => {
         ajuda={<p>ajuda</p>}
       />,
     );
-    fireEvent.click(screen.getByRole("button", { name: "Copiar dados" }));
+    fireEvent.click(screen.getByRole("button", { name: textoEmIndonesio("Salin data") }));
     await waitFor(() => expect(copiar).toHaveBeenCalledTimes(1));
   });
 
   it("sem dados, não oferece copiar e a ajuda continua acessível", () => {
     render(<ParaIntegrar campos={[]} ajuda={<p>ajuda</p>} />);
-    expect(screen.queryByRole("button", { name: "Copiar dados" })).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Onde obter o token" })).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: textoEmIndonesio("Salin data") }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: textoEmIndonesio("Tempat mendapatkan token") }),
+    ).toBeInTheDocument();
   });
 
   it("mostra o aviso de webhook quando passado", () => {
@@ -45,9 +52,11 @@ describe("ParaIntegrar — dados não-secretos da conexão", () => {
       <ParaIntegrar
         campos={[]}
         ajuda={<p>ajuda</p>}
-        aviso={<>Um número tem um único webhook.</>}
+        aviso={<>Satu nomor hanya punya satu webhook.</>}
       />,
     );
-    expect(screen.getByText("Um número tem um único webhook.")).toBeInTheDocument();
+    expect(
+      screen.getByText(textoEmIndonesio("Satu nomor hanya punya satu webhook.")),
+    ).toBeInTheDocument();
   });
 });

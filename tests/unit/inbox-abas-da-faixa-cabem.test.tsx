@@ -106,7 +106,7 @@ describe("faixa da Inbox — quebra em vez de esconder aba (#2745)", () => {
     // catraca de classe continua verde com a tela errada.
     const abas = screen.getAllByRole("tab");
     expect(abas).toHaveLength(6);
-    for (const rotulo of ["Automático", "Fila", "Minhas", "Todas", "Fechadas", "Arquivadas"]) {
+    for (const rotulo of ["Otomatis", "Antrean", "Milik saya", "Semua", "Ditutup", "Diarsipkan"]) {
       expect(
         screen.getByRole("tab", { name: new RegExp(rotulo) }),
         `a aba "${rotulo}" não está na faixa`,
@@ -119,7 +119,7 @@ describe("faixa da Inbox — quebra em vez de esconder aba (#2745)", () => {
     render(<InboxFilters value={VALUE} onChange={onChange} />);
     // A quebra é de layout; o valor continua o MESMO contrato de antes.
     // O Radix `TabsTrigger` aciona no `mousedown`, não no `click`.
-    fireEvent.mouseDown(screen.getByRole("tab", { name: /Arquivadas/ }));
+    fireEvent.mouseDown(screen.getByRole("tab", { name: new RegExp("Diarsipkan", "") }));
     expect(onChange).toHaveBeenCalledWith({ ...VALUE, tab: "archived" });
   });
 
@@ -136,12 +136,12 @@ describe("faixa da Inbox — quebra em vez de esconder aba (#2745)", () => {
       "archived",
     ]);
     expect(screen.getAllByRole("tab").map((a) => a.textContent?.replace(/\s+/g, ""))).toEqual([
-      "Automático12",
-      "Fila47",
-      "Minhas8",
-      "Todas130",
-      "Fechadas25",
-      "Arquivadas9",
+      "Otomatis12",
+      "Antrean47",
+      "Miliksaya8",
+      "Semua130",
+      "Ditutup25",
+      "Diarsipkan9",
     ]);
   });
 });

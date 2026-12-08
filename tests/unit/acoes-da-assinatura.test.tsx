@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * Plano e cobrança com o provedor (spec da cobrança §7b–§7f, §9): cada botão é
  * uma rota da empresa, e cada situação é uma frase que um leigo entende.
@@ -59,27 +60,27 @@ describe("as situações, em frases", () => {
 describe("AcoesDaAssinatura", () => {
   it("upgrade proporcional pendente mostra o link e deixa escolher outro plano (que cancela o ajuste)", () => {
     render(<AcoesDaAssinatura {...acoes({ trocaStatus: "aguardando_pagamento", trocaPagamentoUrl: "https://pay.example/upgrade" })} />);
-    expect(screen.getByRole("link", { name: "Pagar ajuste do upgrade" }).getAttribute("href")).toBe("https://pay.example/upgrade");
-    expect(screen.getByText(/Escolher outro plano cancela esse ajuste/)).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Trocar de plano" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: textoEmIndonesio("Bayar penyesuaian upgrade") }).getAttribute("href")).toBe("https://pay.example/upgrade");
+    expect(screen.getByText(/Memilih paket lain akan membatalkannya/)).toBeTruthy();
+    expect(screen.getByRole("button", { name: textoEmIndonesio("Ganti paket") })).toBeTruthy();
   });
 
   it("ajuste ainda sendo criado: não há troca a oferecer", () => {
     render(<AcoesDaAssinatura {...acoes({ trocaStatus: "criando" })} />);
-    expect(screen.queryByRole("button", { name: "Trocar de plano" })).toBeNull();
+    expect(screen.queryByRole("button", { name: textoEmIndonesio("Ganti paket") })).toBeNull();
   });
 
   it("ajuste abaixo do mínimo do provedor: a tela diz 'na próxima renovação', como o servidor faz", async () => {
     // A 6 h do fim do período, R$ 50,00 de diferença dá ~R$ 0,40 — abaixo de R$ 5,00.
     render(<AcoesDaAssinatura {...acoes({ instanteCalculo: "2026-11-01T06:00:00Z" })} />);
-    await userEvent.setup().click(screen.getByRole("button", { name: "Trocar de plano" }));
-    expect(screen.getByText(/o novo plano entra na próxima renovação/)).toBeTruthy();
+    await userEvent.setup().click(screen.getByRole("button", { name: textoEmIndonesio("Ganti paket") }));
+    expect(screen.getByText(/Paket baru dimulai pada perpanjangan berikutnya/)).toBeTruthy();
   });
 
   it("⭐ Assinar abre o checkout do provedor", async () => {
     h.post.mockResolvedValue({ data: { url: "https://checkout.stripe.com/c/pay/cs_1" } });
     render(<AcoesDaAssinatura {...acoes({ estado: "trial", temProvedor: false, assinaturasVivas: 0 })} />);
-    await userEvent.setup().click(screen.getByRole("button", { name: "Assinar" }));
+    await userEvent.setup().click(screen.getByRole("button", { name: textoEmIndonesio("Berlangganan") }));
     await waitFor(() => expect(h.abrir).toHaveBeenCalledWith("https://checkout.stripe.com/c/pay/cs_1"));
     expect(h.post).toHaveBeenCalledWith("/api/v1/cobranca/assinatura/checkout", {});
   });
@@ -87,43 +88,43 @@ describe("AcoesDaAssinatura", () => {
   it("⭐ em atraso: Pagar agora é o link da fatura, e Já paguei diz quando ainda não identificou", async () => {
     h.post.mockResolvedValue({ data: { estado: "em_atraso", assinaturas_vivas: 1, org_operante: true } });
     render(<AcoesDaAssinatura {...acoes({ estado: "em_atraso", linkDePagamento: "https://invoice.stripe.com/i/x" })} />);
-    expect(screen.getByRole("link", { name: "Pagar agora" }).getAttribute("href")).toBe("https://invoice.stripe.com/i/x");
-    await userEvent.setup().click(screen.getByRole("button", { name: "Já paguei" }));
-    expect((await screen.findByRole("status")).textContent).toContain("Ainda não identificamos o pagamento");
+    expect(screen.getByRole("link", { name: textoEmIndonesio("Bayar sekarang") }).getAttribute("href")).toBe("https://invoice.stripe.com/i/x");
+    await userEvent.setup().click(screen.getByRole("button", { name: textoEmIndonesio("Saya sudah membayar") }));
+    expect((await screen.findByRole("status")).textContent).toContain(textoEmIndonesio("Kami belum mengidentifikasi pembayarannya"));
   });
 
   it("no hub, o Já paguei que reativou a empresa leva de volta ao sistema", async () => {
     h.post.mockResolvedValue({ data: { estado: "ativa", assinaturas_vivas: 1, org_operante: true } });
     render(<AcoesDaAssinatura {...acoes({ estado: "em_atraso", noHub: true })} />);
-    await userEvent.setup().click(screen.getByRole("button", { name: "Já paguei" }));
+    await userEvent.setup().click(screen.getByRole("button", { name: textoEmIndonesio("Saya sudah membayar") }));
     await waitFor(() => expect(h.push).toHaveBeenCalledWith("/app"));
   });
 
   it("⭐ em atraso SEM fatura pagável (pausada / incobrável sem link): Gerenciar pagamento vira o botão principal, com o que fazer", () => {
     render(<AcoesDaAssinatura {...acoes({ estado: "em_atraso", linkDePagamento: null, assinaturasVivas: 1 })} />);
-    expect(screen.queryByRole("link", { name: "Pagar agora" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Assinar" })).toBeNull();
-    expect(screen.getByText(/Atualize o cartão em Gerenciar pagamento/)).toBeTruthy();
+    expect(screen.queryByRole("link", { name: textoEmIndonesio("Bayar sekarang") })).toBeNull();
+    expect(screen.queryByRole("button", { name: textoEmIndonesio("Berlangganan") })).toBeNull();
+    expect(screen.getByText(/Perbarui kartu di Kelola pembayaran/)).toBeTruthy();
     const botoes = screen.getAllByRole("button").map((b) => b.textContent);
-    expect(botoes[0]).toBe("Gerenciar pagamento");
+    expect(botoes[0]).toBe("Kelola pembayaran");
   });
 
   it("⭐ link que não é https não vira href: sem 'Pagar agora' e o portal assume", () => {
     render(<AcoesDaAssinatura {...acoes({ estado: "em_atraso", linkDePagamento: "javascript:alert(1)", assinaturasVivas: 1 })} />);
-    expect(screen.queryByRole("link", { name: "Pagar agora" })).toBeNull();
-    expect(screen.getByRole("button", { name: "Gerenciar pagamento" })).toBeTruthy();
+    expect(screen.queryByRole("link", { name: textoEmIndonesio("Bayar sekarang") })).toBeNull();
+    expect(screen.getByRole("button", { name: textoEmIndonesio("Kelola pembayaran") })).toBeTruthy();
   });
 
   it("teste grátis que acabou sem assinatura (sem provedor): não há 'Já paguei' — o botão é Assinar", () => {
     render(<AcoesDaAssinatura {...acoes({ estado: "em_atraso", temProvedor: false, assinaturasVivas: 0 })} />);
-    expect(screen.queryByRole("button", { name: "Já paguei" })).toBeNull();
-    expect(screen.getByRole("button", { name: "Assinar" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: textoEmIndonesio("Saya sudah membayar") })).toBeNull();
+    expect(screen.getByRole("button", { name: textoEmIndonesio("Berlangganan") })).toBeTruthy();
   });
 
   it("⭐ no hub, Assinar pede a volta pelo hub, e a volta do checkout relê e leva ao sistema quando a empresa voltou", async () => {
     h.post.mockResolvedValue({ data: { url: "https://checkout.stripe.com/c/pay/cs_2" } });
     const { unmount } = render(<AcoesDaAssinatura {...acoes({ estado: "em_atraso", temProvedor: false, assinaturasVivas: 0, noHub: true })} />);
-    await userEvent.setup().click(screen.getByRole("button", { name: "Assinar" }));
+    await userEvent.setup().click(screen.getByRole("button", { name: textoEmIndonesio("Berlangganan") }));
     await waitFor(() => expect(h.post).toHaveBeenCalledWith("/api/v1/cobranca/assinatura/checkout", { volta: "hub" }));
     unmount();
     h.post.mockResolvedValue({ data: { estado: "ativa", assinaturas_vivas: 1, org_operante: true } });
@@ -136,10 +137,10 @@ describe("AcoesDaAssinatura", () => {
     const u = userEvent.setup();
     h.post.mockResolvedValue({ data: { changed: true, quando: "agendado", plano_id: "plano-a", plano_agendado_id: "plano-b", vale_a_partir_de: "2026-11-01T12:00:00Z" } });
     render(<AcoesDaAssinatura {...acoes()} />);
-    await u.click(screen.getByRole("button", { name: "Trocar de plano" }));
-    await u.selectOptions(screen.getByLabelText("Novo plano"), "plano-b");
-    await u.click(screen.getByRole("button", { name: "Confirmar troca" }));
-    expect((await screen.findByRole("status")).textContent).toMatch(/O novo plano vale a partir de \d{2}\/\d{2}/);
+    await u.click(screen.getByRole("button", { name: textoEmIndonesio("Ganti paket") }));
+    await u.selectOptions(screen.getByLabelText(textoEmIndonesio("Rencana baru")), "plano-b");
+    await u.click(screen.getByRole("button", { name: textoEmIndonesio("Konfirmasikan perubahan") }));
+    expect((await screen.findByRole("status")).textContent).toMatch(/Paket baru berlaku mulai \d{2}\/\d{2}/);
     expect(h.post).toHaveBeenCalledWith("/api/v1/cobranca/assinatura/plano", { plano_id: "plano-b" });
   });
 
@@ -147,17 +148,17 @@ describe("AcoesDaAssinatura", () => {
     const u = userEvent.setup();
     h.post.mockResolvedValue({ data: { changed: true, acesso_ate: "2026-11-01T12:00:00Z" } });
     render(<AcoesDaAssinatura {...acoes()} />);
-    await u.click(screen.getByRole("button", { name: "Cancelar assinatura" }));
+    await u.click(screen.getByRole("button", { name: textoEmIndonesio("Batalkan langganan") }));
     expect(h.post).not.toHaveBeenCalled();
-    await u.click(screen.getByRole("button", { name: "Confirmar cancelamento" }));
-    expect((await screen.findByRole("status")).textContent).toMatch(/Você mantém o acesso até \d{2}\/\d{2}/);
+    await u.click(screen.getByRole("button", { name: textoEmIndonesio("Konfirmasikan pembatalan") }));
+    expect((await screen.findByRole("status")).textContent).toMatch(/Akses kamu tetap berlaku sampai \d{2}\/\d{2}/);
   });
 
   it("voltou do checkout: relê uma vez e dá o recado, sem repetir a frase do painel", async () => {
     h.post.mockResolvedValue({ data: { estado: "trial", assinaturas_vivas: 1, org_operante: true } });
     render(<AcoesDaAssinatura {...acoes({ estado: "trial", voltouDoCheckout: true })} />);
     const recado = await screen.findByRole("status");
-    expect(recado.textContent).toContain("primeira cobrança sai no fim do teste grátis");
+    expect(recado.textContent).toContain(textoEmIndonesio("tagihan pertama diterbitkan saat uji coba gratis berakhir"));
     expect(recado.textContent).not.toContain("1ª cobrança agendada");
     expect(h.post).toHaveBeenCalledTimes(1);
     expect(h.replace).toHaveBeenCalledWith("/app/settings/billing");
@@ -185,14 +186,14 @@ describe("AcoesDaAssinatura", () => {
     const user = userEvent.setup();
     h.post.mockRejectedValueOnce(new ApiError(429, "rate_limited", undefined, "req-1", "mensagem crua do servidor"));
     const { unmount } = render(<AcoesDaAssinatura {...acoes({ estado: "trial", temProvedor: false, assinaturasVivas: 0 })} />);
-    await user.click(screen.getByRole("button", { name: "Assinar" }));
-    expect((await screen.findByRole("status")).textContent).toBe("Muitas tentativas seguidas. Aguarde um minuto e tente de novo.");
+    await user.click(screen.getByRole("button", { name: textoEmIndonesio("Berlangganan") }));
+    expect((await screen.findByRole("status")).textContent).toBe(textoEmIndonesio("Terlalu banyak percobaan berturut-turut. Tunggu satu menit dan coba lagi."));
     unmount();
     h.post.mockRejectedValueOnce(new ApiError(500, "codigo_que_ninguem_mapeou", undefined, "req-2", "stack interna vazando"));
     render(<AcoesDaAssinatura {...acoes({ estado: "trial", temProvedor: false, assinaturasVivas: 0 })} />);
-    await user.click(screen.getByRole("button", { name: "Assinar" }));
+    await user.click(screen.getByRole("button", { name: textoEmIndonesio("Berlangganan") }));
     const recado = (await screen.findByRole("status")).textContent;
-    expect(recado).toBe("Não foi possível concluir agora. Tente de novo.");
+    expect(recado).toBe("Tidak dapat menyelesaikannya saat ini. Coba lagi.");
     expect(recado).not.toContain("stack interna");
   });
 });
@@ -207,89 +208,89 @@ describe("Asaas no Plano e cobrança (PR 3b)", () => {
     h.post.mockResolvedValue({ data: { url: "https://pagamento.example.com/i/abc" } });
     const u = userEvent.setup();
     render(<AcoesDaAssinatura {...asaasSemCliente()} />);
-    const campo = screen.getByLabelText("CPF ou CNPJ de quem paga") as HTMLInputElement;
+    const campo = screen.getByLabelText(textoEmIndonesio("CPF atau CNPJ pembayar")) as HTMLInputElement;
     expect(campo.value).toBe(CNPJ);
     await u.clear(campo);
     await u.type(campo, "529.982.247-25");
-    await u.click(screen.getByRole("button", { name: "Assinar" }));
+    await u.click(screen.getByRole("button", { name: textoEmIndonesio("Berlangganan") }));
     await waitFor(() => expect(h.post).toHaveBeenCalledWith("/api/v1/cobranca/assinatura/checkout", { documento: CPF }));
   });
 
   it("⭐ no Asaas a fatura abre numa NOVA aba e o sistema fica: link 'Abrir a fatura', o recado de voltar e o 'Já paguei'", async () => {
     h.post.mockResolvedValue({ data: { url: "https://pagamento.example.com/i/abc" } });
     render(<AcoesDaAssinatura {...asaasSemCliente()} />);
-    await userEvent.setup().click(screen.getByRole("button", { name: "Assinar" }));
-    const fatura = await screen.findByRole("link", { name: "Abrir a fatura" });
+    await userEvent.setup().click(screen.getByRole("button", { name: textoEmIndonesio("Berlangganan") }));
+    const fatura = await screen.findByRole("link", { name: textoEmIndonesio("Buka faktur") });
     expect(fatura.getAttribute("href")).toBe("https://pagamento.example.com/i/abc");
     expect(fatura.getAttribute("target")).toBe("_blank");
     expect(fatura.getAttribute("rel")).toContain("noopener");
     expect(h.abrir).not.toHaveBeenCalled();
-    expect(screen.getByText(/volte aqui e clique em Já paguei/)).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Já paguei" })).toBeTruthy();
+    expect(screen.getByText(/kembali ke sini dan klik Sudah bayar/)).toBeTruthy();
+    expect(screen.getByRole("button", { name: textoEmIndonesio("Saya sudah membayar") })).toBeTruthy();
   });
 
   it("⭐ dígito verificador errado: o botão não envia e a tela diz o que conferir", async () => {
     const u = userEvent.setup();
     render(<AcoesDaAssinatura {...asaasSemCliente({ documentoDoCadastro: null })} />);
-    await u.type(screen.getByLabelText("CPF ou CNPJ de quem paga"), CPF.slice(0, 10) + "6");
-    expect(screen.getByText("Confira o CPF ou CNPJ: os dígitos não batem.")).toBeTruthy();
-    expect((screen.getByRole("button", { name: "Assinar" }) as HTMLButtonElement).disabled).toBe(true);
+    await u.type(screen.getByLabelText(textoEmIndonesio("CPF atau CNPJ pembayar")), CPF.slice(0, 10) + "6");
+    expect(screen.getByText(textoEmIndonesio("Periksa CPF atau CNPJ: angkanya tidak cocok."))).toBeTruthy();
+    expect((screen.getByRole("button", { name: textoEmIndonesio("Berlangganan") }) as HTMLButtonElement).disabled).toBe(true);
     expect(h.post).not.toHaveBeenCalled();
   });
 
   it("no hub, o documento vai junto com a volta pelo hub", async () => {
     h.post.mockResolvedValue({ data: { url: "https://pagamento.example.com/i/abc" } });
     render(<AcoesDaAssinatura {...asaasSemCliente({ estado: "em_atraso", noHub: true })} />);
-    await userEvent.setup().click(screen.getByRole("button", { name: "Assinar" }));
+    await userEvent.setup().click(screen.getByRole("button", { name: textoEmIndonesio("Berlangganan") }));
     await waitFor(() => expect(h.post).toHaveBeenCalledWith("/api/v1/cobranca/assinatura/checkout", { volta: "hub", documento: CNPJ }));
   });
 
   it("quem já é cliente no Asaas (reassinar) e quem paga pela Stripe não veem o campo", () => {
     const { unmount } = render(<AcoesDaAssinatura {...acoes({ estado: "cancelada", temProvedor: true, assinaturasVivas: 0, provedor: "asaas" })} />);
-    expect(screen.queryByLabelText("CPF ou CNPJ de quem paga")).toBeNull();
+    expect(screen.queryByLabelText(textoEmIndonesio("CPF atau CNPJ pembayar"))).toBeNull();
     unmount();
     render(<AcoesDaAssinatura {...acoes({ estado: "trial", temProvedor: false, assinaturasVivas: 0 })} />);
-    expect(screen.queryByLabelText("CPF ou CNPJ de quem paga")).toBeNull();
+    expect(screen.queryByLabelText(textoEmIndonesio("CPF atau CNPJ pembayar"))).toBeNull();
   });
 
   it("⭐ o Asaas não tem portal: em atraso, 'Pagar agora' e nada de 'Gerenciar pagamento' (o link da cobrança já é o pagamento)", () => {
     render(<AcoesDaAssinatura {...acoes({ estado: "em_atraso", provedor: "asaas", linkDePagamento: "https://pagamento.example.com/i/x" })} />);
-    expect(screen.getByRole("link", { name: "Pagar agora" })).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Gerenciar pagamento" })).toBeNull();
+    expect(screen.getByRole("link", { name: textoEmIndonesio("Bayar sekarang") })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: textoEmIndonesio("Kelola pembayaran") })).toBeNull();
   });
 
   it("⭐ em dia no Asaas, o link da cobrança seguinte (gerada 40 dias antes) é 'Adiantar a próxima mensalidade', nunca 'Pagar agora'", () => {
     render(<AcoesDaAssinatura {...acoes({ estado: "ativa", provedor: "asaas", linkDePagamento: "https://pagamento.example.com/i/x" })} />);
-    expect(screen.getByRole("link", { name: "Adiantar a próxima mensalidade" })).toBeTruthy();
-    expect(screen.queryByRole("link", { name: "Pagar agora" })).toBeNull();
+    expect(screen.getByRole("link", { name: textoEmIndonesio("Bayar bulan depan lebih awal") })).toBeTruthy();
+    expect(screen.queryByRole("link", { name: textoEmIndonesio("Bayar sekarang") })).toBeNull();
   });
 
   it("⭐ teste grátis no Asaas com a assinatura criada: 'Já paguei' relê (quem pagou o Pix não espera o cron); na Stripe, não", () => {
     const { unmount } = render(<AcoesDaAssinatura {...acoes({ estado: "trial", provedor: "asaas", temProvedor: true, assinaturasVivas: 1 })} />);
-    expect(screen.getByRole("button", { name: "Já paguei" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: textoEmIndonesio("Saya sudah membayar") })).toBeTruthy();
     unmount();
     render(<AcoesDaAssinatura {...acoes({ estado: "trial", provedor: "stripe", temProvedor: true, assinaturasVivas: 1 })} />);
-    expect(screen.queryByRole("button", { name: "Já paguei" })).toBeNull();
+    expect(screen.queryByRole("button", { name: textoEmIndonesio("Saya sudah membayar") })).toBeNull();
   });
 
   it("⭐ trocar de plano com o período em uso ainda pendente: a frase diz o que fazer (pagar), não 'aguarde'", async () => {
     const u = userEvent.setup();
     h.post.mockRejectedValue(new ApiError(409, "pagamento_do_periodo_pendente", undefined, "r", "x"));
     render(<AcoesDaAssinatura {...acoes({ provedor: "asaas" })} />);
-    await u.click(screen.getByRole("button", { name: "Trocar de plano" }));
-    await u.selectOptions(screen.getByLabelText("Novo plano"), "plano-b");
-    await u.click(screen.getByRole("button", { name: "Confirmar troca" }));
+    await u.click(screen.getByRole("button", { name: textoEmIndonesio("Ganti paket") }));
+    await u.selectOptions(screen.getByLabelText(textoEmIndonesio("Rencana baru")), "plano-b");
+    await u.click(screen.getByRole("button", { name: textoEmIndonesio("Konfirmasikan perubahan") }));
     expect((await screen.findByRole("status")).textContent).toBe(
-      'A mensalidade de agora ainda não foi paga. Pague em "Pagar agora" e troque de plano depois que o pagamento for confirmado (Pix: minutos; boleto: até 1 dia útil).',
+      textoEmIndonesio("Tagihan bulanan saat ini belum dibayar. Bayar lewat “Bayar sekarang”, lalu ganti paket setelah pembayaran terkonfirmasi (Pix: beberapa menit; boleto: maksimal 1 hari kerja)."),
     );
   });
 
   it("⭐ o Asaas recusou um documento de dígitos certos: a tela diz que foi o documento", async () => {
     h.post.mockRejectedValue(new ApiError(422, "documento_recusado", undefined, "r", "x"));
     render(<AcoesDaAssinatura {...asaasSemCliente()} />);
-    await userEvent.setup().click(screen.getByRole("button", { name: "Assinar" }));
+    await userEvent.setup().click(screen.getByRole("button", { name: textoEmIndonesio("Berlangganan") }));
     expect((await screen.findByRole("status")).textContent).toBe(
-      "O provedor de pagamento não aceitou este CPF ou CNPJ. Confira o número ou informe outro documento.",
+      textoEmIndonesio("Provider pembayaran menolak CPF atau CNPJ ini. Periksa nomornya atau gunakan dokumen lain."),
     );
   });
 });

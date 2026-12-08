@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
@@ -110,8 +111,8 @@ describe("DocumentCard", () => {
   it("XLSX sem nome nem path mostra o fallback legível antes do worker", () => {
     render(<DocumentCard messageId="mime-only" mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
       sizeBytes={2048} storagePath={null} isOutbound={false} />);
-    expect(screen.getByText("Documento XLSX")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /^Documento XLSX \(2,0 KB\)$/ })).toHaveAttribute("href", "/api/v1/messages/mime-only/media");
+    expect(screen.getByText(textoEmIndonesio("Documento XLSX"))).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /^Dokumen XLSX \(2,0 KB\)$/ })).toHaveAttribute("href", "/api/v1/messages/mime-only/media");
   });
 
   const NOME_LONGO = "Relatorio_Vendas_Outubro_Consolidado_Por_Regiao_Versao_Final.xlsx";
@@ -127,12 +128,12 @@ describe("DocumentCard", () => {
         fileName="Relatorio_Vendas_Outubro.xlsx"
       />,
     );
-    expect(screen.getByText("Relatorio_Vendas_Outubro.xlsx")).toBeInTheDocument();
-    expect(screen.queryByText("XLSX")).toBeNull();
+    expect(screen.getByText(textoEmIndonesio("Relatorio_Vendas_Outubro.xlsx"))).toBeInTheDocument();
+    expect(screen.queryByText(textoEmIndonesio("XLSX"))).toBeNull();
     // O nome inteiro segue acessível no link, mesmo com o texto truncado.
     expect(
       screen.getByRole("link", {
-        name: /baixar Relatorio_Vendas_Outubro\.xlsx \(12,0 MB\)/i,
+        name: /Unduh Relatorio_Vendas_Outubro\.xlsx \(12,0 MB\)/i,
       }),
     ).toBeInTheDocument();
   });
@@ -147,8 +148,8 @@ describe("DocumentCard", () => {
         isOutbound={false}
       />,
     );
-    expect(screen.getByText("Documento PDF")).toBeInTheDocument();
-    expect(screen.queryByText("PDF")).toBeNull();
+    expect(screen.getByText(textoEmIndonesio("Documento PDF"))).toBeInTheDocument();
+    expect(screen.queryByText(textoEmIndonesio("PDF"))).toBeNull();
 
     rerender(
       <DocumentCard
@@ -160,7 +161,7 @@ describe("DocumentCard", () => {
         fileName={null}
       />,
     );
-    expect(screen.getByText("Documento XLSX")).toBeInTheDocument();
+    expect(screen.getByText(textoEmIndonesio("Documento XLSX"))).toBeInTheDocument();
 
     rerender(
       <DocumentCard
@@ -172,7 +173,7 @@ describe("DocumentCard", () => {
         fileName={"   "}
       />,
     );
-    expect(screen.getByText("Documento XLS")).toBeInTheDocument();
+    expect(screen.getByText(textoEmIndonesio("Documento XLS"))).toBeInTheDocument();
   });
 
   it("sem extensão nenhuma, o fallback é `Documento` e não uma extensão inventada", () => {
@@ -185,7 +186,7 @@ describe("DocumentCard", () => {
         isOutbound={false}
       />,
     );
-    expect(screen.getByText("Documento")).toBeInTheDocument();
+    expect(screen.getByText(textoEmIndonesio("Dokumen"))).toBeInTheDocument();
   });
 
   it("nome longo fica truncado com o nome inteiro em title", () => {
@@ -229,7 +230,7 @@ describe("DocumentCard — download com nome original", () => {
       />,
     );
     expect(mediaDownloadSrc("m9")).toBe("/api/v1/messages/m9/media?baixar=1");
-    const baixar = screen.getByRole("link", { name: /baixar Orcamento Assinado\.pdf/i });
+    const baixar = screen.getByRole("link", { name: /Unduh Orcamento Assinado\.pdf/i });
     expect(baixar).toHaveAttribute("href", "/api/v1/messages/m9/media?baixar=1");
   });
 

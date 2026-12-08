@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * O ENCAIXE PELA TELA — a porta que a regra do servidor não tinha.
  *
@@ -98,7 +99,7 @@ describe("a opção existe só onde a prop a liga", () => {
     fireEvent.click(screen.getByTestId("dia-2026-09-16"));
 
     expect(screen.getByTestId("horario-10:00")).toBeInTheDocument();
-    expect(screen.getByTestId("abrir-encaixe")).toHaveTextContent("Outro horário");
+    expect(screen.getByTestId("abrir-encaixe")).toHaveTextContent(textoEmIndonesio("Waktu lain"));
     expect(screen.queryByTestId("hora-do-encaixe")).toBeNull();
     const antes = screen.getByTestId("encaixe").compareDocumentPosition(screen.getByTestId("lista-de-horarios"));
     expect(antes & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();
@@ -122,8 +123,8 @@ describe("a opção existe só onde a prop a liga", () => {
     // copiado: este teste mede a POSIÇÃO do campo de encaixe, e quem cobra o
     // texto é `agenda-do-atendente-diz-por-que.test.tsx`. O literal aqui seria
     // só um segundo lugar para envelhecer (achado da triagem do #1107, item 4).
-    expect(screen.getByTestId("encaixe")).toHaveTextContent(mensagemDoDiaSemJanela(true));
-    expect(screen.queryByText("Nenhum horário publicado neste dia.")).toBeNull();
+    expect(screen.getByTestId("encaixe")).toHaveTextContent(textoEmIndonesio(mensagemDoDiaSemJanela(true)));
+    expect(screen.queryByText(textoEmIndonesio("Tidak ada slot waktu yang dipublikasikan pada hari ini."))).toBeNull();
     // Sem horários, o campo vem ANTES da lista vazia — que estica e o jogaria
     // para o pé da coluna, embaixo de um vão em branco.
     const depois = screen.getByTestId("encaixe").compareDocumentPosition(screen.getByTestId("lista-de-horarios"));
@@ -194,11 +195,11 @@ describe("a recusa do servidor fica no painel", () => {
 
     expect(await screen.findByTestId("recusa-da-marcacao")).toHaveTextContent(OCUPADO);
     expect(painel()).toHaveAttribute("data-tempo", "confirmando");
-    expect(screen.queryByText("Marcado.")).toBeNull();
+    expect(screen.queryByText(textoEmIndonesio("Dipesan."))).toBeNull();
     expect(screen.getByTestId("hora-do-encaixe")).toHaveValue("10:30");
 
     // Voltar para corrigir não apaga o que ela digitou.
-    fireEvent.click(screen.getByRole("button", { name: "Voltar" }));
+    fireEvent.click(screen.getByRole("button", { name: textoEmIndonesio("Kembali") }));
     expect(screen.getByTestId("hora-do-encaixe")).toHaveValue("10:30");
   });
 
@@ -212,8 +213,8 @@ describe("a recusa do servidor fica no painel", () => {
     fireEvent.click(screen.getByTestId("confirmar-marcacao"));
 
     const recusa = await screen.findByTestId("recusa-da-marcacao");
-    expect(recusa).toHaveTextContent("Não foi marcado. Tente de novo.");
-    expect(recusa).not.toHaveTextContent("HTTP 500");
+    expect(recusa).toHaveTextContent(textoEmIndonesio("Belum berhasil dijadwalkan. Coba lagi."));
+    expect(recusa).not.toHaveTextContent(textoEmIndonesio("HTTP 500"));
   });
 
   it("escolher outro horário tira a recusa do anterior da tela", async () => {

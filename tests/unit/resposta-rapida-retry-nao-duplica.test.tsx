@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * Resposta rápida com imagem (#2526): o retry depois de uma falha parcial e a
  * remoção de imagem na prévia.
@@ -63,11 +64,11 @@ async function escolherTemplate() {
   fireEvent.change(screen.getByRole("textbox"), { target: { value: "/cat" } });
   // O título aparece duas vezes desde a barra de recursos (#2833): no menu do `/`
   // e no botão da barra. Este teste é sobre o `/`, então procura só no menu.
-  fireEvent.click(await within(await screen.findByRole("listbox")).findByText("Catalogo"));
+  fireEvent.click(await within(await screen.findByRole("listbox")).findByText(textoEmIndonesio("Catalogo")));
   await screen.findByRole("dialog");
 }
 
-const enviar = () => fireEvent.click(screen.getByRole("button", { name: /^enviar$/i }));
+const enviar = () => fireEvent.click(screen.getByRole("button", { name: new RegExp("^Kirim$", "i") }));
 const corpos = () => sendMock.mock.calls.map(([v]) => (v as { body?: string }).body);
 const arquivos = () => uploadMock.mock.calls.map(([v]) => v.file.name);
 
@@ -104,8 +105,8 @@ describe("resposta rápida com imagem — retry e remoção na prévia (#2526)",
   it("(2) remover a 1ª imagem na prévia: só a 2ª sai, levando a legenda", async () => {
     await escolherTemplate();
 
-    fireEvent.click(screen.getAllByRole("button", { name: /remover imagem/i })[0]!);
-    expect(screen.getAllByRole("button", { name: /remover imagem/i })).toHaveLength(1);
+    fireEvent.click(screen.getAllByRole("button", { name: new RegExp("Hapus gambar", "i") })[0]!);
+    expect(screen.getAllByRole("button", { name: new RegExp("Hapus gambar", "i") })).toHaveLength(1);
     enviar();
 
     await waitFor(() => expect(sendMock).toHaveBeenCalledTimes(1));
@@ -116,8 +117,8 @@ describe("resposta rápida com imagem — retry e remoção na prévia (#2526)",
   it("(3) remover todas: a prévia fecha e o texto volta para o campo, sem envio", async () => {
     await escolherTemplate();
 
-    fireEvent.click(screen.getAllByRole("button", { name: /remover imagem/i })[0]!);
-    fireEvent.click(screen.getByRole("button", { name: /remover imagem/i }));
+    fireEvent.click(screen.getAllByRole("button", { name: new RegExp("Hapus gambar", "i") })[0]!);
+    fireEvent.click(screen.getByRole("button", { name: new RegExp("Hapus gambar", "i") }));
 
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     expect((screen.getByRole("textbox") as HTMLTextAreaElement).value).toBe("Veja o modelo");

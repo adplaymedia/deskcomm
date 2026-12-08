@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * NOVO LEAD NUMA ETAPA QUE EXIGE UM CAMPO DE ARQUIVO (#3433).
  *
@@ -99,7 +100,7 @@ function abrir(fields: unknown[]) {
 }
 
 async function preencherTitulo(user: ReturnType<typeof userEvent.setup>) {
-  await user.type(screen.getByLabelText("Título"), "Contrato do João");
+  await user.type(screen.getByLabelText(textoEmIndonesio("Judul")), "Contrato do João");
 }
 
 beforeEach(() => {
@@ -116,10 +117,10 @@ describe("Novo Lead numa etapa que exige campo de ARQUIVO (#3433)", () => {
 
     // A frase honesta continua na tela: o anexo é do negócio, que ainda não
     // existe. Ela não é o problema — o problema era ela não ter saída.
-    expect(await screen.findByText("Os anexos ficam no negócio.")).toBeTruthy();
+    expect(await screen.findByText(textoEmIndonesio("Lampiran tersimpan di peluang."))).toBeTruthy();
 
     await preencherTitulo(user);
-    await user.click(screen.getByRole("button", { name: "Criar lead" }));
+    await user.click(screen.getByRole("button", { name: textoEmIndonesio("Buat lead") }));
 
     await waitFor(() => expect(criarLead).toHaveBeenCalledTimes(1));
     expect(criarLead.mock.calls[0]?.[0]).toMatchObject({ title: "Contrato do João" });
@@ -140,10 +141,10 @@ describe("Novo Lead numa etapa que exige campo de ARQUIVO (#3433)", () => {
     abrir([campoArquivo(), campoTexto()]);
 
     await preencherTitulo(user);
-    await user.click(screen.getByRole("button", { name: "Criar lead" }));
+    await user.click(screen.getByRole("button", { name: textoEmIndonesio("Buat lead") }));
 
     expect(criarLead).not.toHaveBeenCalled();
-    expect(screen.getByRole("alert").textContent).toContain("Tipo de cliente");
+    expect(screen.getByRole("alert").textContent).toContain(textoEmIndonesio("Tipo de cliente"));
     // O de arquivo não entra na frase: ele não é preenchível aqui.
     expect(screen.getByRole("alert").textContent).not.toContain("Comprovante");
   });

@@ -72,7 +72,7 @@ describe("entregarAviso", () => {
       string,
       { action?: { label: string; onClick: () => void } },
     ];
-    expect(opcoes.action?.label).toBe("Abrir conversa");
+    expect(opcoes.action?.label).toBe("Buka percakapan");
     opcoes.action!.onClick();
     expect(assign).toHaveBeenCalledWith("/app/inbox?id=conv-1");
   });
@@ -100,7 +100,7 @@ describe("entregarAviso", () => {
     });
     await vi.waitFor(() => expect(emitNotification).toHaveBeenCalledTimes(1));
     expect(vi.mocked(toast).mock.calls.at(-1)![0]).toBe("Maria Souza");
-    expect(vi.mocked(emitNotification).mock.calls.at(-1)![0]).toMatchObject({ title: "Novo aviso", body: "", icon: undefined });
+    expect(vi.mocked(emitNotification).mock.calls.at(-1)![0]).toMatchObject({ title: "Peringatan baru", body: "", icon: undefined });
   });
 
   it("modo 'nome': a bandeja mostra o título e o corpo sem prévia, nunca o corpo", async () => {
@@ -112,7 +112,7 @@ describe("entregarAviso", () => {
       conteudo: "nome",
     });
     await vi.waitFor(() => expect(emitNotification).toHaveBeenCalledTimes(1));
-    expect(vi.mocked(emitNotification).mock.calls.at(-1)![0]).toMatchObject({ title: "Você foi mencionado", body: "" });
+    expect(vi.mocked(emitNotification).mock.calls.at(-1)![0]).toMatchObject({ title: "kamu disebut", body: "" });
   });
 
   it("sem opção declarada, pergunta ao servidor e aplica a resposta", async () => {
@@ -127,7 +127,7 @@ describe("entregarAviso", () => {
     });
     await vi.waitFor(() => expect(emitNotification).toHaveBeenCalledTimes(1));
     expect(fetchFalso).toHaveBeenCalledWith("/api/v1/notifications/push", expect.anything());
-    expect(vi.mocked(emitNotification).mock.calls.at(-1)![0]).toMatchObject({ title: "Lead atribuído a você", body: "Carlos" });
+    expect(vi.mocked(emitNotification).mock.calls.at(-1)![0]).toMatchObject({ title: "Lead ditugaskan kepada kamu", body: "Carlos" });
   });
 
   it.each([
@@ -138,6 +138,6 @@ describe("entregarAviso", () => {
     vi.stubGlobal("fetch", vi.fn(resposta));
     entregarAviso({ category: "call_inbound", kind: "call_inbound", title: "Ligação recebida", body: "Ana · 11 99999-0000" });
     await vi.waitFor(() => expect(emitNotification).toHaveBeenCalledTimes(1));
-    expect(vi.mocked(emitNotification).mock.calls.at(-1)![0]).toMatchObject({ title: "Novo aviso", body: "" });
+    expect(vi.mocked(emitNotification).mock.calls.at(-1)![0]).toMatchObject({ title: "Peringatan baru", body: "" });
   });
 });

@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * G2-02 — seletor de papel por membro na página de team.
  *
@@ -92,10 +93,10 @@ describe("TeamMembersClient — seletor de papel (G2-02)", () => {
     rows[1]!.interface_settings = { preset: "completa", destinos: ["/app/tasks"] };
     vi.mocked(apiClient.get).mockResolvedValue({ data: rows });
     renderClient({ canManage: false });
-    expect(await screen.findByText("agente@example.com")).toBeInTheDocument();
+    expect(await screen.findByText(textoEmIndonesio("agente@example.com"))).toBeInTheDocument();
     expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
-    expect(screen.getByText("Atendente")).toBeInTheDocument();
-    expect(screen.getByText("Personalizada")).toBeInTheDocument();
+    expect(screen.getByText(textoEmIndonesio("Petugas"))).toBeInTheDocument();
+    expect(screen.getByText(textoEmIndonesio("Kustom"))).toBeInTheDocument();
   });
 
   it("admin seleciona novo papel → PATCH /api/v1/team/[user_id] com estado otimista", async () => {
@@ -107,19 +108,19 @@ describe("TeamMembersClient — seletor de papel (G2-02)", () => {
     const user = userEvent.setup();
     renderClient();
 
-    const trigger = await screen.findByRole("combobox", { name: /Papel de Agente/i });
-    expect(trigger).toHaveTextContent("Atendente");
+    const trigger = await screen.findByRole("combobox", { name: /Peran Agente/i });
+    expect(trigger).toHaveTextContent(textoEmIndonesio("Petugas"));
     await user.click(trigger);
-    await user.click(await screen.findByRole("option", { name: "Gerente" }));
+    await user.click(await screen.findByRole("option", { name: textoEmIndonesio("Manajer") }));
 
     // Otimista: UI já mostra o novo papel ANTES da resposta do PATCH.
-    await waitFor(() => expect(trigger).toHaveTextContent("Gerente"));
+    await waitFor(() => expect(trigger).toHaveTextContent(textoEmIndonesio("Manajer")));
     expect(apiClient.patch).toHaveBeenCalledWith(`/api/v1/team/${AGENT_ID}`, {
       role: "manager",
     });
 
     resolvePatch({ data: { user_id: AGENT_ID, role: "manager" } });
-    await waitFor(() => expect(toast.success).toHaveBeenCalledWith("Papel atualizado."));
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith("Peran diperbarui."));
   });
 
   it("erro no PATCH → rollback do papel e toast de erro", async () => {
@@ -136,12 +137,12 @@ describe("TeamMembersClient — seletor de papel (G2-02)", () => {
     const user = userEvent.setup();
     renderClient();
 
-    const trigger = await screen.findByRole("combobox", { name: /Papel de Agente/i });
+    const trigger = await screen.findByRole("combobox", { name: /Peran Agente/i });
     await user.click(trigger);
-    await user.click(await screen.findByRole("option", { name: "Somente leitura" }));
+    await user.click(await screen.findByRole("option", { name: textoEmIndonesio("Hanya baca") }));
 
     // Rollback: volta ao papel original após o erro.
-    await waitFor(() => expect(trigger).toHaveTextContent("Atendente"));
+    await waitFor(() => expect(trigger).toHaveTextContent(textoEmIndonesio("Petugas")));
     await waitFor(() => expect(toast.error).toHaveBeenCalled());
     expect(toast.success).not.toHaveBeenCalled();
   });
@@ -158,10 +159,10 @@ describe("TeamMembersClient — cartão no celular", () => {
       data: members().map((m) => ({ ...m, last_sign_in_at: "2026-10-20T12:00:00Z" })),
     });
     const { container } = renderClient();
-    await screen.findByText("agente@example.com");
+    await screen.findByText(textoEmIndonesio("agente@example.com"));
 
     expect(container.querySelector("thead")).toHaveClass("max-md:hidden");
-    const comRotulo = container.querySelectorAll('td[data-rotulo="Última atividade"]');
+    const comRotulo = container.querySelectorAll('td[data-rotulo="Aktivitas terakhir"]');
     expect(comRotulo).toHaveLength(2);
     expect(comRotulo[0]).toHaveClass("max-md:before:content-[attr(data-rotulo)]");
   });

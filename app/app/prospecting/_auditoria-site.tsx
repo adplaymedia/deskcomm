@@ -114,7 +114,7 @@ export function AuditoriaDoCandidato({
     <div className="space-y-1">
       <div className="flex flex-wrap items-center gap-2">
         <Badge variant="outline">
-          Score {score.valor}
+          {t("Score")} {score.valor}
         </Badge>
         {mostraMotivo && (
           <span className="text-xs text-muted-foreground" title={score.motivo}>

@@ -1,3 +1,5 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
+import { nomeEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * OS MOTIVOS DE PERDA QUE O FUNIL OFERECE — a janela tem de mostrar os DELES.
  *
@@ -107,7 +109,7 @@ const valuesDosMotivos = () =>
 const radio = (valor: string) =>
   document.querySelector<HTMLInputElement>(`input[name="lost-reason"][value="${valor}"]`)!;
 
-const confirmar = () => screen.getByRole("button", { name: "Confirmar" }) as HTMLButtonElement;
+const confirmar = () => screen.getByRole("button", { name: textoEmIndonesio("Konfirmasi") }) as HTMLButtonElement;
 
 describe("motivos de perda configurados no funil", () => {
   it("oferece os CADASTRADOS no funil e some com o padrão do produto", () => {
@@ -115,7 +117,7 @@ describe("motivos de perda configurados no funil", () => {
 
     expect(valuesDosMotivos()).toEqual(["Sem orçamento", "Fora do perfil", "other"]);
     // O padrão do produto não pode sobrar: motivo que o funil não tem é 22023 na cara do operador.
-    expect(screen.queryByText("Falha no pagamento")).toBeNull();
+    expect(screen.queryByText(textoEmIndonesio("Kegagalan pembayaran"))).toBeNull();
   });
 
   it("grava o motivo do funil escolhido, com o texto dele", async () => {
@@ -151,7 +153,7 @@ describe("motivos de perda configurados no funil", () => {
 
     fireEvent.click(radio("other"));
     // O rótulo é "opcional" nos dois casos: deixar em branco é uma saída válida.
-    const detalhe = screen.getByLabelText(/Detalhe \(opcional\)/);
+    const detalhe = screen.getByLabelText(nomeEmIndonesio(/Detalhe \(opcional\)/));
     fireEvent.change(detalhe, { target: { value: "Sem orçamento" } });
     expect(confirmar().disabled).toBe(false); // valor que o funil aceita
 
@@ -162,7 +164,7 @@ describe("motivos de perda configurados no funil", () => {
     // recusa pela API. Duas frases quase idênticas para o mesmo "não" fariam o
     // operador achar que tropeçou em dois problemas diferentes.
     expect(screen.getByRole("alert").textContent).toBe(
-      "Esse motivo de perda não está na lista deste funil — escolha um dos motivos configurados.",
+      textoEmIndonesio("Alasan kalah itu tidak ada di daftar pipeline ini — pilih salah satu alasan yang dikonfigurasi."),
     );
   });
 
@@ -171,13 +173,13 @@ describe("motivos de perda configurados no funil", () => {
     // motivo já cadastrado, e sem esta frase não diz onde se cadastra um novo.
     abrir(comFunil({ lost_reasons: ["Sem orçamento"] }));
     fireEvent.click(radio("other"));
-    expect(screen.getByText(ONDE_CADASTRAR, { exact: false })).toBeTruthy();
+    expect(screen.getByText(textoEmIndonesio(ONDE_CADASTRAR), { exact: false })).toBeTruthy();
   });
 
   it("sem funil configurado a frase NÃO aparece antes de digitar — nada a corrigir ainda", () => {
     abrir(comFunil({}));
     fireEvent.click(radio("other"));
-    expect(screen.queryByText(ONDE_CADASTRAR, { exact: false })).toBeNull();
+    expect(screen.queryByText(textoEmIndonesio(ONDE_CADASTRAR), { exact: false })).toBeNull();
   });
 
   it("BUG REPRODUZIDO (crm.fabrasoftware.com.br): sem funil configurado, texto livre em 'Outro' é recusado ANTES do clique, não 500 depois", () => {
@@ -189,15 +191,15 @@ describe("motivos de perda configurados no funil", () => {
     abrir(comFunil({}));
 
     fireEvent.click(radio("other"));
-    const detalhe = screen.getByLabelText(/Detalhe \(opcional\)/);
+    const detalhe = screen.getByLabelText(nomeEmIndonesio(/Detalhe \(opcional\)/));
     fireEvent.change(detalhe, { target: { value: "Lead optou em outra solução" } });
 
     expect(confirmar().disabled).toBe(true);
     expect(apiPost).not.toHaveBeenCalled();
     expect(screen.getByRole("alert").textContent).toBe(
-      "Esse motivo de perda não está na lista deste funil — escolha um dos motivos configurados.",
+      textoEmIndonesio("Alasan kalah itu tidak ada di daftar pipeline ini — pilih salah satu alasan yang dikonfigurasi."),
     );
-    expect(screen.getByText(ONDE_CADASTRAR, { exact: false })).toBeTruthy();
+    expect(screen.getByText(textoEmIndonesio(ONDE_CADASTRAR), { exact: false })).toBeTruthy();
   });
 
   it("sem funil configurado, o padrão do produto e o 'other' vazio continuam valendo", async () => {
@@ -232,7 +234,7 @@ describe("motivos de perda configurados no funil", () => {
     abrir(comFunil({}));
     expect(valuesDosMotivos()).not.toContain(MOTIVO_DA_TRANSFERENCIA);
     // O rótulo que o dava por legítimo na tela também não pode aparecer.
-    expect(screen.queryByText("Levado para outro funil")).toBeNull();
+    expect(screen.queryByText(textoEmIndonesio("Dibawa ke pipeline lain"))).toBeNull();
 
     cleanup();
     // Cadastrado NO FUNIL também não volta: a exclusão da métrica no banco é

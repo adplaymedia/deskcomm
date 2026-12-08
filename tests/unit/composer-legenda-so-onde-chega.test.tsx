@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * O COMPOSITOR MANDA A LEGENDA SÓ COM O ANEXO QUE A LEVA (#3151).
  *
@@ -142,11 +143,11 @@ describe("Composer: a legenda vai só com o anexo que a leva (#3151)", () => {
     fireEvent.click(screen.getByRole("button", { name: /áudio com recado/i }));
 
     const fila = await screen.findByRole("dialog");
-    expect(within(fila).queryByLabelText("Legenda")).toBeNull();
-    expect(screen.getByLabelText(/mensagem/i)).toHaveValue("Ouve o áudio, Ana");
+    expect(within(fila).queryByLabelText(textoEmIndonesio("Keterangan"))).toBeNull();
+    expect(screen.getByLabelText(new RegExp("pesan", "i"))).toHaveValue("Ouve o áudio, Ana");
 
     await act(async () => {
-      fireEvent.click(within(fila).getByRole("button", { name: "Enviar" }));
+      fireEvent.click(within(fila).getByRole("button", { name: textoEmIndonesio("Kirim") }));
     });
 
     expect(enviados()).toEqual([{ type: "audio", body: undefined }]);
@@ -158,10 +159,10 @@ describe("Composer: a legenda vai só com o anexo que a leva (#3151)", () => {
     fireEvent.click(screen.getByRole("button", { name: /áudio e tabela/i }));
 
     const fila = await screen.findByRole("dialog");
-    expect(within(fila).getByLabelText("Legenda")).toHaveValue("Segue a tabela");
+    expect(within(fila).getByLabelText(textoEmIndonesio("Keterangan"))).toHaveValue("Segue a tabela");
 
     await act(async () => {
-      fireEvent.click(within(fila).getByRole("button", { name: "Enviar" }));
+      fireEvent.click(within(fila).getByRole("button", { name: textoEmIndonesio("Kirim") }));
     });
 
     expect(enviados()).toEqual([
@@ -176,22 +177,22 @@ describe("Composer: a legenda vai só com o anexo que a leva (#3151)", () => {
     fireEvent.click(screen.getByRole("button", { name: /tabela e áudio/i }));
 
     const fila = await screen.findByRole("dialog");
-    expect(within(fila).getByLabelText("Legenda")).toHaveValue("Olha a tabela");
-    expect(screen.getByLabelText(/mensagem/i)).toHaveValue("");
+    expect(within(fila).getByLabelText(textoEmIndonesio("Keterangan"))).toHaveValue("Olha a tabela");
+    expect(screen.getByLabelText(new RegExp("pesan", "i"))).toHaveValue("");
 
     // O primeiro "remover" é o da capa, que aqui é a imagem.
-    const [removerCapa] = within(fila).getAllByRole("button", { name: "Remover imagem" });
+    const [removerCapa] = within(fila).getAllByRole("button", { name: textoEmIndonesio("Hapus gambar") });
     if (!removerCapa) throw new Error("o diálogo não mostrou o botão de remover a capa");
     fireEvent.click(removerCapa);
     await act(async () => {
       await new Promise((pronto) => requestAnimationFrame(() => pronto(null)));
     });
 
-    const campo = screen.getByLabelText(/mensagem/i);
+    const campo = screen.getByLabelText(new RegExp("pesan", "i"));
     expect(campo).toHaveValue("Olha a tabela");
     expect(campo).not.toHaveFocus();
     const restante = screen.getByRole("dialog");
-    expect(within(restante).queryByLabelText("Legenda")).toBeNull();
+    expect(within(restante).queryByLabelText(textoEmIndonesio("Keterangan"))).toBeNull();
     expect(sendMock).not.toHaveBeenCalled();
   });
 });

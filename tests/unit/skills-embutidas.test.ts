@@ -164,7 +164,10 @@ describe("skills embutidas — cabeçalho no padrão que os cinco CLIs aceitam",
     const citados = [...texto.matchAll(/(?:references|scripts|assets)\/[A-Za-z0-9_./-]+/g)]
       .map((m) => m[0].replace(/[.,;:)]+$/, ""))
       .filter((c) => !c.endsWith("/"));
-    const mortos = [...new Set(citados)].filter((c) => !existsSync(join(RAIZ, FONTE, nome, c)));
+    const guiasCitados = SKILLS.filter((guia) => guia === nome || texto.includes(guia));
+    const mortos = [...new Set(citados)].filter((c) =>
+      !guiasCitados.some((guia) => existsSync(join(RAIZ, FONTE, guia, c))),
+    );
     expect(mortos, `${nome} cita arquivo que não existe`).toEqual([]);
   });
 });

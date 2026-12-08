@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
@@ -85,7 +86,7 @@ vi.mock("@/components/inbox/ParticipantesDaConversa", () => ({
   ParticipantesDaConversa: () => null,
 }));
 vi.mock("@/components/inbox/SnoozeButton", () => ({
-  SnoozeButton: () => <button type="button">Lembrar</button>,
+  SnoozeButton: () => <button type="button">{textoEmIndonesio("Lembrar")}</button>,
 }));
 
 /**
@@ -117,7 +118,7 @@ const INVENTARIO = [
  * um, de propósito: a lista é curta e qualquer botão NOVO que este arquivo
  * desenhe cai fora dela e é cobrado.
  */
-const GUIAS_DE_OUTROS_COMPONENTES = ["Lembrar"];
+const GUIAS_DE_OUTROS_COMPONENTES = [textoEmIndonesio("Lembrar")];
 
 const CONTATO = {
   id: "contato-1",
@@ -264,7 +265,7 @@ function montar(cenario: Cenario) {
 
 /** A barra de ações — ancorada por rótulo, nunca por índice fixo (contrato da catraca). */
 function barraDeAcoes(ancora: string): HTMLElement {
-  const botao = screen.getByText(ancora).closest("button");
+  const botao = screen.getByText(textoEmIndonesio(ancora)).closest("button");
   expect(botao, `a âncora "${ancora}" não renderizou um botão`).toBeTruthy();
   const barra = (botao as HTMLElement).parentElement;
   expect(barra, "a barra de ações não renderizou").toBeTruthy();
@@ -274,9 +275,9 @@ function barraDeAcoes(ancora: string): HTMLElement {
 /** "Esta ação está alcançável nesta barra?" — por texto (botão) ou por nome acessível (ícone). */
 function naBarra(barra: HTMLElement, rotulo: string): boolean {
   return (
-    within(barra).queryAllByText(rotulo).length > 0 ||
-    within(barra).queryByRole("button", { name: rotulo }) !== null ||
-    within(barra).queryByRole("link", { name: rotulo }) !== null
+    within(barra).queryAllByText(textoEmIndonesio(rotulo)).length > 0 ||
+    within(barra).queryByRole("button", { name: textoEmIndonesio(rotulo) }) !== null ||
+    within(barra).queryByRole("link", { name: textoEmIndonesio(rotulo) }) !== null
   );
 }
 
@@ -343,8 +344,8 @@ describe("#3003 — guia curta: todo botão da barra diz o que faz", () => {
     montar(CENARIO_MAIS_COMPLETO);
     const barra = barraDeAcoes("Liberar");
     for (const rotulo of ["Assumir", "Liberar", "Devolver ao automático", "Transferir", "Fechar"]) {
-      const botao = within(barra).getByRole("button", { name: rotulo });
-      expect(botao.textContent?.trim()).toBe(rotulo);
+      const botao = within(barra).getByRole("button", { name: textoEmIndonesio(rotulo) });
+      expect(botao.textContent?.trim()).toBe(textoEmIndonesio(rotulo));
     }
   });
 });
@@ -380,7 +381,7 @@ describe("#3003 — a guia de Liberar não promete o automático quando ele não
   for (const caso of casos) {
     it(caso.nome, () => {
       montar({ nome: caso.nome, ancora: "Liberar", esperadas: [], ...caso.cenario });
-      expect(screen.getByRole("button", { name: "Liberar" }).getAttribute("title")).toBe(caso.guia);
+      expect(screen.getByRole("button", { name: textoEmIndonesio("Izinkan") }).getAttribute("title")).toBe(textoEmIndonesio(caso.guia));
     });
   }
 });

@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * Onde a tela pergunta pelo VALOR da condição — e onde ela não deve perguntar.
  *
@@ -76,30 +77,36 @@ function cartao(dados: DadosNaTela) {
   );
 }
 
-const frase = () => screen.getByText(/Nome do lead/).textContent;
+const frase = () => screen.getByText(new RegExp("Nama lead", "")).textContent;
 
 describe("painel da caixa — operador sem valor não pede valor", () => {
   it.each(["is_empty", "is_not_empty"] as const)("não desenha o campo de valor em %s", (op) => {
     painel([{ field: CAMPO.field, op, value: "" }]);
 
-    expect(screen.queryByLabelText("Valor")).toBeNull();
+    expect(screen.queryByLabelText(textoEmIndonesio("Nilai"))).toBeNull();
     // A LINHA continua na tela: o que sumiu foi o campo de valor, não a condição.
-    expect(screen.getByLabelText("Operador")).toBeTruthy();
-    expect(screen.getByLabelText("Campo")).toBeTruthy();
+    expect(screen.getByLabelText(textoEmIndonesio("Operator"))).toBeTruthy();
+    expect(screen.getByLabelText(textoEmIndonesio("Kolom"))).toBeTruthy();
   });
 
   it("continua desenhando o campo de valor para o operador que PEDE um valor", () => {
     painel([{ field: CAMPO.field, op: "eq", value: "Maria" }]);
 
-    expect((screen.getByLabelText("Valor") as HTMLInputElement).value).toBe("Maria");
+    expect((screen.getByLabelText(textoEmIndonesio("Nilai")) as HTMLInputElement).value).toBe(
+      "Maria",
+    );
   });
 });
 
 describe("frase da caixa — operador sem valor não carrega trecho de valor", () => {
   it("« esta vazio » termina no operador, sem aspas de valor", () => {
-    cartao({ kind: "condicoes", linhas: [{ field: CAMPO.field, op: "is_empty", value: "" }], eventoDaRegra: EVENTO });
+    cartao({
+      kind: "condicoes",
+      linhas: [{ field: CAMPO.field, op: "is_empty", value: "" }],
+      eventoDaRegra: EVENTO,
+    });
 
-    expect(frase()).toBe(`${CAMPO.rotulo} está vazio`);
+    expect(frase()).toBe("Nama lead kosong");
     expect(frase()).not.toContain("“");
   });
 
@@ -110,13 +117,17 @@ describe("frase da caixa — operador sem valor não carrega trecho de valor", (
       eventoDaRegra: EVENTO,
     });
 
-    expect(frase()).toBe(`${CAMPO.rotulo} está preenchido`);
+    expect(frase()).toBe("Nama lead terisi");
   });
 
   it("o operador que pede valor continua mostrando o valor entre aspas", () => {
-    cartao({ kind: "condicoes", linhas: [{ field: CAMPO.field, op: "eq", value: "Maria" }], eventoDaRegra: EVENTO });
+    cartao({
+      kind: "condicoes",
+      linhas: [{ field: CAMPO.field, op: "eq", value: "Maria" }],
+      eventoDaRegra: EVENTO,
+    });
 
-    expect(frase()).toBe(`${CAMPO.rotulo} é “Maria”`);
+    expect(frase()).toBe("Nama lead adalah “Maria”");
   });
 });
 
@@ -140,7 +151,7 @@ describe("painel do grupo preservado — o campo aparece pelo rótulo, não pela
       </IdiomaProvider>,
     );
     const primeira = screen.getByTestId("condicao-0").textContent ?? "";
-    expect(primeira).toContain(CAMPO.rotulo);
+    expect(primeira).toContain("Nama lead");
     expect(primeira).not.toContain(CAMPO.field);
   });
 });

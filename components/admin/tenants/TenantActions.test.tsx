@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * Excluir só existe para o tenant suspenso — e não para o suspenso por
  * COBRANÇA: excluí-lo deixaria a assinatura cobrando no provedor. O servidor
@@ -44,18 +45,22 @@ const EXPLICACAO = /não pode ser excluída enquanto houver cobrança pendente/;
 describe("TenantActions — excluir", () => {
   it("suspensão administrativa: o botão aparece", () => {
     render(<TenantActions organization={ORG} counts={COUNTS} />);
-    expect(screen.getByRole("button", { name: "Excluir tenant" })).toBeInTheDocument();
-    expect(screen.queryByText(EXPLICACAO)).toBeNull();
+    expect(
+      screen.getByRole("button", { name: textoEmIndonesio("Hapus tenant") }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(textoEmIndonesio(EXPLICACAO))).toBeNull();
   });
 
   it("suspensão sem tipo (nula) vale como administrativa", () => {
     render(<TenantActions organization={{ ...ORG, suspended_kind: null }} counts={COUNTS} />);
-    expect(screen.getByRole("button", { name: "Excluir tenant" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: textoEmIndonesio("Hapus tenant") }),
+    ).toBeInTheDocument();
   });
 
   it("suspensão por cobrança: sem botão, com a explicação", () => {
     render(<TenantActions organization={{ ...ORG, suspended_kind: "cobranca" }} counts={COUNTS} />);
-    expect(screen.queryByRole("button", { name: "Excluir tenant" })).toBeNull();
-    expect(screen.getByText(EXPLICACAO)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: textoEmIndonesio("Hapus tenant") })).toBeNull();
+    expect(screen.getByText(textoEmIndonesio(EXPLICACAO))).toBeInTheDocument();
   });
 });

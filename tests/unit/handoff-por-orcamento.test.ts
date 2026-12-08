@@ -274,11 +274,11 @@ describe("a escolta do orçamento", () => {
 
     const inbox = chamadas.find((c) => c.sql.includes("agent_inbox_items"));
     const corpo = String(inbox?.params?.[2] ?? "");
-    expect(corpo).toMatch(/NÃO foi avisado/u);
+    expect(corpo).toMatch(/TIDAK diberitahu/u);
     // ⚠️ O código TÉCNICO do gate saiu do corpo e o que entrou é a frase em
-    // português do vocabulário fechado. `outside_window` é texto para quem lê
+    // indonésio do vocabulário fechado. `outside_window` é texto para quem lê
     // log; quem lê a Central é quem vai atender o cliente.
-    expect(corpo).toContain("Estamos fora do horário em que este canal envia mensagens");
+    expect(corpo).toContain("Kami berada di luar jam ketika saluran ini mengirimkan pesan");
     expect(corpo, "código de gate na tela de quem opera").not.toContain("messaging_window_closed");
     // E o desfecho vira DADO na linha da passagem, não só frase.
     const passagem = chamadas.find((c) => c.sql.includes("insert into passagens_de_atendimento"));

@@ -1,3 +1,5 @@
+import { nomeEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * Issue #669 — "Proteção de envio" abria depois de mexer nos canais sem os
  * dados (cache velho) e, quando a conexão pedida já não estava na lista, o
@@ -173,11 +175,11 @@ describe("#669 — painel não morre mudo quando a conexão sumiu da lista", () 
     render(wrap(<AntiBanSheet item={null} canWrite onClose={vi.fn()} />));
 
     expect(screen.getByTestId("anti-ban-indisponivel")).toHaveTextContent(
-      /pode ter sido removida/,
+      nomeEmIndonesio(/pode ter sido removida/),
     );
-    expect(screen.getByRole("button", { name: "Tentar de novo" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: textoEmIndonesio("Coba lagi") })).toBeInTheDocument();
     // O "X" do painel também se chama "Fechar"; a saída do rodapé é a do teste.
-    expect(screen.getByTestId("anti-ban-fechar")).toHaveAccessibleName("Fechar");
+    expect(screen.getByTestId("anti-ban-fechar")).toHaveAccessibleName("Tutup");
     expect(screen.queryByTestId("anti-ban-form")).toBeNull();
   });
 
@@ -215,7 +217,7 @@ describe("#669 — painel não morre mudo quando a conexão sumiu da lista", () 
     render(wrap(<AntiBanSheet item={itemDePacing()} canWrite onClose={vi.fn()} />));
 
     expect(await screen.findByTestId("anti-ban-form")).toBeInTheDocument();
-    expect(screen.getByText(/Proteção de envio —/)).toBeInTheDocument();
+    expect(screen.getByText(new RegExp("Perlindungan pengiriman —", ""))).toBeInTheDocument();
     expect(screen.queryByTestId("anti-ban-indisponivel")).toBeNull();
   });
 
@@ -228,9 +230,9 @@ describe("#669 — painel não morre mudo quando a conexão sumiu da lista", () 
     // Antes de abrir, nada de painel fantasma (o Sheet só monta quando pedido).
     expect(screen.queryByTestId("anti-ban-indisponivel")).toBeNull();
 
-    fireEvent.click(screen.getByRole("button", { name: /Proteção de envio/ }));
+    fireEvent.click(screen.getByRole("button", { name: new RegExp("Perlindungan pengiriman", "") }));
 
     expect(await screen.findByTestId("anti-ban-indisponivel")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Tentar de novo" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: textoEmIndonesio("Coba lagi") })).toBeInTheDocument();
   });
 });

@@ -60,20 +60,20 @@ describe("a casca das telas de acesso segue o idioma do visitante", () => {
     h.perfil = null;
   });
 
-  it("sem sessão, navegador em espanhol: o formulário em espanhol", async () => {
+  it("sem sessão, o navegador em espanhol mantém o padrão indonésio", async () => {
     h.aceita = "es-ES,es;q=0.9";
-    expect(await fachada()).toBe(traduzir("Criar conta", "es"));
+    expect(await fachada()).toBe("Buat akun");
     expect(traduzir("Criar conta", "es")).not.toBe("Criar conta");
   });
 
-  it("sem sessão e sem cabeçalho: o padrão, português", async () => {
-    expect(await fachada()).toBe("Criar conta");
+  it("sem sessão e sem cabeçalho: o padrão indonésio", async () => {
+    expect(await fachada()).toBe("Buat akun");
   });
 
   it("com sessão, o perfil vence o navegador", async () => {
     h.perfil = "pt-BR";
     h.aceita = "es-ES";
-    expect(await fachada()).toBe("Criar conta");
+    expect(await fachada()).toBe("Buat akun");
   });
 
   it("a casca e as páginas resolvem o idioma pela mesma função", () => {

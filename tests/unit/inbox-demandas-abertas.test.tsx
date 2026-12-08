@@ -1,3 +1,4 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -148,7 +149,7 @@ describe("painel do inbox — demandas abertas", () => {
     renderPainel();
 
     const sem = await screen.findByTestId("demanda-sem-proximo-passo");
-    expect(sem.textContent).toMatch(/sem próximo passo definido/i);
+    expect(sem.textContent).toMatch(/Belum ada langkah berikutnya/i);
     // E a que TEM mostra qual é — listar sem dizer o que foi combinado obrigaria
     // o atendente a abrir outra tela para descobrir.
     const com = await screen.findByTestId("demanda-com-proximo-passo");
@@ -160,10 +161,10 @@ describe("painel do inbox — demandas abertas", () => {
     renderPainel();
 
     const secao = await screen.findByTestId("inbox-demandas");
-    await waitFor(() => expect(secao.textContent).toMatch(/não consegui ler/i));
+    await waitFor(() => expect(secao.textContent).toMatch(/Tidak bisa membaca/i));
     // A afirmação sobre o negócio não pode ser feita em cima de um erro de
     // leitura — é o defeito que a rota `crm-summary` inteira veio curar.
-    expect(secao.textContent).not.toMatch(/nenhuma demanda aberta/i);
+    expect(secao.textContent).not.toMatch(/Tidak ada kasus terbuka/i);
   });
 
   it("contato SEM demanda aberta diz isso — e não some da tela", async () => {
@@ -171,7 +172,7 @@ describe("painel do inbox — demandas abertas", () => {
     renderPainel();
 
     const secao = await screen.findByTestId("inbox-demandas");
-    await waitFor(() => expect(secao.textContent).toMatch(/nenhuma demanda aberta/i));
+    await waitFor(() => expect(secao.textContent).toMatch(/Tidak ada kasus terbuka/i));
     // Some da tela seria pior que dizer: o atendente não distinguiria "não tem"
     // de "esta versão não mostra".
     expect(screen.queryByTestId("demanda-sem-proximo-passo")).toBeNull();
@@ -230,7 +231,7 @@ describe("painel do inbox — demandas abertas", () => {
     renderPainel();
 
     const secao = await screen.findByTestId("inbox-demandas");
-    const leads = screen.getByText("Leads recentes");
+    const leads = screen.getByText(textoEmIndonesio("Lead terbaru"));
     // `compareDocumentPosition` mede a ordem no documento, não a aparência —
     // medida por ferramenta, nunca a olho.
     const posicao = secao.compareDocumentPosition(leads);
@@ -246,36 +247,36 @@ describe("desfecho — rascunho atravessa somente lacuna transitória do mesmo c
   it("null→mesma conversa conserva escolha e revisão observada; conflito não renova CAS", async () => {
     get.mockResolvedValue({ data: resposta(1) });
     const view = renderPainel();
-    await userEvent.click(await screen.findByRole("button", { name: "Encerrar demanda" }));
-    await userEvent.selectOptions(screen.getByLabelText("Desfecho da demanda"), "perdida");
+    await userEvent.click(await screen.findByRole("button", { name: textoEmIndonesio("Akhiri permintaan") }));
+    await userEvent.selectOptions(screen.getByLabelText(textoEmIndonesio("Hasil kasus")), "perdida");
     view.mudarConversa(null);
-    expect(screen.queryByLabelText("Desfecho da demanda")).toBeNull();
+    expect(screen.queryByLabelText(textoEmIndonesio("Hasil kasus"))).toBeNull();
     get.mockResolvedValue({ data: resposta(2) });
     view.mudarConversa({ ...conversation!, service_revision: 2 });
-    expect((await screen.findByLabelText("Desfecho da demanda") as HTMLSelectElement).value).toBe("perdida");
+    expect((await screen.findByLabelText(textoEmIndonesio("Hasil kasus")) as HTMLSelectElement).value).toBe("perdida");
     patch.mockRejectedValueOnce(new Error("409 service_stale"));
-    await userEvent.click(screen.getByRole("button", { name: "Confirmar desfecho" }));
+    await userEvent.click(screen.getByRole("button", { name: textoEmIndonesio("Konfirmasi hasil akhir") }));
     await waitFor(() => expect(patch).toHaveBeenCalledWith("/api/v1/demandas/d-1", { action: "encerrar", desfecho: "perdida", expected_revision: 1 }));
-    expect((screen.getByLabelText("Desfecho da demanda") as HTMLSelectElement).value).toBe("perdida");
+    expect((screen.getByLabelText(textoEmIndonesio("Hasil kasus")) as HTMLSelectElement).value).toBe("perdida");
     const { toast } = await import("sonner");
-    expect(toast.error).toHaveBeenCalledWith("Não foi possível encerrar. Cancele esta edição e abra novamente para revisar o desfecho.");
-    await userEvent.click(screen.getByRole("button", { name: "Cancelar" }));
-    await userEvent.click(screen.getByRole("button", { name: "Encerrar demanda" }));
-    await userEvent.click(screen.getByRole("button", { name: "Confirmar desfecho" }));
+    expect(toast.error).toHaveBeenCalledWith("Belum bisa ditutup. Batalkan pengeditan ini lalu buka lagi untuk memeriksa hasilnya.");
+    await userEvent.click(screen.getByRole("button", { name: textoEmIndonesio("Batal") }));
+    await userEvent.click(screen.getByRole("button", { name: textoEmIndonesio("Akhiri permintaan") }));
+    await userEvent.click(screen.getByRole("button", { name: textoEmIndonesio("Konfirmasi hasil akhir") }));
     await waitFor(() => expect(patch).toHaveBeenLastCalledWith("/api/v1/demandas/d-1", { action: "encerrar", desfecho: "resolvida", expected_revision: 2 }));
   });
   it.each(["conversa", "contato"])("troca real de %s descarta rascunho, sem exibir nem reutilizar", async (kind) => {
     get.mockResolvedValue({ data: resposta(1) });
     const view = renderPainel();
-    await userEvent.click(await screen.findByRole("button", { name: "Encerrar demanda" }));
-    await userEvent.selectOptions(screen.getByLabelText("Desfecho da demanda"), "perdida");
+    await userEvent.click(await screen.findByRole("button", { name: textoEmIndonesio("Akhiri permintaan") }));
+    await userEvent.selectOptions(screen.getByLabelText(textoEmIndonesio("Hasil kasus")), "perdida");
     view.mudarConversa(null);
     view.mudarConversa(kind === "conversa" ? { ...conversation!, id: "cv-2" } : { ...conversation!, contact_id: "outro", contacts: { ...conversation!.contacts!, id: "outro" } });
-    await screen.findByRole("button", { name: "Encerrar demanda" });
-    expect(screen.queryByLabelText("Desfecho da demanda")).toBeNull();
+    await screen.findByRole("button", { name: textoEmIndonesio("Akhiri permintaan") });
+    expect(screen.queryByLabelText(textoEmIndonesio("Hasil kasus"))).toBeNull();
     view.mudarConversa(conversation);
-    await screen.findByRole("button", { name: "Encerrar demanda" });
-    expect(screen.queryByLabelText("Desfecho da demanda")).toBeNull();
+    await screen.findByRole("button", { name: textoEmIndonesio("Akhiri permintaan") });
+    expect(screen.queryByLabelText(textoEmIndonesio("Hasil kasus"))).toBeNull();
     expect(patch).not.toHaveBeenCalled();
   });
 });
@@ -285,7 +286,7 @@ it("mostra enriquecimento do contato e esconde ao trocar para outra conversa", a
   const view = renderPainel();
   expect(await screen.findByText("Empresa enriquecida")).toBeTruthy();
   expect(screen.getByRole("link", { name: "example.com" }).getAttribute("href")).toBe("https://example.com/");
-  expect(screen.queryByRole("link", { name: "Ver no Google Maps" })).toBeNull();
+  expect(screen.queryByRole("link", { name: textoEmIndonesio("Lihat di Google Maps") })).toBeNull();
   expect(screen.getByText("comercial@example.com")).toBeTruthy();
   view.mudarConversa({ ...conversation!, contacts: { ...conversation!.contacts!, is_anonymized: true } });
   expect(screen.queryByText("Empresa enriquecida")).toBeNull();

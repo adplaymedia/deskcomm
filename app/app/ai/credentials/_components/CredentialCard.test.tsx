@@ -1,3 +1,5 @@
+import { textoEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
+import { nomeEmIndonesio } from "@/tests/helpers/nome-em-indonesio";
 /**
  * `models_available` é `text[]` no banco e chegava tipado como `number` no
  * hook. O card imprimia o array inteiro colado por vírgula ("claude-a,claude-b")
@@ -33,7 +35,12 @@ export function credencial(extra: Partial<CredentialRow> = {}): CredentialRow {
 
 export function montar(
   row: CredentialRow,
-  props: { canWrite?: boolean; usageCount?: number; usadaEm?: string[]; avisoAoExcluir?: string[] } = {},
+  props: {
+    canWrite?: boolean;
+    usageCount?: number;
+    usadaEm?: string[];
+    avisoAoExcluir?: string[];
+  } = {},
 ) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
@@ -58,35 +65,38 @@ describe("CredentialCard — chave do Jev", () => {
       avisoAoExcluir: [AO_EXCLUIR_A_CHAVE_DO_JEV.usada, AO_EXCLUIR_A_CHAVE_DO_JEV.climaComIa],
     });
     expect(screen.getByTestId("credencial-usada-em")).toHaveTextContent(
-      "Usada em: Medir o clima da conversa",
+      "Digunakan di: Ukur suasana percakapan",
     );
     // Não trava como versão de agente: o botão de excluir segue disponível.
-    fireEvent.click(screen.getByRole("button", { name: "Excluir credencial" }));
-    expect(screen.getByText(AVISO)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: textoEmIndonesio("Hapus kredensial") }));
+    expect(screen.getByText(textoEmIndonesio(AVISO))).toBeInTheDocument();
   });
 
   it("editar a chave do Jev fala do Jev, não de agentes ligados nela", () => {
     montar(credencial({ provider: "typesafe", label: "Jev" }));
-    fireEvent.click(screen.getByRole("button", { name: "Editar credencial" }));
+    fireEvent.click(screen.getByRole("button", { name: textoEmIndonesio("Edit kredensial") }));
     const dialogo = screen.getByRole("dialog");
-    expect(dialogo).toHaveTextContent(/mantém o Jev ligado: na próxima mensagem ele já usa a chave nova/);
-    expect(dialogo).not.toHaveTextContent(/agentes ligados/);
-    expect(screen.getByRole("link", { name: "Onde pegar a chave" })).toHaveAttribute(
-      "href",
-      "https://console.typesafe.ai/keys",
+    expect(dialogo).toHaveTextContent(
+      nomeEmIndonesio(/mantém o Jev ligado: na próxima mensagem ele já usa a chave nova/),
     );
+    expect(dialogo).not.toHaveTextContent(nomeEmIndonesio(/agentes ligados/));
+    expect(
+      screen.getByRole("link", { name: textoEmIndonesio("Tempat mendapatkan API key") }),
+    ).toHaveAttribute("href", "https://console.typesafe.ai/keys");
   });
 
   it("chave do Jev recusada: a frase diz que foi a TypeSafe", () => {
-    montar(credencial({ provider: "typesafe", validated_at: null, validation_error: "auth_failed_401" }));
-    expect(screen.getByText(/^A TypeSafe recusou a chave/)).toBeInTheDocument();
+    montar(
+      credencial({ provider: "typesafe", validated_at: null, validation_error: "auth_failed_401" }),
+    );
+    expect(screen.getByText(nomeEmIndonesio(/^A TypeSafe recusou a chave/))).toBeInTheDocument();
   });
 
   it("controle: chave que o Jev não usa não tem a linha nem o aviso", () => {
     montar(credencial({ provider: "typesafe", label: "Jev reserva" }));
     expect(screen.queryByTestId("credencial-usada-em")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Excluir credencial" }));
-    expect(screen.queryByText(AVISO)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: textoEmIndonesio("Hapus kredensial") }));
+    expect(screen.queryByText(textoEmIndonesio(AVISO))).toBeNull();
   });
 });
 
@@ -99,23 +109,24 @@ describe("CredentialCard — modelos", () => {
 
   it("mostra travessão quando ainda não há lista", () => {
     montar(credencial({ models_available: null }));
-    expect(screen.getByText("—")).toBeInTheDocument();
+    expect(screen.getByText(textoEmIndonesio("—"))).toBeInTheDocument();
   });
 });
 
 describe("CredentialCard — erro de validação", () => {
   it("401 vira frase e link para pegar chave nova", () => {
     montar(credencial({ validated_at: null, validation_error: "auth_failed_401" }));
-    expect(screen.getByText(/recusou a chave/)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Onde pegar a chave" })).toHaveAttribute(
-      "href",
-      "https://console.anthropic.com/settings/keys",
-    );
-    expect(screen.queryByText("auth_failed_401")).toBeNull();
+    expect(screen.getByText(nomeEmIndonesio(/recusou a chave/))).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: textoEmIndonesio("Tempat mendapatkan API key") }),
+    ).toHaveAttribute("href", "https://console.anthropic.com/settings/keys");
+    expect(screen.queryByText(textoEmIndonesio("auth_failed_401"))).toBeNull();
   });
 
   it("erro de rede não oferece link: a chave não é o problema", () => {
     montar(credencial({ validated_at: null, validation_error: "network_error" }));
-    expect(screen.queryByRole("link", { name: "Onde pegar a chave" })).toBeNull();
+    expect(
+      screen.queryByRole("link", { name: textoEmIndonesio("Tempat mendapatkan API key") }),
+    ).toBeNull();
   });
 });
