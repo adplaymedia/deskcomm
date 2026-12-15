@@ -234,6 +234,9 @@ export function ConnectWhatsappClient({
   const restartKey = useRef<string | null>(null);
   const [info, setInfo] = useState<SessionInfo>({ status: "INIT", session: sessionName });
   const [qrTick, setQrTick] = useState(0);
+  // WhatsApp only issues a new QR about every 20 s. Reloading the image on
+  // every 3 s status poll made it blink and could swap the code mid-scan.
+  const qrRecarregadoEm = useRef(Date.now());
   const [qrFailed, setQrFailed] = useState(false);
   const [busy, setBusy] = useState(false);
 
@@ -296,7 +299,10 @@ export function ConnectWhatsappClient({
         const json = (await res.json()) as { data?: SessionInfo };
         if (json.data) {
           setInfo(json.data);
-          if (json.data.status === "SCAN_QR_CODE") setQrTick((t) => t + 1);
+          if (json.data.status === "SCAN_QR_CODE" && Date.now() - qrRecarregadoEm.current >= 20_000) {
+            qrRecarregadoEm.current = Date.now();
+            setQrTick((t) => t + 1);
+          }
         }
         // Falha de leitura durante a espera NÃO é transitória quando se
         // repete: sem isto, a tela seguia em "preparando" enquanto toda
@@ -476,7 +482,6 @@ export function ConnectWhatsappClient({
               ) : (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
-                  key={qrTick}
                   src={`/api/v1/onboarding/whatsapp/qr?t=${qrTick}`}
                   alt={t("Código QR para conectar o WhatsApp")}
                   className="h-48 w-48 rounded-md border bg-white object-contain sm:h-56 sm:w-56"
