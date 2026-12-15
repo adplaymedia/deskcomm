@@ -308,6 +308,12 @@ if [ -z "$REF" ]; then
   if erro_de_permissao "$created"; then
     die "Não consegui criar o projeto: the token has no permission to create projects."
   fi
+  if grep -q 'free_project_limit' <<<"$created"; then
+    c_red "  Supabase's free plan allows 2 active projects per account, and this account already has 2."
+    c_ylw "  Pause or delete one you don't use (supabase.com/dashboard > project > Project Settings > General),"
+    c_ylw "  then run the install again. The token can stay as it is."
+    die "Não consegui criar o projeto: free project limit reached."
+  fi
   c_red "Resposta da API:"; printf '%s\n' "$created" >&2
   die "Não consegui criar o projeto."
 fi

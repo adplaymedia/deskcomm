@@ -204,7 +204,7 @@ jendela terminal, biar gak lewat chat." Dia diketik bareng token Supabase di lan
    jalanin di belakang dan pantau log-nya. Token dibaca terus langsung dihapus:
 
    ```bash
-   vps 'cd /root/deskcomm && nohup bash -c "export SUPABASE_ACCESS_TOKEN=\$(cat /root/.sb-token) SUPABASE_ORG_ID=\$(cat /root/.sb-org 2>/dev/null); rm -f /root/.sb-token; SUPABASE_REGION=ap-southeast-1 bash hostgator-setup-kit/install.sh --yes" > /root/deskcomm-install.log 2>&1 &'
+   vps 'cd /root/deskcomm && nohup bash -c "export SUPABASE_ACCESS_TOKEN=\$(cat /root/.sb-token) SUPABASE_ORG_ID=\$(cat /root/.sb-org 2>/dev/null); SUPABASE_REGION=ap-southeast-1 bash hostgator-setup-kit/install.sh --yes; grep -q ^NEXT_PUBLIC_SUPABASE_URL=. .env && rm -f /root/.sb-token" > /root/deskcomm-install.log 2>&1 &'
    vps 'tail -n 30 /root/deskcomm-install.log'   # ulangi tiap 1-2 menit
    ```
 
@@ -217,6 +217,8 @@ jendela terminal, biar gak lewat chat." Dia diketik bareng token Supabase di lan
 5. Gagal? Baca error-nya, cek `references/problemas-e-armadilhas.md` di `deskcomm-instalar`,
    beresin, jalanin lagi (installer lanjut dari terakhir). Token Supabase udah kehapus setelah
    dibaca, jadi kalau project-nya belum jadi, jalanin `send-secrets.sh` lagi (poin 3) dulu.
+   Error "free project limit" = akun Supabase-nya udah punya 2 project aktif (batas plan gratis):
+   minta user pause/hapus satu project yang gak kepakai, terus jalanin installer lagi.
    Error "token cannot create projects" / "Missing required permission(s)" = token dibikin dengan
    Resource access **Project**: bikin token baru dengan **Organization** + **Full access**. **Jangan** `docker compose down -v`, jangan hapus `.env`.
 6. Selesai kalau log bilang instalasi selesai dan `vps 'cd /root/deskcomm && bash hostgator-setup-kit/healthcheck.sh'` sehat.
