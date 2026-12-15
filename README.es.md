@@ -1,6 +1,6 @@
 <div align="center">
 
-[English installation guide](README.md) · [🇺🇸 English](README.en.md) · 🇪🇸 Español
+[🇺🇸 English](README.md) · 🇪🇸 Español
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/brand/deskcomm-logo-dark.svg">

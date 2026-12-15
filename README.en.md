@@ -1,6 +1,6 @@
 <div align="center">
 
-[English installation guide](README.md) · 🇺🇸 English · [🇪🇸 Español](README.es.md)
+🇺🇸 English · [🇪🇸 Español](README.es.md) · [Hostinger installation guide](docs/deploy-hostinger/README.md)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/brand/deskcomm-logo-dark.svg">
@@ -16,10 +16,10 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript)](https://www.typescriptlang.org)
 [![Supabase](https://img.shields.io/badge/Supabase-Postgres%2BAuth%2BStorage-3ecf8e?logo=supabase)](https://supabase.com)
 [![Self-hosted](https://img.shields.io/badge/self--hosted-one%20command-orange)](hostgator-setup-kit/)
-[![CI](https://github.com/melgarafael/DeskcommCRM/actions/workflows/ci.yml/badge.svg)](https://github.com/melgarafael/DeskcommCRM/actions/workflows/ci.yml)
+[![CI](https://github.com/adplaymedia/deskcomm/actions/workflows/ci.yml/badge.svg)](https://github.com/adplaymedia/deskcomm/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-[**⚡ Install**](#-install-on-your-vps-the-main-path) · [**🔄 Update**](#-updating) · [**🧭 Vision**](VISION.md) · [**🏗️ Architecture**](ARCHITECTURE.md) · [**🤝 Contributing**](CONTRIBUTING.en.md) · [**🗺️ Roadmap**](#%EF%B8%8F-roadmap)
+[**⚡ Install**](docs/deploy-hostinger/README.md) · [**📖 Visual course**](https://deskcomm.com.br/curso) · [**🔄 Update**](#-updating) · [**🧭 Vision**](VISION.md) · [**🏗️ Architecture**](ARCHITECTURE.md) · [**🤝 Contributing**](CONTRIBUTING.en.md) · [**🗺️ Roadmap**](#%EF%B8%8F-roadmap)
 
 </div>
 
@@ -32,8 +32,9 @@
 > Install from `adplaymedia/deskcomm` to keep this edition. Updates follow AdPlay releases.
 > No AdPlay release has been published yet.
 >
-> **[👉 Get the Hostinger VPS with my link](https://www.hostg.xyz/aff_c?offer_id=1461&aff_id=241766&url_id=7242&aff_sub=wavideo)** —
-> **KVM 2** plan (2 vCPU / 8 GB), Choose the available datacenter closest to your customers. This is an affiliate link.
+> **[👉 Choose a Hostinger VPS through Garry's link](https://www.hostg.xyz/aff_c?offer_id=1461&aff_id=241766&url_id=7242&aff_sub=wavideo)** —
+> Purchases through this link may earn you a special discount (while available) and support Garry's channel.
+> Choose **KVM 2** (2 vCPU / 8 GB) and the available datacenter closest to your customers.
 >
 > 📘 **[Full guide (English): DeskcommCRM on Hostinger, step by step](docs/deploy-hostinger/README.md)**
 >
@@ -50,6 +51,13 @@
 ---
 
 ## ⚡ Install on your VPS (the main path)
+
+For the guided installation from your laptop, follow [Start here](START-HERE.md) and the
+[Hostinger installation guide](docs/deploy-hostinger/README.md). Claude Code or Codex connects
+through Hostinger MCP and handles the server setup. The instructions are in English, and the
+app interface defaults to Indonesian.
+
+The terminal instructions below are an alternative for people who prefer to install manually.
 
 ### 1. Connect to your VPS
 
@@ -79,15 +87,16 @@ cd DeskcommCRM
 DESKCOMM_BUILD_LOCAL=1 bash hostgator-setup-kit/install.sh
 ```
 
-That's it. **You don't install Node, or pnpm, or compile anything** — the app image is
-prebuilt. If Docker is missing, the installer asks and installs it for you.
+The installer builds the app on the VPS from this AdPlay fork to include its Indonesian
+translations. You do not need to install Node or pnpm manually. If Docker is missing, the
+installer asks and installs it for you. Allow extra time and memory for the build.
 
 ### What you need on hand
 
 | Item | Where to get it |
 |---|---|
 | **VPS with Docker** | [Hostinger](https://www.hostg.xyz/aff_c?offer_id=1461&aff_id=241766&url_id=7242&aff_sub=wavideo) (KVM 2, [guide](docs/deploy-hostinger/README.md)) — or any VPS with Docker. 4 GB RAM minimum |
-| **Domain** | An **A** record pointing to your VPS IP (e.g. `crm.yourcompany.com`) |
+| **Browser address** | Your domain with an **A** record pointing to the VPS IP, or an IP-based `sslip.io` address supplied by the assistant |
 | **Database** | Free account at [supabase.com](https://supabase.com) — 3 keys + the **Session pooler** connection string |
 | **AI** | An **OpenRouter**, **Anthropic** or **OpenAI** key — the installer asks which one you want |
 | **WhatsApp** | Your number, connected via QR code during onboarding (or Meta's official channel) |
@@ -132,33 +141,15 @@ onboarding, scan the QR code with your WhatsApp number.
 
 ### 🤖 Rather have an AI install it for you?
 
-The repository ships **assistant guides** that load on their own in Claude Code, Codex, Cursor,
-OpenCode or Antigravity: install, set up a client per niche, analyze metrics, tune the agent
-prompt and contribute. To have them in **any folder** — including before cloning, on your own
-machine — run once:
+Follow [Start here](START-HERE.md). Connect Claude Code or Codex to Hostinger MCP, then ask:
 
-```bash
-curl -fsSL https://raw.githubusercontent.com/melgarafael/DeskcommCRM/main/scripts/instalar-guias.sh | bash
+```text
+Install the WhatsApp CRM from github.com/adplaymedia/deskcomm on my Hostinger VPS.
+Follow START-HERE.md and the install-crm skill. Guide me in English and keep the app interface Indonesian.
 ```
 
-Then open a new session of your assistant and say *"I want to install the CRM on my VPS"*: asking
-for the subject in Portuguese triggers the right guide in any of the five. To call a guide by name,
-each one has its own way — `/deskcomm-instalar` in Claude Code, Cursor and Antigravity;
-`$deskcomm-instalar` in Codex; in OpenCode, ask for it by name, in natural language.
-
-The guides do **not** update themselves: running the same command again brings the new version. To
-undo:
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/melgarafael/DeskcommCRM/main/scripts/instalar-guias.sh | bash -s -- --remover
-```
-
-With the repository already cloned, the guides come inside it (`.agents/skills/`) and none of that
-is needed. If you ran the command anyway, know that in Claude Code the installed guide wins over
-the one in the clone — and stays on the version of the day you ran it, until you run it again (or
-undo). The old way still works too: drop just the `hostgator-setup-kit/` folder into the **Claude
-Code** chat inside the VPS — it reads the kit's [`CLAUDE.md`](hostgator-setup-kit/CLAUDE.md) and
-walks you through everything, in Portuguese.
+The assistant uses the guides included in this repository to install the CRM, configure its
+browser address and HTTPS, and help you set up an AI agent for your business.
 
 ---
 
