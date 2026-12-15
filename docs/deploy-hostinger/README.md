@@ -52,7 +52,7 @@ into the chat. That window checks the token with Supabase and tells you what to 
 wrong, before anything is installed.
 
 A custom domain is optional. The assistant can use an address based on your VPS IP with HTTPS.
-Allow around 15–25 minutes or longer for the build, depending on the server and network.
+The VPS downloads the ready-made Indonesian app images. Allow about 5 minutes.
 When installation finishes, open the supplied CRM address and sign in. The app should be in Indonesian.
 
 ## 4. Configure AI

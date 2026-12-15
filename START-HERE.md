@@ -55,7 +55,7 @@ You type the CRM password and paste the token into a terminal window the assista
 into the chat. That window checks the token with Supabase and tells you what to change if it is
 wrong, before anything is installed.
 
-The app is built from this fork on your VPS to include Indonesian. Allow around 15–25 minutes
+The VPS downloads the ready-made Indonesian app, so the install takes about 5 minutes
 or longer depending on the server and network. Open the CRM address supplied by the assistant.
 
 ## 3. Add an AI provider

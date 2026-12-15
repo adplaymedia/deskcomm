@@ -84,12 +84,12 @@ Once inside the VPS:
 ```bash
 git clone https://github.com/adplaymedia/deskcomm.git DeskcommCRM
 cd DeskcommCRM
-DESKCOMM_BUILD_LOCAL=1 bash hostgator-setup-kit/install.sh
+bash hostgator-setup-kit/install.sh
 ```
 
-The installer builds the app on the VPS from this AdPlay fork to include its Indonesian
-translations. You do not need to install Node or pnpm manually. If Docker is missing, the
-installer asks and installs it for you. Allow extra time and memory for the build.
+The installer downloads this AdPlay fork's ready-made Indonesian images
+(`ghcr.io/adplaymedia/...`), built by GitHub Actions on every push to `main`, so nothing is
+compiled on your VPS. If Docker is missing, the installer asks and installs it for you.
 
 ### What you need on hand
 

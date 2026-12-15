@@ -67,7 +67,7 @@ Kalau kamu belum ada di dalam folder repo ini:
 - Gak ada `git` (sering di Windows): `curl -L https://github.com/adplaymedia/deskcomm/archive/refs/heads/main.tar.gz | tar xz`
   (curl dan tar udah bawaan Mac dan Windows 10+).
 
-Kode di laptop cuma buat skill dan instruksi. Aplikasinya dibangun di VPS (langkah 6).
+Kode di laptop cuma buat skill dan instruksi. Aplikasinya di-download ke VPS sebagai image siap pakai (langkah 6).
 
 ### 1. Cari VPS-nya lewat Hostinger MCP
 
@@ -171,10 +171,10 @@ jendela terminal, biar gak lewat chat." Dia diketik bareng token Supabase di lan
 
 ### 6. Jalanin installer di VPS (mode tanpa pertanyaan)
 
-1. Siapin `.env` di VPS: `cp .env.hostgator.example .env && chmod 600 .env`, terus **hapus** baris
-   `WORKER_IMAGE`, `SCHEDULER_IMAGE`, `VOICE_AGENT_IMAGE` dan semua `*_PULL_POLICY`, dan isi
-   `APP_IMAGE=deskcomm-app:local`. Versi bahasa Indonesia cuma ada di kode repo ini; image siap pakai
-   dari project aslinya masih bahasa Portugis, jadi aplikasinya harus dibangun di VPS.
+1. Siapin `.env` di VPS: `cp .env.hostgator.example .env && chmod 600 .env`. Baris image-nya
+   biarin apa adanya: `ghcr.io/adplaymedia/...:latest` adalah image siap pakai versi bahasa Indonesia,
+   dibangun GitHub Actions dari repo ini (`publish-image.yml`) tiap ada push ke `main`. VPS cukup
+   download, **gak** perlu build (dulu build di VPS makan 15-25 menit dan bikin RAM 8 GB habis).
 2. Isi: `DOMAIN`, `ACME_EMAIL`, `NEXT_PUBLIC_APP_URL=https://<DOMAIN>`,
    `NEXT_PUBLIC_ADMIN_URL=https://<DOMAIN>`, `OWNER_EMAIL`, `APP_NAME` (pakai tanda kutip kalau ada
    spasi: `APP_NAME="Dallas Chicken"`), `APP_LOCALE=id`, `AI_PROVIDER=openrouter`. Biarin kosong
@@ -200,22 +200,20 @@ jendela terminal, biar gak lewat chat." Dia diketik bareng token Supabase di lan
    Bilang ke user: "Ketik password CRM kamu dua kali, terus paste token Supabase. Gak bakal kelihatan
    di layar, itu normal. Kalau udah keluar tulisan **Sent.**, bilang ke aku." Jangan lanjut sebelum
    itu. Cek: `vps 'test -s /root/.sb-token && test -s /root/.sb-org && grep -c "^OWNER_PASSWORD=." /root/deskcomm/.env'`.
-4. Installer makan **15-25 menit** (aplikasinya dibangun di VPS), lebih lama dari batas waktu satu
-   perintah kamu, jadi jalanin di belakang dan pantau log-nya. Token dibaca terus langsung dihapus:
+4. Installer makan sekitar **5 menit** (bikin database, download image, nyalain server), jadi
+   jalanin di belakang dan pantau log-nya. Token dibaca terus langsung dihapus:
 
    ```bash
-   vps 'cd /root/deskcomm && nohup bash -c "export SUPABASE_ACCESS_TOKEN=\$(cat /root/.sb-token) SUPABASE_ORG_ID=\$(cat /root/.sb-org 2>/dev/null); rm -f /root/.sb-token; DESKCOMM_BUILD_LOCAL=1 SUPABASE_REGION=ap-southeast-1 bash hostgator-setup-kit/install.sh --yes" > /root/deskcomm-install.log 2>&1 &'
+   vps 'cd /root/deskcomm && nohup bash -c "export SUPABASE_ACCESS_TOKEN=\$(cat /root/.sb-token) SUPABASE_ORG_ID=\$(cat /root/.sb-org 2>/dev/null); rm -f /root/.sb-token; SUPABASE_REGION=ap-southeast-1 bash hostgator-setup-kit/install.sh --yes" > /root/deskcomm-install.log 2>&1 &'
    vps 'tail -n 30 /root/deskcomm-install.log'   # ulangi tiap 1-2 menit
    ```
 
-   Region Singapura (paling deket buat Indonesia). `DESKCOMM_BUILD_LOCAL=1` +
-   `APP_IMAGE=deskcomm-app:local` bikin installer gagal narik image siap pakai (memang disengaja),
-   terus dia bangun image dari kode repo. Peringatan "As imagens prontas desta versão não servem para
-   esta VPS" itu normal, bukan error. Jangan tampilkan perintah yang ada token-nya ke user.
+   Region Singapura (paling deket buat Indonesia). Peringatan "Não consegui descobrir a última
+   versão publicada" itu normal di fork ini (belum ada release): installer pakai `latest`. Jangan
+   tampilkan perintah yang ada token-nya ke user.
 
-   Bilang ke user: "Ini makan sekitar 15-25 menit karena aplikasinya dibangun langsung di VPS kamu,
-   biar tampilannya bahasa Indonesia." Kasih update singkat tiap ada tahap baru (bikin database,
-   bangun aplikasi, nyalain server).
+   Bilang ke user: "Ini makan sekitar 5 menit." Kasih update singkat tiap ada tahap baru (bikin
+   database, download aplikasi, nyalain server).
 5. Gagal? Baca error-nya, cek `references/problemas-e-armadilhas.md` di `deskcomm-instalar`,
    beresin, jalanin lagi (installer lanjut dari terakhir). Token Supabase udah kehapus setelah
    dibaca, jadi kalau project-nya belum jadi, jalanin `send-secrets.sh` lagi (poin 3) dulu.
