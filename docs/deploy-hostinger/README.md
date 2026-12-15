@@ -6,8 +6,8 @@ The app interface is Indonesian.**
 
 ## 1. Choose a VPS
 
-[Choose a Hostinger VPS through Garry's affiliate link](https://www.hostg.xyz/aff_c?offer_id=1461&aff_id=241766&url_id=7242&aff_sub=wavideo).
-Purchases through this link may earn Garry a commission.
+[Choose a Hostinger VPS through Garry's link](https://www.hostg.xyz/aff_c?offer_id=1461&aff_id=241766&url_id=7242&aff_sub=wavideo).
+Purchases through this link may earn you a special discount (while available) and support Garry's channel.
 
 Use at least 2 vCPU and 4 GB RAM. KVM 2 with 8 GB RAM is recommended because this edition
 builds the app on the VPS to include its Indonesian translations.
@@ -89,5 +89,4 @@ Update checks use AdPlay releases. No AdPlay release has been published yet, so 
 updater cannot currently install a new release. Rafael's releases are not installed automatically.
 
 The original product is [DeskcommCRM by Rafael and the community](https://github.com/melgarafael/DeskcommCRM).
-This Hostinger guide builds on [Thalena's edition](https://github.com/thalena-lima/deskcomm).
 The code remains [MIT licensed](../../LICENSE).
