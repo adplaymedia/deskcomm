@@ -11111,5 +11111,12 @@
   "{n} retentativas": "{n} retries",
   "Houve disputa com o sistema usando o banco, mas a primeira passada fechou.": "The database was in use by the system, but the first pass completed.",
   "O banco atualizou de uma vez, na primeira passada, sem disputa com o sistema no ar.": "The database updated on the first pass, without contention with the running system.",
-  "O banco estava em disputa com o sistema no ar: foram {passadas} e {retentativas} até a atualização do banco fechar.": "The database was in contention with the running system: {passadas} and {retentativas} were needed to complete the update."
+  "O banco estava em disputa com o sistema no ar: foram {passadas} e {retentativas} até a atualização do banco fechar.": "The database was in contention with the running system: {passadas} and {retentativas} were needed to complete the update.",
+  "WhatsApp \"{nome}\" desconectado — precisa escanear o QR de novo": "WhatsApp \"{nome}\" disconnected — scan the QR code again",
+  "WhatsApp \"{nome}\" fora do ar ({status})": "WhatsApp \"{nome}\" is offline ({status})",
+  "Conexão \"{nome}\": o servidor de WhatsApp recusou a chave de acesso": "Connection \"{nome}\": the WhatsApp server rejected the access key",
+  "Não foi possível verificar a conexão \"{nome}\"": "Could not check connection \"{nome}\"",
+  "Enquanto isso não acontecer, nenhuma mensagem entra nem sai por esta conexão.": "Messages cannot be received or sent through this connection until the QR code is scanned again.",
+  "Nenhuma mensagem entra nem sai por esta conexão até ela voltar.": "Messages cannot be received or sent through this connection until it recovers.",
+  "Escanear o QR não resolve: a chave que o CRM usa para falar com o servidor de WhatsApp não confere com a que o servidor espera. Enquanto isso durar, nenhuma mensagem entra nem sai por NENHUMA conexão. Quem cuida do servidor precisa conferir a WAHA_API_KEY do .env e recriar o contêiner do WhatsApp.": "Scanning the QR code will not fix this. The CRM access key does not match the WhatsApp server key. No connection can receive or send messages. The server administrator needs to check WAHA_API_KEY in .env and recreate the WhatsApp container."
 }

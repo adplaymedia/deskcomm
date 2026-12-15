@@ -11703,5 +11703,12 @@
   "{n} retentativas": "{n} percobaan ulang",
   "Houve disputa com o sistema usando o banco, mas a primeira passada fechou.": "Database sempat dipakai bersamaan dengan sistem, tetapi pembaruan selesai pada percobaan pertama.",
   "O banco atualizou de uma vez, na primeira passada, sem disputa com o sistema no ar.": "Database diperbarui pada percobaan pertama, tanpa bentrok dengan sistem yang sedang berjalan.",
-  "O banco estava em disputa com o sistema no ar: foram {passadas} e {retentativas} até a atualização do banco fechar.": "Database dipakai bersamaan dengan sistem yang berjalan. Pembaruan selesai setelah {passadas} dan {retentativas}."
+  "O banco estava em disputa com o sistema no ar: foram {passadas} e {retentativas} até a atualização do banco fechar.": "Database dipakai bersamaan dengan sistem yang berjalan. Pembaruan selesai setelah {passadas} dan {retentativas}.",
+  "WhatsApp \"{nome}\" desconectado — precisa escanear o QR de novo": "WhatsApp \"{nome}\" terputus — pindai ulang kode QR",
+  "WhatsApp \"{nome}\" fora do ar ({status})": "WhatsApp \"{nome}\" tidak aktif ({status})",
+  "Conexão \"{nome}\": o servidor de WhatsApp recusou a chave de acesso": "Koneksi \"{nome}\": server WhatsApp menolak kunci akses",
+  "Não foi possível verificar a conexão \"{nome}\"": "Tidak dapat memeriksa koneksi \"{nome}\"",
+  "Enquanto isso não acontecer, nenhuma mensagem entra nem sai por esta conexão.": "Pesan tidak dapat diterima atau dikirim melalui koneksi ini sampai kode QR dipindai ulang.",
+  "Nenhuma mensagem entra nem sai por esta conexão até ela voltar.": "Pesan tidak dapat diterima atau dikirim melalui koneksi ini sampai koneksi pulih.",
+  "Escanear o QR não resolve: a chave que o CRM usa para falar com o servidor de WhatsApp não confere com a que o servidor espera. Enquanto isso durar, nenhuma mensagem entra nem sai por NENHUMA conexão. Quem cuida do servidor precisa conferir a WAHA_API_KEY do .env e recriar o contêiner do WhatsApp.": "Memindai kode QR tidak menyelesaikan masalah ini. Kunci akses CRM tidak cocok dengan kunci server WhatsApp. Semua koneksi tidak dapat menerima atau mengirim pesan. Administrator server perlu memeriksa WAHA_API_KEY di .env dan membuat ulang kontainer WhatsApp."
 }

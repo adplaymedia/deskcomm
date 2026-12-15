@@ -19,6 +19,7 @@ import { kindLabel, SEVERITY_LABEL, type AgentInboxSeverity } from "@/lib/ai/age
 import { linkDePagamentoSeguro } from "@/lib/cobranca/link";
 import { Bell, Check } from "@/lib/ui/icons";
 import { useT } from "@/hooks/i18n/useT";
+import { avisoDeConexaoTraduzido } from "@/lib/ai/aviso-de-conexao-traduzido";
 import { ApiError } from "@/lib/api/types";
 
 const SEVERITY_VARIANT: Record<AgentInboxSeverity, "info" | "warning" | "error"> = {
@@ -158,6 +159,7 @@ function InboxRow({
 }) {
   const localeDaData = useLocaleDeData();
   const t = useT();
+  const aviso = avisoDeConexaoTraduzido(item, t);
   const when = formatDistanceToNowStrict(new Date(item.created_at), {
     addSuffix: true,
     locale: localeDaData,
@@ -168,21 +170,11 @@ function InboxRow({
         {t(SEVERITY_LABEL[item.severity])}
       </Badge>
       <div className="min-w-0 flex-1 basis-48 break-words">
-        {/* TÍTULO E CORPO SAEM COMO VIERAM — nunca por t().
-            São LINHAS de `agent_inbox_items`, escritas pelo runtime no momento do
-            evento e recheadas com dado de gente: nome do cliente, número, motivo do
-            handoff, o que o operador cadastrou. É a mesma regra que já vale para nome
-            de funil, rótulo de etapa e conteúdo de mensagem — e a mesma que o PR #600
-            aplicou à Agenda. Passar isso pelo dicionário não traduz nada (a chave é a
-            frase inteira, que nunca casa) e, quando casa, troca a palavra que a pessoa
-            cadastrou por outra que ela não sabe procurar.
-            O que continua traduzido é o que é NOSSO: severidade, rótulo do kind,
-            orientação e rótulo do destino. */}
-        <p className="text-sm font-medium">{item.title}</p>
+        <p className="text-sm font-medium">{aviso.title}</p>
         <p className="text-xs text-muted-foreground">
           {kindLabel(item.kind, t)} · {when}
         </p>
-        {item.body ? <p className="mt-1 text-xs text-muted-foreground">{item.body}</p> : null}
+        {aviso.body ? <p className="mt-1 text-xs text-muted-foreground">{aviso.body}</p> : null}
         {item.destination.orientacao ? <p className="mt-2 text-xs text-muted-foreground">{t(item.destination.orientacao)}</p> : null}
         {item.destination.estado === "disponivel" ? (
           <Button asChild size="sm" variant="link" className="mt-1 h-auto whitespace-normal px-0 text-left max-md:min-h-11">
