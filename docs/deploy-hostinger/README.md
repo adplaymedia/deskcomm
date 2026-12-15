@@ -2,7 +2,7 @@
 
 This guide installs the AdPlay edition of DeskcommCRM on a Hostinger VPS. Claude Code or Codex
 runs the installation from your laptop through Hostinger MCP. **The guide is in English.
-The app interface is Indonesian.**
+The app interface is Indonesian.** Your assistant replies in whatever language you prompt in.
 
 ## 1. Choose a VPS
 
@@ -33,7 +33,7 @@ Ask:
 
 ```text
 Install the WhatsApp CRM from github.com/adplaymedia/deskcomm on my Hostinger VPS.
-Follow START-HERE.md and the install-crm skill. Guide me in English and keep the app interface Indonesian.
+Follow START-HERE.md and the install-crm skill.
 ```
 
 The assistant downloads the AdPlay fork and asks about Supabase, the CRM address, and the
@@ -55,7 +55,7 @@ Your provider bills AI usage separately.
 Then ask your coding assistant:
 
 ```text
-Set up an AI agent for my business. Follow the setup-agent skill and guide me in English.
+Set up an AI agent for my business. Follow the setup-agent skill.
 ```
 
 Describe your products, prices, business hours, ordering process, preferred tone, and when

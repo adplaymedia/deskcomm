@@ -1,6 +1,6 @@
 interface:
   display_name: "Install WhatsApp CRM"
   short_description: "Install from your laptop with English guidance and an Indonesian app interface"
-  default_prompt: "Install the WhatsApp CRM from github.com/adplaymedia/deskcomm on my Hostinger VPS. Guide me in English."
+  default_prompt: "Install the WhatsApp CRM from github.com/adplaymedia/deskcomm on my Hostinger VPS."
 policy:
   allow_implicit_invocation: true

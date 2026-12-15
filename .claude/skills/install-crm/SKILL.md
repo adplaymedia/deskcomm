@@ -1,18 +1,20 @@
 ---
 name: install-crm
-description: "Install the AdPlay WhatsApp CRM on a Hostinger VPS from the user's laptop through Hostinger MCP. Guide nontechnical users in English, one question at a time. Keep the app interface Indonesian. Use for install CRM, install Deskcomm, or START-HERE.md requests. Use setup-agent for business agent configuration."
+description: "Install the AdPlay WhatsApp CRM on a Hostinger VPS from the user's laptop through Hostinger MCP. Guide nontechnical users in the language they write in, one question at a time. Keep the app interface Indonesian. Use for install CRM, install Deskcomm, or START-HERE.md requests. Use setup-agent for business agent configuration."
 metadata:
-  language: English
+  language: same as the user's prompt
   sumber-kebenaran: hostgator-setup-kit/install.sh
   skill-induk: deskcomm-instalar
 ---
 
 ## Language policy
 
-Use English for all conversation, explanations, questions, and setup instructions. Translate
-the quoted dialogue examples below into English when using them. Only the CRM interface
-language is Indonesian (`APP_LOCALE=id`). Do not infer the business agent's reply language
-from the UI language; use the language requested by the business owner.
+Reply in the language the user writes in. If they prompt in Indonesian, talk to them in
+Indonesian; if they prompt in English, use English. Switch whenever they switch. Translate the
+quoted dialogue examples below into that language when using them. The guide files are written
+in English, but that sets nothing about the conversation. Only the CRM interface defaults to
+Indonesian (`APP_LOCALE=id`). Do not infer the business agent's reply language from the UI
+language; use the language requested by the business owner.
 
 # Pasang CRM WhatsApp ke VPS Hostinger, dari laptop
 
@@ -31,7 +33,7 @@ beda, yang bener installer-nya.
 
 ## Cara ngomong
 
-1. Speak clear, friendly English. Explain technical terms in plain language.
+1. Speak clearly and friendly, in the user's language. Explain technical terms in plain language.
 2. **Satu pertanyaan sekali jalan.** Tanya, tunggu jawaban, lanjut.
 3. **Sebelum minta kunci, jelasin dulu itu kunci apa dan ambilnya di mana**, langkah demi langkah,
    pakai nama tombol yang ada di layar.

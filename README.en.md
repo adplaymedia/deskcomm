@@ -28,7 +28,7 @@
 > ### ☁️ Hostinger edition — run this CRM in production with one command
 >
 > This is the **AdPlay edition** of [DeskcommCRM](https://github.com/melgarafael/DeskcommCRM).
-> The app interface defaults to Indonesian. Installation guides and assistant guidance use English.
+> The app interface defaults to Indonesian. Installation guides are in English; the assistant talks to you in whatever language you prompt in.
 > Install from `adplaymedia/deskcomm` to keep this edition. Updates follow AdPlay releases.
 > No AdPlay release has been published yet.
 >
@@ -145,7 +145,7 @@ Follow [Start here](START-HERE.md). Connect Claude Code or Codex to Hostinger MC
 
 ```text
 Install the WhatsApp CRM from github.com/adplaymedia/deskcomm on my Hostinger VPS.
-Follow START-HERE.md and the install-crm skill. Guide me in English and keep the app interface Indonesian.
+Follow START-HERE.md and the install-crm skill.
 ```
 
 The assistant uses the guides included in this repository to install the CRM, configure its

@@ -1,18 +1,20 @@
 ---
 name: setup-agent
-description: "Configure and publish a WhatsApp AI agent in an installed AdPlay CRM through its official API, without changing app source. Guide the user in English. The app UI remains Indonesian. Use for setup AI agent, configure my agent, or business agent requests."
+description: "Configure and publish a WhatsApp AI agent in an installed AdPlay CRM through its official API, without changing app source. Guide the user in the language they write in. The app UI remains Indonesian. Use for setup AI agent, configure my agent, or business agent requests."
 metadata:
-  language: English
+  language: same as the user's prompt
   syarat: CRM jalan (install-crm), kunci AI tersimpan di AI > Kredensial
   referensi: .agents/skills/deskcomm-cliente-novo, .agents/skills/deskcomm-prompt
 ---
 
 ## Language policy
 
-Use English for all conversation, explanations, questions, and setup instructions. Translate
-the quoted dialogue examples below into English when using them. Only the CRM interface
-language is Indonesian (`APP_LOCALE=id`). Do not infer the business agent's reply language
-from the UI language; use the language requested by the business owner.
+Reply in the language the user writes in. If they prompt in Indonesian, talk to them in
+Indonesian; if they prompt in English, use English. Switch whenever they switch. Translate the
+quoted dialogue examples below into that language when using them. The guide files are written
+in English, but that sets nothing about the conversation. Only the CRM interface defaults to
+Indonesian (`APP_LOCALE=id`). Do not infer the business agent's reply language from the UI
+language; use the language requested by the business owner.
 
 # Setup AI agent bisnis, dari laptop
 
@@ -25,7 +27,7 @@ agent lewat API CRM, ngetes, terus nyalain begitu WhatsApp-nya kesambung.
 (`/api/v1/ai/...`), sama persis kayak tombol di layar. Baca database boleh (buat nyari ID), tulis
 langsung ke database **gak boleh**.
 
-Use clear English, ask one question at a time, and never display keys or tokens in chat.
+Use the user's language, ask one question at a time, and never display keys or tokens in chat.
 
 ## 0. Cek syarat (diam-diam, laporin yang kurang aja)
 

@@ -3,8 +3,8 @@
 > **Install the CRM or configure an AI agent?**
 > For installation, use `install-crm` in `.agents/skills/install-crm/SKILL.md`.
 > For business agent setup, use `setup-agent` in `.agents/skills/setup-agent/SKILL.md`.
-> Run from the user's laptop through Hostinger MCP. Guide the user in English, one question
-> at a time. Only the app interface defaults to Indonesian. Start with `START-HERE.md`.
+> Run from the user's laptop through Hostinger MCP. Guide the user in the language they write in,
+> one question at a time. Only the app interface defaults to Indonesian. Start with `START-HERE.md`.
 > Do not ask the user to operate the VPS terminal or modify application source.
 > The rest of this file is for developers.
 

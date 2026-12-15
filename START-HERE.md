@@ -1,7 +1,8 @@
 # Start here: WhatsApp CRM and AI agents on your VPS
 
 Install the AdPlay edition of DeskcommCRM on your own VPS. The instructions are in English;
-the app interface defaults to Indonesian. Claude Code or Codex runs the installation from
+the app interface defaults to Indonesian. Your assistant replies in whatever language you
+prompt in. Claude Code or Codex runs the installation from
 your laptop through Hostinger MCP, so you do not need to write code or operate the VPS terminal.
 
 [Choose a Hostinger VPS through Garry's affiliate link](https://www.hostg.xyz/aff_c?offer_id=1461&aff_id=241766&url_id=7242&aff_sub=wavideo).
@@ -39,7 +40,7 @@ Ask:
 
 ```text
 Install the WhatsApp CRM from github.com/adplaymedia/deskcomm on my Hostinger VPS.
-Follow START-HERE.md and the install-crm skill. Use English instructions and an Indonesian app interface.
+Follow START-HERE.md and the install-crm skill.
 ```
 
 The assistant downloads this fork and asks for the Supabase access token, your preferred
@@ -60,7 +61,7 @@ AI usage is billed by your provider.
 Return to your coding assistant and ask:
 
 ```text
-Set up an AI agent for my business. Follow the setup-agent skill and guide me in English.
+Set up an AI agent for my business. Follow the setup-agent skill.
 ```
 
 Describe your products, prices, hours, ordering process, preferred tone, and when a human
