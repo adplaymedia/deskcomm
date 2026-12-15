@@ -127,8 +127,7 @@ Langkahnya buat user (label persis seperti di dialog Supabase, Desember 2026):
 1. Buka **supabase.com**, klik **Start your project**, daftar (paling gampang pakai GitHub atau Google).
 2. Buka **supabase.com/dashboard/account/tokens** (atau: foto profil > **Account preferences** >
    **Access Tokens**), klik **Generate new token**.
-3. **Name:** `crm-whatsapp`. **Expires in:** `24 hours` (token-nya mati sendiri besok, gak perlu
-   dihapus manual).
+3. **Name:** `crm-whatsapp`. **Expires in:** `Never`.
 4. **Resource access:** pilih **Organization**, JANGAN biarin di **Project** (itu default-nya dan
    ditandai "Recommended"). Token "Project" cuma bisa nyentuh project yang udah ada, jadi gak bisa
    bikin database baru, walaupun preset-nya Full access. Ini jebakan nomor satu. Terus pilih
@@ -144,7 +143,7 @@ gak bisa diambil lagi lewat API, jadi user harus copy 2-4 nilai. Token = satu pa
 project yang gak kepakai.
 
 Token ini kunci master akun Supabase: **jangan** tulis ke `.env`, `.env.deskcomm-local`, atau
-file mana pun yang tinggal. Di akhir, ingetin user buat hapus token ini (langkah 8).
+file mana pun yang tinggal.
 
 **Urutan biar mulus:** tanya alamat, email, nama bisnis (langkah 5) dan siapin `.env` (langkah 6
 poin 1-2) **dulu**, baru kasih instruksi token di atas. Di pesan yang **sama** dengan instruksi token,
@@ -262,8 +261,6 @@ Langkah berikutnya:
 2. Balik ke sini, bilang "setup AI agent buat bisnis aku"
 3. Terakhir sambungin WhatsApp lewat QR di menu Koneksi
 
-Jangan lupa: hapus access token Supabase tadi di supabase.com/dashboard/account/tokens
-(tombol Revoke/Delete). CRM-nya tetap jalan, token itu cuma dipakai sekali.
 ```
 
 Kalau gembok HTTPS belum muncul, bilang tunggu 1-2 menit terus refresh. Tawarin backup harian

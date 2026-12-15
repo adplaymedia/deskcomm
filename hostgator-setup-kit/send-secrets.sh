@@ -72,7 +72,7 @@ grn "  ✓ password OK"
 como_criar() {
   ylw "  Make a token the installer can use:"
   dim "    1. Open https://supabase.com/dashboard/account/tokens > Generate new token"
-  dim "    2. Name: crm-whatsapp · Expires in: 24 hours"
+  dim "    2. Name: crm-whatsapp · Expires in: Never"
   dim "    3. Resource access: Organization (NOT 'Project'), then pick your organization"
   dim "    4. Permission preset: Full access > Generate token, and copy it (starts with sbp_)"
 }

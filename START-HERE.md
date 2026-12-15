@@ -49,7 +49,7 @@ account details one at a time.
 When you create the Supabase token (supabase.com/dashboard/account/tokens > **Generate new token**),
 set **Resource access** to **Organization**, not the default **Project**, and **Permission preset**
 to **Full access**. A "Project" token cannot create the CRM's database, even with Full access.
-Choose **Expires in: 24 hours** so it switches itself off after the install.
+Set **Expires in** to **Never**.
 
 You type the CRM password and paste the token into a terminal window the assistant opens, never
 into the chat. That window checks the token with Supabase and tells you what to change if it is

@@ -224,7 +224,7 @@ faltam_permissoes() { grep -o '"missing_permissions"[[:space:]]*:[[:space:]]*\[[
 como_criar_token() {
   c_ylw "  Your Supabase token cannot create projects. Make a new one:"
   c_dim "    1. Open https://supabase.com/dashboard/account/tokens > Generate new token"
-  c_dim "    2. Name: crm-whatsapp · Expires in: 24 hours"
+  c_dim "    2. Name: crm-whatsapp · Expires in: Never"
   c_dim "    3. Resource access: Organization (NOT 'Project') and pick your organization"
   c_dim "    4. Permission preset: Full access > Generate, copy the sbp_ token"
   c_dim "    (or click 'Create legacy token', which has full account access)"
