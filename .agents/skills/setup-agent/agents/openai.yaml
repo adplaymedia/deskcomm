@@ -1,6 +1,6 @@
 interface:
-  display_name: "Setup AI agent bisnis"
-  short_description: "Wawancara singkat, terus bikin, tes, dan publish AI agent WhatsApp lewat API CRM"
-  default_prompt: "Setup AI agent buat bisnis aku"
+  display_name: "Set up a business AI agent"
+  short_description: "Configure, test, and publish a WhatsApp AI agent through the CRM API"
+  default_prompt: "Set up an AI agent for my business. Guide me in English."
 policy:
   allow_implicit_invocation: true

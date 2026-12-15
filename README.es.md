@@ -1,6 +1,6 @@
 <div align="center">
 
-[🇧🇷 Português](README.md) · [🇺🇸 English](README.en.md) · 🇪🇸 Español
+[English installation guide](README.md) · [🇺🇸 English](README.en.md) · 🇪🇸 Español
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/brand/deskcomm-logo-dark.svg">
@@ -27,13 +27,13 @@
 
 > ### ☁️ Edición Hostinger — corre este CRM en producción con 1 comando
 >
-> Esta es la edición de **Thalena Lima** de [DeskcommCRM](https://github.com/melgarafael/DeskcommCRM),
-> con el paso a paso para instalar en un **VPS de Hostinger**. El código, el instalador y las
-> actualizaciones son los del proyecto original — instalas directo desde allí y recibes cada
-> versión nueva con el botón "Actualizar ahora", sin depender de esta página.
+> Esta es la **edición AdPlay** de [DeskcommCRM](https://github.com/melgarafael/DeskcommCRM).
+> La interfaz de la aplicación está en indonesio. Las guías de instalación de AdPlay están en inglés.
+> Instala desde `adplaymedia/deskcomm` para conservar esta edición. Las actualizaciones
+> consultan las versiones de AdPlay. Todavía no hay una versión publicada de AdPlay.
 >
-> **[👉 Contratar el VPS de Hostinger con mi enlace](https://www.hostg.xyz/aff_c?offer_id=6&aff_id=221622&url_id=5038&source=deskcomm)** —
-> plan **KVM 2** (2 vCPU / 8 GB), con datacenter en Brasil.
+> **[👉 Contratar el VPS de Hostinger con mi enlace](https://www.hostg.xyz/aff_c?offer_id=1461&aff_id=241766&url_id=7242&aff_sub=wavideo)** —
+> plan **KVM 2** (2 vCPU / 8 GB), Elige el centro de datos disponible más cercano a tus clientes. Este es un enlace de afiliado.
 >
 > 📘 **[Guía completa (en portugués): DeskcommCRM en Hostinger, paso a paso](docs/deploy-hostinger/README.md)**
 >
@@ -41,7 +41,7 @@
 > Te dice qué plan contratar y te devuelve el comando exacto para tu caso:
 >
 > ```bash
-> curl -fsSL https://raw.githubusercontent.com/thalena-lima/deskcomm/main/hostgator-setup-kit/comecar.sh | bash
+> curl -fsSL https://raw.githubusercontent.com/adplaymedia/deskcomm/main/hostgator-setup-kit/comecar.sh | bash
 > ```
 >
 > *(¿prefieres leer antes de ejecutar? clona el repo y corre `bash hostgator-setup-kit/comecar.sh` —
@@ -75,9 +75,9 @@ presiona Enter.
 Ya dentro del VPS:
 
 ```bash
-git clone https://github.com/melgarafael/DeskcommCRM.git
+git clone https://github.com/adplaymedia/deskcomm.git DeskcommCRM
 cd DeskcommCRM
-bash hostgator-setup-kit/install.sh
+DESKCOMM_BUILD_LOCAL=1 bash hostgator-setup-kit/install.sh
 ```
 
 Eso es todo. **No instalas Node, ni pnpm, ni compilas nada** — la imagen de la app ya viene
@@ -87,7 +87,7 @@ lista. Si falta Docker, el instalador pregunta y lo instala solo.
 
 | Ítem | Dónde conseguirlo |
 |---|---|
-| **VPS con Docker** | [Hostinger](https://www.hostg.xyz/aff_c?offer_id=6&aff_id=221622&url_id=5038&source=deskcomm) (KVM 2, [guía](docs/deploy-hostinger/README.md)) — o cualquier VPS con Docker. 4 GB de RAM como mínimo |
+| **VPS con Docker** | [Hostinger](https://www.hostg.xyz/aff_c?offer_id=1461&aff_id=241766&url_id=7242&aff_sub=wavideo) (KVM 2, [guía](docs/deploy-hostinger/README.md)) — o cualquier VPS con Docker. 4 GB de RAM como mínimo |
 | **Dominio** | Un registro **A** apuntando a la IP del VPS (ej.: `crm.tuempresa.com`) |
 | **Base de datos** | Cuenta gratis en [supabase.com](https://supabase.com) — 3 claves + la cadena de conexión del **Session pooler** |
 | **IA** | Una clave de **OpenRouter**, **Anthropic** u **OpenAI** — el instalador pregunta cuál quieres |
@@ -281,7 +281,7 @@ Detalles: [`ARCHITECTURE.md`](ARCHITECTURE.md).
 > Esta sección es para quien va a tocar el código.
 
 ```bash
-git clone https://github.com/melgarafael/DeskcommCRM.git
+git clone https://github.com/adplaymedia/deskcomm.git DeskcommCRM
 cd DeskcommCRM
 
 nvm use                     # Node 22

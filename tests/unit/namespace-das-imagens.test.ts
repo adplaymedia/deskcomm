@@ -238,10 +238,12 @@ describe("o kit aponta para o que o CI realmente publica", () => {
     // mesmo commit fica vermelho AQUI, contra seis arquivos que ele não tocou.
     // Medido nos dois sentidos, com a URL fixa e com ela derivada (ver cabeçalho).
     const repo = `https://github.com/${DONO_DESTE_REPO}/DeskcommCRM`;
-    for (const script of ["install.sh", "comecar.sh"]) {
+    for (const script of ["install.sh"]) {
       const texto = fs.readFileSync(path.join(RAIZ, "hostgator-setup-kit", script), "utf8");
       expect(texto).toContain(`REPO_URL="\${REPO_URL:-${repo}.git}"`);
     }
+    const entrada = fs.readFileSync(path.join(RAIZ, "hostgator-setup-kit/comecar.sh"), "utf8");
+    expect(entrada).toContain('REPO_URL="${REPO_URL:-https://github.com/adplaymedia/deskcomm.git}"');
     expect(COMUM).toContain(`local url="\${1:-${repo}.git}" ref`);
     for (const dockerfile of ["Dockerfile", "Dockerfile.worker", "Dockerfile.scheduler"]) {
       expect(fs.readFileSync(path.join(RAIZ, dockerfile), "utf8")).toContain(

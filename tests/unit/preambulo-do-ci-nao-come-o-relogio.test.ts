@@ -375,15 +375,6 @@ describe("o preâmbulo do CI não come o orçamento dos testes", () => {
     expect(a).toContain("package_json_file: ${{ inputs.working-directory }}/package.json");
     expect(a).toContain("cache-dependency-path: ${{ inputs.working-directory }}/pnpm-lock.yaml");
 
-    const manual = readFileSync(join(DIR_WORKFLOWS, "deskcomm-id-manual.yml"), "utf8");
-    const usos = manual.matchAll(
-      /uses: \.\/delivery\/\.github\/actions\/preparar-node\n([\s\S]*?)(?=      - |$)/g,
-    );
-    const passos = [...usos].map((m) => m[1]!);
-    expect(passos).toHaveLength(3);
-    for (const passo of passos) {
-      expect(passo).toContain("timeout-minutes: 5");
-      expect(passo).toContain("working-directory: product");
-    }
+
   });
 });

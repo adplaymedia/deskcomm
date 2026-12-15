@@ -1,13 +1,12 @@
 # Repository Guidelines
 
-> **Pasang CRM ini atau bikin AI agent? (bahasa Indonesia)**
-> Kalau user minta *install / pasang CRM*, ikutin skill `install-crm`
-> (`.agents/skills/install-crm/SKILL.md`). Kalau user minta *setup / bikin AI agent* buat
-> bisnisnya, ikutin skill `setup-agent` (`.agents/skills/setup-agent/SKILL.md`).
-> Dua-duanya jalan dari laptop user (Claude Code / Codex yang tersambung ke Hostinger MCP), buat
-> orang yang gak bisa ngoding: ngomong bahasa Indonesia, satu pertanyaan sekali jalan, user gak
-> pernah disuruh buka terminal VPS, dan jangan ubah kode sumber. Mulai dari `START-HERE.md`.
-> Sisa file ini buat developer.
+> **Install the CRM or configure an AI agent?**
+> For installation, use `install-crm` in `.agents/skills/install-crm/SKILL.md`.
+> For business agent setup, use `setup-agent` in `.agents/skills/setup-agent/SKILL.md`.
+> Run from the user's laptop through Hostinger MCP. Guide the user in English, one question
+> at a time. Only the app interface defaults to Indonesian. Start with `START-HERE.md`.
+> Do not ask the user to operate the VPS terminal or modify application source.
+> The rest of this file is for developers.
 
 > Contrato portável para **qualquer** agente de código (Codex, Cursor, OpenCode, Antigravity, Copilot).
 > Este arquivo é o núcleo. A **doutrina completa e não-negociável vive em [`CLAUDE.md`](CLAUDE.md)** —
@@ -31,7 +30,7 @@ Stack canônica (major; a versão exata é o `package.json`):
 
 Next.js 16 (App Router, Turbopack) · React 19 · TypeScript 6 estrito · Tailwind 4 (config em CSS) ·
 shadcn/ui (`new-york`) · Supabase (Postgres + Auth + Realtime + Storage) · Zod 4 · Vitest 4 ·
-Playwright 1 · Sentry 11 · WAHA 2026.7.2 (engine NOWEB) · Upstash Redis · Vercel AI Gateway
+Playwright 1 · Sentry 11 · WAHA 2026.11.1 (engine NOWEB) · Upstash Redis · Vercel AI Gateway
 (`@ai-sdk/anthropic|openai|google`).
 
 > As majors acima são verificadas contra o `package.json` por

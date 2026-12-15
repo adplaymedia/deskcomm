@@ -1,11 +1,18 @@
 ---
 name: install-crm
-description: 'Pasang CRM WhatsApp Deskcomm (fork adplaymedia/deskcomm) ke VPS Hostinger user, dari Claude Code atau Codex di LAPTOP user lewat Hostinger MCP, buat orang yang gak bisa ngoding, dalam bahasa Indonesia, satu pertanyaan sekali jalan. Pakai SELALU kalau user bilang "install CRM", "pasang CRM WhatsApp", "install deskcomm", "ikutin START-HERE.md", atau paste link repo ini dan minta dipasang ke VPS. Bukan buat bikin AI agent (itu setup-agent).'
+description: "Install the AdPlay WhatsApp CRM on a Hostinger VPS from the user's laptop through Hostinger MCP. Guide nontechnical users in English, one question at a time. Keep the app interface Indonesian. Use for install CRM, install Deskcomm, or START-HERE.md requests. Use setup-agent for business agent configuration."
 metadata:
-  bahasa: Indonesia
+  language: English
   sumber-kebenaran: hostgator-setup-kit/install.sh
   skill-induk: deskcomm-instalar
 ---
+
+## Language policy
+
+Use English for all conversation, explanations, questions, and setup instructions. Translate
+the quoted dialogue examples below into English when using them. Only the CRM interface
+language is Indonesian (`APP_LOCALE=id`). Do not infer the business agent's reply language
+from the UI language; use the language requested by the business owner.
 
 # Pasang CRM WhatsApp ke VPS Hostinger, dari laptop
 
@@ -24,8 +31,7 @@ beda, yang bener installer-nya.
 
 ## Cara ngomong
 
-1. Bahasa Indonesia santai, kayak jelasin ke temen. Panggil user "kamu". Istilah teknis
-   diterjemahin: "server", "kunci akses", "alamat CRM", bukan "env var" atau "container".
+1. Speak clear, friendly English. Explain technical terms in plain language.
 2. **Satu pertanyaan sekali jalan.** Tanya, tunggu jawaban, lanjut.
 3. **Sebelum minta kunci, jelasin dulu itu kunci apa dan ambilnya di mana**, langkah demi langkah,
    pakai nama tombol yang ada di layar.

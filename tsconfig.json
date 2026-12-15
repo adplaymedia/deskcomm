@@ -42,7 +42,6 @@
     ".next",
     "dist",
     "scripts/**",
-    "export-inventory.ts",
     "**/*.test.ts",
     "**/*.test.tsx",
     "tests/**"

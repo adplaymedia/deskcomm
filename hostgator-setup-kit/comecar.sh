@@ -9,16 +9,16 @@
 #
 # Uso:
 #   bash comecar.sh
-#   curl -fsSL https://raw.githubusercontent.com/melgarafael/DeskcommCRM/main/hostgator-setup-kit/comecar.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/adplaymedia/deskcomm/main/hostgator-setup-kit/comecar.sh | bash
 #
 set -euo pipefail
 
-REPO_URL="${REPO_URL:-https://github.com/melgarafael/DeskcommCRM.git}"
-# Link da Hostinger (edição Thalena Lima). Mesma URL e mesmo rótulo
+REPO_URL="${REPO_URL:-https://github.com/adplaymedia/deskcomm.git}"
+# Link de afiliado Hostinger da edição AdPlay. Mesma URL e mesmo rótulo
 # do README: uma promessa só, num lugar só — duas redações da mesma oferta viram
 # duas ofertas.
-VPS_URL="https://www.hostg.xyz/aff_c?offer_id=6&aff_id=221622&url_id=5038&source=deskcomm"
-COMUNIDADE_URL="https://lp-comunidade.automatiklabs.com.br"
+VPS_URL="https://www.hostg.xyz/aff_c?offer_id=1461&aff_id=241766&url_id=7242&aff_sub=wavideo"
+COMUNIDADE_URL="https://github.com/adplaymedia/deskcomm/issues"
 
 # ── Aparência ───────────────────────────────────────────────────────────────
 # Gêmeas das do install.sh (que por sua vez é standalone porque roda antes do
@@ -59,8 +59,8 @@ banner() {
 LOGO
   fi
   printf '\n'
-  c_dim "  Agentes de IA que atendem no WhatsApp, dentro do seu CRM."
-  c_dim "  Open-source · roda no seu servidor · os dados são seus."
+  c_dim "  WhatsApp AI agents inside your CRM. App interface: Indonesian."
+  c_dim "  Open source. Runs on your server. Your data stays yours."
 }
 
 # ── Entrada do teclado ──────────────────────────────────────────────────────
@@ -105,11 +105,11 @@ abrir() {
   tem_navegador || return 0
   local sim=""
   # EOF aqui não é motivo para abrir nada: na dúvida, não age.
-  perguntar sim "  Abro isso no seu navegador agora? (S/n) " "S" || return 0
+  perguntar sim "  Open this in your browser now? (Y/n) " "Y" || return 0
   case "$sim" in [Nn]*) return 0;; esac
   if [ "$(uname -s)" = "Darwin" ]; then open "$1" >/dev/null 2>&1 || true
   else xdg-open "$1" >/dev/null 2>&1 || true; fi
-  c_grn "  ✓ abri no navegador. Volte aqui quando terminar."
+  c_grn "  Opened in your browser. Return here when you are ready."
 }
 
 # ── O que contratar ─────────────────────────────────────────────────────────
@@ -121,41 +121,39 @@ abrir() {
 mostrar_requisitos() {
   cat <<REQ
 
-  O CRM roda 24 horas por dia, com o WhatsApp junto. Para isso ele precisa de:
+  Run your CRM and WhatsApp around the clock. You need:
 
-    • VPS Hostinger KVM 2 (ou superior) — 2 vCPU e 8 GB de RAM
-      O mínimo para operar é 2 vCPU e 4 GB: o WhatsApp usa cerca de 150 MB por
-      número conectado, e a stack inteira tem 7 serviços. O KVM 1 opera no limite.
-    • Ubuntu 22.04 LTS ou 24.04 LTS, sem aplicativo pré-instalado
-    • Localização Brasil (São Paulo) — é o que segura a latência do WhatsApp
+    • Hostinger KVM 2 or higher, with 2 vCPU and 8 GB RAM
+      Minimum: 2 vCPU and 4 GB RAM. Extra memory helps build this edition.
+    • Ubuntu 22.04 LTS or 24.04 LTS, without a preinstalled app
+    • An available datacenter close to your customers
 
-  Onde contratar:
+  Garry's Hostinger affiliate link. Purchases may earn Garry a commission:
 
        ${VPS_URL}
 
-  Guia passo a passo da Hostinger:
+  English Hostinger installation guide:
 
-       https://github.com/thalena-lima/deskcomm/blob/main/docs/deploy-hostinger/README.md
+       https://github.com/adplaymedia/deskcomm/blob/main/docs/deploy-hostinger/README.md
 
 REQ
-  c_dim "  O CRM é MIT e roda em qualquer servidor — se você já tem um, ou prefere"
-  c_dim "  outro provedor, funciona igual."
+  c_dim "  The CRM is MIT licensed and can run on another suitable VPS."
+  c_dim "  Use the AdPlay fork to keep the Indonesian interface."
   printf '\n'
 }
 
 comando_de_instalacao() {
   cat <<CMD
 
-  Já dentro do servidor, cole isto:
+  On your VPS, run:
 
        git clone ${REPO_URL} deskcommcrm
        cd deskcommcrm
-       bash hostgator-setup-kit/install.sh
+       DESKCOMM_BUILD_LOCAL=1 bash hostgator-setup-kit/install.sh
 
-  O instalador cuida do resto: instala o Docker se faltar, cria o banco,
-  configura o domínio com HTTPS e sobe o CRM. Ele pergunta o que só você sabe
-  (o domínio, as chaves, a senha do primeiro acesso) e valida cada resposta na
-  hora — nada de descobrir um dado errado dez minutos depois.
+  The installer configures Docker, the database, HTTPS, and your owner account.
+  This edition builds from AdPlay source to include Indonesian. For English
+  guidance through the installation, follow START-HERE.md with Claude Code or Codex.
 
 CMD
 }
@@ -166,7 +164,7 @@ banner
 if [ -z "$TTY_IN" ]; then
   # Sem teclado (pipe puro, CI): não dá para conduzir ninguém. Entrega os dois
   # caminhos de uma vez, em vez de escolher um por conta própria.
-  c_ylw "  (sem terminal interativo — segue o resumo dos dois caminhos)"
+  c_ylw "  No interactive terminal. Here are the requirements and installation commands."
   mostrar_requisitos
   comando_de_instalacao
   exit 0
@@ -175,18 +173,18 @@ fi
 while :; do
   cat <<MENU
 
-  Onde o seu CRM vai rodar?
+  Where will your CRM run?
 
-    1) Ainda não tenho servidor
-    2) Já tenho um servidor (VPS), mas estou no meu computador
-    3) Já estou dentro do servidor agora
+    1) I do not have a VPS yet
+    2) I have a VPS and am using my laptop
+    3) I am already connected to the VPS
 
 MENU
   # Enter cai no 1 de propósito: quem já tem servidor costuma chegar ao produto
   # pelo README com o SSH aberto e ir direto ao install.sh. Quem chega por AQUI
   # — um vídeo, a comunidade, um link solto — é, na maioria, quem ainda não tem.
-  if ! perguntar escolha "  Digite 1, 2 ou 3 (Enter = 1): " "1"; then
-    c_ylw "  (a entrada terminou — deixo os dois caminhos aqui)"
+  if ! perguntar escolha "  Choose 1, 2, or 3 (Enter = 1): " "1"; then
+    c_ylw "  Input ended. Here are the requirements and installation commands."
     mostrar_requisitos
     comando_de_instalacao
     exit 0
@@ -196,19 +194,19 @@ MENU
     1)
       mostrar_requisitos
       abrir "$VPS_URL"
-      c_dim "  Quando o servidor estiver de pé, rode este mesmo comando de novo e"
-      c_dim "  escolha a opção 2 — eu te dou o passo seguinte."
+      c_dim "  When your VPS is ready, run this command again and"
+      c_dim "  choose option 2 for the next step."
       ;;
     2)
       cat <<SSH
 
-  Entre no servidor pelo terminal, com o IP que aparece no painel da VPS e a
-  senha de root que você criou. A Hostinger usa a porta 22, a padrão do SSH:
+  Connect using the IP from hPanel and your root password.
+  Hostinger uses the default SSH port, 22:
 
-       ssh root@SEU_IP_AQUI
+       ssh root@YOUR_VPS_IP
 
-  (Em outro provedor, use a porta que ele informou: ssh -p PORTA root@SEU_IP.
-  Sem terminal no computador? O painel da Hostinger tem um terminal no navegador.)
+  For another provider, use its SSH port: ssh -p PORT root@YOUR_VPS_IP.
+  Hostinger also provides a browser terminal in hPanel.
 
 SSH
       comando_de_instalacao
@@ -221,36 +219,35 @@ SSH
         # código está a uma tecla de instalar a stack inteira nele. Mostrar o
         # hostname é o que faz a pessoa perceber onde ela está de verdade.
         printf '\n'
-        c_ylw "  Atenção: isso instala o CRM NESTA máquina — $(hostname 2>/dev/null || echo 'esta')."
-        c_ylw "  Se você está no seu computador pessoal, e não no servidor, responda n."
+        c_ylw "  This installs the CRM on THIS machine: $(hostname 2>/dev/null || echo 'this computer')."
+        c_ylw "  If this is your personal computer rather than the VPS, answer n."
         # EOF aqui cai no ramo de NÃO instalar: este é o único ponto do script
         # que muda a máquina, e "não consegui perguntar" nunca vira um sim.
-        perguntar ok "  Continuar? (s/N) " "N" || ok="N"
+        perguntar ok "  Continue? (y/N) " "N" || ok="N"
         case "$ok" in
-          [Ss]*)
-            c_grn "  ✓ achei o instalador aqui do lado. Começando."
+          [SsYy]*)
+            c_grn "  Installer found. Starting."
             printf '\n'
-            exec bash "$(dirname "$0")/install.sh"
+            exec env DESKCOMM_BUILD_LOCAL=1 bash "$(dirname "$0")/install.sh"
             ;;
         esac
-        c_dim "  Ok, não instalei nada. Escolha 1 ou 2 se precisar do outro caminho."
+        c_dim "  Nothing installed. Choose 1 or 2 for the other options."
         continue
       fi
-      c_ylw "  Você está no servidor, mas o projeto ainda não foi baixado aqui."
+      c_ylw "  You are on the VPS, but the project has not been downloaded yet."
       comando_de_instalacao
       break
       ;;
     *)
-      c_ylw "  Não entendi '${escolha}'. Digite 1, 2 ou 3."
+      c_ylw "  Unknown choice '${escolha}'. Enter 1, 2, or 3."
       ;;
   esac
 done
 
 cat <<FIM
-  ─── Quando travar ────────────────────────────────────────
+  --- Need help? ---
 
-  Tem gente rodando exatamente este CRM na comunidade, e é lá que saem os
-  avisos de versão nova:
+  Report an installation issue in the AdPlay repository:
 
        ${COMUNIDADE_URL}
 

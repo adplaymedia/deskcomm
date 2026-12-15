@@ -1,6 +1,6 @@
 <div align="center">
 
-[🇧🇷 Português](README.md) · 🇺🇸 English · [🇪🇸 Español](README.es.md)
+[English installation guide](README.md) · 🇺🇸 English · [🇪🇸 Español](README.es.md)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/brand/deskcomm-logo-dark.svg">
@@ -27,21 +27,21 @@
 
 > ### ☁️ Hostinger edition — run this CRM in production with one command
 >
-> This is **Thalena Lima**'s edition of [DeskcommCRM](https://github.com/melgarafael/DeskcommCRM),
-> with a step-by-step guide for a **Hostinger VPS**. The code, the installer and the updates are
-> the original project's — you install straight from there and get every new version through the
-> "Update now" button, without depending on this page.
+> This is the **AdPlay edition** of [DeskcommCRM](https://github.com/melgarafael/DeskcommCRM).
+> The app interface defaults to Indonesian. Installation guides and assistant guidance use English.
+> Install from `adplaymedia/deskcomm` to keep this edition. Updates follow AdPlay releases.
+> No AdPlay release has been published yet.
 >
-> **[👉 Get the Hostinger VPS with my link](https://www.hostg.xyz/aff_c?offer_id=6&aff_id=221622&url_id=5038&source=deskcomm)** —
-> **KVM 2** plan (2 vCPU / 8 GB), with a datacenter in Brazil.
+> **[👉 Get the Hostinger VPS with my link](https://www.hostg.xyz/aff_c?offer_id=1461&aff_id=241766&url_id=7242&aff_sub=wavideo)** —
+> **KVM 2** plan (2 vCPU / 8 GB), Choose the available datacenter closest to your customers. This is an affiliate link.
 >
-> 📘 **[Full guide (Portuguese): DeskcommCRM on Hostinger, step by step](docs/deploy-hostinger/README.md)**
+> 📘 **[Full guide (English): DeskcommCRM on Hostinger, step by step](docs/deploy-hostinger/README.md)**
 >
 > **No server yet?** Run this **on your own computer** (macOS, Linux or WSL). It tells you which
 > plan to buy and hands you the exact command for your case:
 >
 > ```bash
-> curl -fsSL https://raw.githubusercontent.com/thalena-lima/deskcomm/main/hostgator-setup-kit/comecar.sh | bash
+> curl -fsSL https://raw.githubusercontent.com/adplaymedia/deskcomm/main/hostgator-setup-kit/comecar.sh | bash
 > ```
 >
 > *(prefer to read before executing? clone the repo and run `bash hostgator-setup-kit/comecar.sh` —
@@ -74,9 +74,9 @@ That is not a freeze: the terminal is hiding your password. Type (or paste) it a
 Once inside the VPS:
 
 ```bash
-git clone https://github.com/melgarafael/DeskcommCRM.git
+git clone https://github.com/adplaymedia/deskcomm.git DeskcommCRM
 cd DeskcommCRM
-bash hostgator-setup-kit/install.sh
+DESKCOMM_BUILD_LOCAL=1 bash hostgator-setup-kit/install.sh
 ```
 
 That's it. **You don't install Node, or pnpm, or compile anything** — the app image is
@@ -86,7 +86,7 @@ prebuilt. If Docker is missing, the installer asks and installs it for you.
 
 | Item | Where to get it |
 |---|---|
-| **VPS with Docker** | [Hostinger](https://www.hostg.xyz/aff_c?offer_id=6&aff_id=221622&url_id=5038&source=deskcomm) (KVM 2, [guide](docs/deploy-hostinger/README.md)) — or any VPS with Docker. 4 GB RAM minimum |
+| **VPS with Docker** | [Hostinger](https://www.hostg.xyz/aff_c?offer_id=1461&aff_id=241766&url_id=7242&aff_sub=wavideo) (KVM 2, [guide](docs/deploy-hostinger/README.md)) — or any VPS with Docker. 4 GB RAM minimum |
 | **Domain** | An **A** record pointing to your VPS IP (e.g. `crm.yourcompany.com`) |
 | **Database** | Free account at [supabase.com](https://supabase.com) — 3 keys + the **Session pooler** connection string |
 | **AI** | An **OpenRouter**, **Anthropic** or **OpenAI** key — the installer asks which one you want |
@@ -163,6 +163,9 @@ walks you through everything, in Portuguese.
 ---
 
 ## 🔄 Updating
+
+AdPlay installations check AdPlay releases. No AdPlay release is published yet. The release-based
+steps below apply only after a compatible AdPlay release is available. Rafael's releases are not installed automatically.
 
 New version out? There are two paths, and the first one needs no terminal.
 
@@ -304,7 +307,7 @@ Details: [`ARCHITECTURE.md`](ARCHITECTURE.md).
 > This section is for people who will change the code.
 
 ```bash
-git clone https://github.com/melgarafael/DeskcommCRM.git
+git clone https://github.com/adplaymedia/deskcomm.git DeskcommCRM
 cd DeskcommCRM
 
 nvm use                     # Node 22

@@ -1,11 +1,18 @@
 ---
 name: setup-agent
-description: 'Bikin dan publish AI agent WhatsApp buat bisnis user di CRM Deskcomm yang udah ke-install (fork adplaymedia/deskcomm), dari Claude Code atau Codex di laptop user, dengan wawancara singkat dan santai dalam bahasa Indonesia, lewat API resmi CRM, tanpa ngubah kode. Bisa jalan sebelum WhatsApp disambungin. Pakai SELALU kalau user bilang "setup AI agent", "bikin agent buat bisnis aku", "ajarin AI-nya soal bisnis aku", "setup my agent", atau udah selesai install dan nanya "terus AI-nya gimana?".'
+description: "Configure and publish a WhatsApp AI agent in an installed AdPlay CRM through its official API, without changing app source. Guide the user in English. The app UI remains Indonesian. Use for setup AI agent, configure my agent, or business agent requests."
 metadata:
-  bahasa: Indonesia
+  language: English
   syarat: CRM jalan (install-crm), kunci AI tersimpan di AI > Kredensial
   referensi: .agents/skills/deskcomm-cliente-novo, .agents/skills/deskcomm-prompt
 ---
+
+## Language policy
+
+Use English for all conversation, explanations, questions, and setup instructions. Translate
+the quoted dialogue examples below into English when using them. Only the CRM interface
+language is Indonesian (`APP_LOCALE=id`). Do not infer the business agent's reply language
+from the UI language; use the language requested by the business owner.
 
 # Setup AI agent bisnis, dari laptop
 
@@ -18,8 +25,7 @@ agent lewat API CRM, ngetes, terus nyalain begitu WhatsApp-nya kesambung.
 (`/api/v1/ai/...`), sama persis kayak tombol di layar. Baca database boleh (buat nyari ID), tulis
 langsung ke database **gak boleh**.
 
-Cara ngomong sama kayak `install-crm`: bahasa Indonesia santai, "kamu", satu pertanyaan sekali
-jalan, jangan nampilin kunci atau token di chat.
+Use clear English, ask one question at a time, and never display keys or tokens in chat.
 
 ## 0. Cek syarat (diam-diam, laporin yang kurang aja)
 
@@ -63,7 +69,7 @@ Terus rangkum dalam satu pesan pendek dan tanya: "Udah bener semua? Ada yang mau
 
 ## 2. Tulis instruksinya
 
-Tulis `system_prompt` dalam bahasa Indonesia, sebagai SOP buat admin baru. Isinya:
+Write `system_prompt` in the business owner's requested customer language. Include:
 
 - Siapa dia: admin WhatsApp <nama bisnis>, tugasnya jawab pertanyaan dan nerima pesanan.
 - Info bisnis lengkap dari obrolan tadi (produk dan harga persis, jam, lokasi, cara pesan dan bayar).
