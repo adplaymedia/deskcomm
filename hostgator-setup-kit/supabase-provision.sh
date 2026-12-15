@@ -183,8 +183,8 @@ moldura "DeskcommCRM · criando seu banco no Supabase"
 if [ -z "${SUPABASE_ACCESS_TOKEN:-}" ]; then
   c_red "✖ Falta o token de acesso do Supabase."
   printf '\n' >&2
-  c_dim "  1. Abra https://supabase.com/dashboard/account/tokens"
-  c_dim "  2. Generate new token, dê um nome (ex.: deskcommcrm) e copie"
+  c_dim "  1. Abra https://supabase.com/dashboard/account/tokens > Generate new token"
+  c_dim "  2. Resource access: Organization (not 'Project') · Permission preset: Full access"
   c_dim "  3. Rode:  export SUPABASE_ACCESS_TOKEN=sbp_...  e tente de novo"
   printf '\n' >&2
   exit 1
@@ -213,14 +213,55 @@ api() {
   fi
 }
 
+# Supabase scoped tokens (Oct 2026): the dashboard's "Generate new token" now
+# defaults to Resource access = "Project", which only reaches projects that
+# already exist. Such a token answers 403 "Missing required permission(s): …"
+# here, and the old code read that as "no organization", sending people to look
+# for an organization they already had. These helpers turn any 403 into the
+# exact fix, in the dashboard's own words.
+faltam_permissoes() { grep -o '"missing_permissions"[[:space:]]*:[[:space:]]*\[[^]]*\]' <<<"$1" | sed 's/.*\[//; s/\]//; s/"//g' || true; }
+
+como_criar_token() {
+  c_ylw "  Your Supabase token cannot create projects. Make a new one:"
+  c_dim "    1. Open https://supabase.com/dashboard/account/tokens > Generate new token"
+  c_dim "    2. Name: crm-whatsapp · Expires in: 24 hours"
+  c_dim "    3. Resource access: Organization (NOT 'Project') and pick your organization"
+  c_dim "    4. Permission preset: Full access > Generate, copy the sbp_ token"
+  c_dim "    (or click 'Create legacy token', which has full account access)"
+}
+
+erro_de_permissao() {
+  local resposta="$1" faltando
+  faltando="$(faltam_permissoes "$resposta")"
+  if [ -n "$faltando" ] || grep -qE '"message"[[:space:]]*:[[:space:]]*"(Forbidden|Unauthorized|Invalid access token)' <<<"$resposta"; then
+    c_red "  Supabase refused the token${faltando:+ (missing: $faltando)}."
+    como_criar_token
+    return 0
+  fi
+  return 1
+}
+
 # ── 1. Organização ──────────────────────────────────────────────────────────
 step "Descobrindo a organização"
 ORG_ID="${SUPABASE_ORG_ID:-}"
 if [ -z "$ORG_ID" ]; then
   orgs="$(api GET /organizations)"
   ORG_ID="$(json_str "$orgs" id)"
-  [ -n "$ORG_ID" ] || die "Não achei nenhuma organização. Confira o token."
-  c_grn "✓ organização: $(json_str "$orgs" name) ($ORG_ID)"
+  if [ -n "$ORG_ID" ]; then
+    c_grn "✓ organização: $(json_str "$orgs" name) ($ORG_ID)"
+  else
+    # A token without "Organizations" read can often still list projects; if
+    # every project it sees sits in ONE organization, that is the one to use.
+    projs="$(api GET /projects)"
+    unicas="$(grep -o '"organization_id"[[:space:]]*:[[:space:]]*"[^"]*"' <<<"$projs" | sed 's/.*"\([^"]*\)"$/\1/' | sort -u || true)"
+    if [ -n "$unicas" ] && [ "$(printf '%s\n' "$unicas" | wc -l | tr -d ' ')" = 1 ]; then
+      ORG_ID="$unicas"
+      c_grn "✓ organização: $ORG_ID (from your existing projects)"
+    else
+      erro_de_permissao "$orgs" || c_red "  Supabase answered: $(printf '%s' "$orgs" | head -c 300)"
+      die "Could not find your Supabase organization. Fix the token as above, or set SUPABASE_ORG_ID=<id from supabase.com/dashboard/org/<id>>."
+    fi
+  fi
 fi
 
 # ── 2. Senha do banco ───────────────────────────────────────────────────────
@@ -263,7 +304,13 @@ fi
 step "Criando o projeto '$PROJECT_NAME' em $REGION"
 created="$(api POST /projects "{\"name\":\"$PROJECT_NAME\",\"organization_id\":\"$ORG_ID\",\"region\":\"$REGION\",\"db_pass\":\"$DB_PASS\"}")"
 REF="$(json_str "$created" ref)"
-[ -n "$REF" ] || { c_red "Resposta da API:"; printf '%s\n' "$created" >&2; die "Não consegui criar o projeto."; }
+if [ -z "$REF" ]; then
+  if erro_de_permissao "$created"; then
+    die "Não consegui criar o projeto: the token has no permission to create projects."
+  fi
+  c_red "Resposta da API:"; printf '%s\n' "$created" >&2
+  die "Não consegui criar o projeto."
+fi
 c_grn "✓ projeto criado: $REF"
 
 # ── 4. Espera ficar de pé ───────────────────────────────────────────────────

@@ -122,13 +122,20 @@ Jelasin dulu: "CRM-nya nyimpen semua chat, kontak, sama pesanan di Supabase. Gra
 bikin akun dan kasih aku satu kunci, namanya access token. Project database-nya nanti aku yang
 bikinin otomatis, nanti kamu bisa lihat muncul di dashboard Supabase kamu."
 
-Langkahnya buat user:
+Langkahnya buat user (label persis seperti di dialog Supabase, Desember 2026):
 
 1. Buka **supabase.com**, klik **Start your project**, daftar (paling gampang pakai GitHub atau Google).
 2. Buka **supabase.com/dashboard/account/tokens** (atau: foto profil > **Account preferences** >
-   **Access Tokens**).
-3. Klik **Generate new token**, kasih nama `crm-whatsapp`, klik generate.
-4. Copy token-nya (diawali `sbp_`), paste ke sini.
+   **Access Tokens**), klik **Generate new token**.
+3. **Name:** `crm-whatsapp`. **Expires in:** `24 hours` (token-nya mati sendiri besok, gak perlu
+   dihapus manual).
+4. **Resource access:** pilih **Organization**, JANGAN biarin di **Project** (itu default-nya dan
+   ditandai "Recommended"). Token "Project" cuma bisa nyentuh project yang udah ada, jadi gak bisa
+   bikin database baru, walaupun preset-nya Full access. Ini jebakan nomor satu. Terus pilih
+   organisasinya di kolom **Organization**.
+5. **Permission preset:** pilih **Full access**. Klik generate, copy token-nya (diawali `sbp_`).
+   Jangan paste ke chat: nanti dimasukin lewat jendela terminal di langkah 6.
+   (Alternatif: tombol **Create legacy token** juga jalan, aksesnya penuh ke seluruh akun.)
 
 Kenapa token, bukan bikin project manual: project yang dibikin manual butuh password database yang
 gak bisa diambil lagi lewat API, jadi user harus copy 2-4 nilai. Token = satu paste. Kalau user
@@ -153,8 +160,10 @@ alamat gratis dari IP VPS kamu."
 
 Terus satu-satu:
 1. "Email buat login ke CRM?"
-2. "Password buat login? Minimal 8 karakter." (jangan diulang di chat)
-3. "Nama bisnis kamu? Ini nama yang muncul di CRM." (contoh: Dallas Chicken)
+2. "Nama bisnis kamu? Ini nama yang muncul di CRM." (contoh: Dallas Chicken)
+
+Password login **gak** ditanya di chat. Bilang aja: "Password-nya nanti kamu ketik sendiri di
+jendela terminal, biar gak lewat chat." Dia diketik bareng token Supabase di langkah 6.
 
 ### 6. Jalanin installer di VPS (mode tanpa pertanyaan)
 
@@ -163,20 +172,35 @@ Terus satu-satu:
    `APP_IMAGE=deskcomm-app:local`. Versi bahasa Indonesia cuma ada di kode repo ini; image siap pakai
    dari project aslinya masih bahasa Portugis, jadi aplikasinya harus dibangun di VPS.
 2. Isi: `DOMAIN`, `ACME_EMAIL`, `NEXT_PUBLIC_APP_URL=https://<DOMAIN>`,
-   `NEXT_PUBLIC_ADMIN_URL=https://<DOMAIN>`, `OWNER_EMAIL`, `OWNER_PASSWORD`, `APP_NAME`,
-   `APP_LOCALE=id`, `AI_PROVIDER=openrouter`. Biarin kosong `OPENROUTER_API_KEY` (diisi user nanti
-   dari layar CRM) dan sisa secret (installer yang generate).
+   `NEXT_PUBLIC_ADMIN_URL=https://<DOMAIN>`, `OWNER_EMAIL`, `APP_NAME` (pakai tanda kutip kalau ada
+   spasi: `APP_NAME="Dallas Chicken"`), `APP_LOCALE=id`, `AI_PROVIDER=openrouter`. Biarin kosong
+   `OPENROUTER_API_KEY` (diisi user nanti dari layar CRM), `OWNER_PASSWORD` (diisi script di poin 3)
+   dan sisa secret (installer yang generate).
    **Kosongin 4 kunci Supabase** (`NEXT_PUBLIC_SUPABASE_URL=`, `NEXT_PUBLIC_SUPABASE_ANON_KEY=`,
    `SUPABASE_SERVICE_ROLE_KEY=`, `SUPABASE_DB_URL=`): contoh file-nya ngisi URL pakai placeholder,
    dan selama itu gak kosong installer **gak** bikin project Supabase otomatis.
-   Nulis nilai rahasia ke `.env` VPS lewat stdin SSH (`vps 'cat >> ...' <<EOF`), jangan di-echo ke chat.
-3. Token Supabase masuk lewat file sementara yang dihapus di baris pertama. Installer makan
-   **15-25 menit** (aplikasinya dibangun di VPS), lebih lama dari batas waktu satu perintah kamu,
-   jadi jalanin di belakang dan pantau log-nya:
+3. **Password + token Supabase diketik user sendiri di terminal**, lewat script
+   `hostgator-setup-kit/send-secrets.sh` (jalan di laptop). Script ini nanya password (2x), terus
+   token, gak nampilin apa-apa di layar, **ngecek token ke Supabase dulu** (bisa lihat organisasi?
+   bisa bikin project?) dan kalau salah langsung ngasih tahu apa yang harus diganti di dialog token
+   lalu nanya lagi. Kalau udah bener, dia kirim ke VPS: password ke `.env`, token ke
+   `/root/.sb-token`, ID organisasi ke `/root/.sb-org`.
+
+   Kotak chat **gak bisa** dipakai buat ngetik ke prompt tersembunyi (perintah `!` di chat bakal
+   berhenti di prompt password). Jadi buka **jendela terminal beneran**:
+   - Claude Code desktop: pakai tool terminal (`run_in_terminal`) buat buka tab baru, cwd = folder
+     repo ini, perintah: `bash hostgator-setup-kit/send-secrets.sh`. Kasih user link ke tab itu.
+   - Gak ada tool terminal: suruh user buka aplikasi Terminal, `cd` ke folder repo ini, terus
+     jalanin perintah yang sama (ini satu-satunya perintah yang user ketik sendiri).
+
+   Bilang ke user: "Ketik password CRM kamu dua kali, terus paste token Supabase. Gak bakal kelihatan
+   di layar, itu normal. Kalau udah keluar tulisan **Sent.**, bilang ke aku." Jangan lanjut sebelum
+   itu. Cek: `vps 'test -s /root/.sb-token && test -s /root/.sb-org && grep -c "^OWNER_PASSWORD=." /root/deskcomm/.env'`.
+4. Installer makan **15-25 menit** (aplikasinya dibangun di VPS), lebih lama dari batas waktu satu
+   perintah kamu, jadi jalanin di belakang dan pantau log-nya. Token dibaca terus langsung dihapus:
 
    ```bash
-   printf '%s' '<token sbp_>' | vps 'umask 077; cat > /root/.sb-token'
-   vps 'cd /root/deskcomm && nohup bash -c "export SUPABASE_ACCESS_TOKEN=\$(cat /root/.sb-token); rm -f /root/.sb-token; DESKCOMM_BUILD_LOCAL=1 SUPABASE_REGION=ap-southeast-1 bash hostgator-setup-kit/install.sh --yes" > /root/deskcomm-install.log 2>&1 &'
+   vps 'cd /root/deskcomm && nohup bash -c "export SUPABASE_ACCESS_TOKEN=\$(cat /root/.sb-token) SUPABASE_ORG_ID=\$(cat /root/.sb-org 2>/dev/null); rm -f /root/.sb-token; DESKCOMM_BUILD_LOCAL=1 SUPABASE_REGION=ap-southeast-1 bash hostgator-setup-kit/install.sh --yes" > /root/deskcomm-install.log 2>&1 &'
    vps 'tail -n 30 /root/deskcomm-install.log'   # ulangi tiap 1-2 menit
    ```
 
@@ -188,10 +212,12 @@ Terus satu-satu:
    Bilang ke user: "Ini makan sekitar 15-25 menit karena aplikasinya dibangun langsung di VPS kamu,
    biar tampilannya bahasa Indonesia." Kasih update singkat tiap ada tahap baru (bikin database,
    bangun aplikasi, nyalain server).
-4. Gagal? Baca error-nya, cek `references/problemas-e-armadilhas.md` di `deskcomm-instalar`,
-   beresin, jalanin lagi (installer lanjut dari terakhir; token Supabase perlu ditaruh lagi kalau
-   project-nya belum jadi). **Jangan** `docker compose down -v`, jangan hapus `.env`.
-5. Selesai kalau log bilang instalasi selesai dan `vps 'cd /root/deskcomm && bash hostgator-setup-kit/healthcheck.sh'` sehat.
+5. Gagal? Baca error-nya, cek `references/problemas-e-armadilhas.md` di `deskcomm-instalar`,
+   beresin, jalanin lagi (installer lanjut dari terakhir). Token Supabase udah kehapus setelah
+   dibaca, jadi kalau project-nya belum jadi, jalanin `send-secrets.sh` lagi (poin 3) dulu.
+   Error "token cannot create projects" / "Missing required permission(s)" = token dibikin dengan
+   Resource access **Project**: bikin token baru dengan **Organization** + **Full access**. **Jangan** `docker compose down -v`, jangan hapus `.env`.
+6. Selesai kalau log bilang instalasi selesai dan `vps 'cd /root/deskcomm && bash hostgator-setup-kit/healthcheck.sh'` sehat.
    Simpan `DOMAIN` ke `.env.deskcomm-local`.
 
 ### 7. Token CRM buat setup-agent (biar user gak perlu bikin manual)
@@ -243,6 +269,7 @@ Kalau gembok HTTPS belum muncul, bilang tunggu 1-2 menit terus refresh. Tawarin 
 - Nyuruh user buka terminal VPS, ngetik perintah, atau edit file.
 - Nampilin kunci, password, atau token di chat.
 - Nyimpen token Supabase atau password owner di file yang tinggal.
+- Minta password atau token di-paste ke chat. Selalu lewat `send-secrets.sh` di terminal.
 - Matiin atau ganggu aplikasi lain yang udah jalan di VPS.
 - `docker compose down -v`, hapus `.env`, ganti `APP_IMAGE` ke image siap pakai (versinya bahasa
   Portugis), nulis langsung ke database.

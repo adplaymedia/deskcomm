@@ -40,8 +40,16 @@ The assistant downloads the AdPlay fork and asks about Supabase, the CRM address
 owner account one question at a time. See [Start here](../../START-HERE.md).
 
 Prepare a Supabase account and personal access token. This lets the installer create the
-database project. Never put the token in a public file. Revoke it after installation when
-the assistant confirms it is no longer needed.
+database project. Never put the token in a public file.
+
+When you create the Supabase token (supabase.com/dashboard/account/tokens > **Generate new token**),
+set **Resource access** to **Organization**, not the default **Project**, and **Permission preset**
+to **Full access**. A "Project" token cannot create the CRM's database, even with Full access.
+Choose **Expires in: 24 hours** so it switches itself off after the install.
+
+You type the CRM password and paste the token into a terminal window the assistant opens, never
+into the chat. That window checks the token with Supabase and tells you what to change if it is
+wrong, before anything is installed.
 
 A custom domain is optional. The assistant can use an address based on your VPS IP with HTTPS.
 Allow around 15–25 minutes or longer for the build, depending on the server and network.

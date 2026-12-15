@@ -43,10 +43,17 @@ Install the WhatsApp CRM from github.com/adplaymedia/deskcomm on my Hostinger VP
 Follow START-HERE.md and the install-crm skill.
 ```
 
-The assistant downloads this fork and asks for the Supabase access token, your preferred
-CRM address, and the owner account details one at a time. Create a Supabase personal access
-token in your account settings when requested. Revoke it after the installation is complete
-and the assistant confirms it is no longer needed.
+The assistant downloads this fork and asks for your preferred CRM address and the owner
+account details one at a time.
+
+When you create the Supabase token (supabase.com/dashboard/account/tokens > **Generate new token**),
+set **Resource access** to **Organization**, not the default **Project**, and **Permission preset**
+to **Full access**. A "Project" token cannot create the CRM's database, even with Full access.
+Choose **Expires in: 24 hours** so it switches itself off after the install.
+
+You type the CRM password and paste the token into a terminal window the assistant opens, never
+into the chat. That window checks the token with Supabase and tells you what to change if it is
+wrong, before anything is installed.
 
 The app is built from this fork on your VPS to include Indonesian. Allow around 15–25 minutes
 or longer depending on the server and network. Open the CRM address supplied by the assistant.
