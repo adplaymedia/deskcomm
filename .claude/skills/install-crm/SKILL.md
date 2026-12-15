@@ -134,7 +134,7 @@ Langkahnya buat user (label persis seperti di dialog Supabase, Desember 2026):
    bikin database baru, walaupun preset-nya Full access. Ini jebakan nomor satu. Terus pilih
    organisasinya di kolom **Organization**.
 5. **Permission preset:** pilih **Full access**. Klik generate, copy token-nya (diawali `sbp_`).
-   Jangan paste ke chat: nanti dimasukin lewat jendela terminal di langkah 6.
+   Jangan paste ke chat: dimasukin lewat jendela terminal (langkah 6 poin 3).
    (Alternatif: tombol **Create legacy token** juga jalan, aksesnya penuh ke seluruh akun.)
 
 Kenapa token, bukan bikin project manual: project yang dibikin manual butuh password database yang
@@ -145,6 +145,11 @@ project yang gak kepakai.
 
 Token ini kunci master akun Supabase: **jangan** tulis ke `.env`, `.env.deskcomm-local`, atau
 file mana pun yang tinggal. Di akhir, ingetin user buat hapus token ini (langkah 8).
+
+**Urutan biar mulus:** tanya alamat, email, nama bisnis (langkah 5) dan siapin `.env` (langkah 6
+poin 1-2) **dulu**, baru kasih instruksi token di atas. Di pesan yang **sama** dengan instruksi token,
+langsung buka jendela terminal `send-secrets.sh` (langkah 6 poin 3), jadi user bikin token, terus
+langsung ketik password + paste token di jendela itu. Jangan nanya "udah copy token-nya?" dulu.
 
 ### 5. Alamat CRM dan akun owner
 
