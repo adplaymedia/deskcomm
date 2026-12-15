@@ -106,18 +106,24 @@ while :; do
     red "  This token can't see your organization."; como_criar; continue
   fi
 
-  # Can it create a project? An empty body can't create anything: a token that
-  # may create projects gets a validation error (400/422), one that may not gets
-  # 401/403 with the missing permission named.
+  # Can it create a project? The body names the organization (an
+  # organization-scoped token is only allowed to act inside its organization, so
+  # without it Supabase answers a bare 403) but has no name, region or database
+  # password, so nothing can be created: a token that may create projects gets a
+  # validation error (400/422), one that may not gets 403 with the missing
+  # permission named.
   resp="$(curl -sS -m 20 -w '\n%{http_code}' -X POST "$API/projects" \
-    -H "Authorization: Bearer $T" -H 'Content-Type: application/json' -d '{}' 2>/dev/null)"
+    -H "Authorization: Bearer $T" -H 'Content-Type: application/json' \
+    -d "{\"organization_id\":\"$ORG\"}" 2>/dev/null)"
   code="${resp##*$'\n'}"; body="${resp%$'\n'*}"
   if [ "$code" = 401 ] || [ "$code" = 403 ]; then
     falta="$(grep -o '"missing_permissions"[[:space:]]*:[[:space:]]*\[[^]]*\]' <<<"$body" | sed 's/.*\[//; s/\]//; s/"//g')"
     red "  This token can't create projects${falta:+ (missing: $falta)}."
+    dim "  Supabase said ($code): $(printf '%s' "$body" | head -c 200)"
     dim "  Most often 'Resource access' was left on 'Project'. It must be 'Organization'."
     como_criar; continue
   fi
+  case "$code" in 2*) red "  Unexpected: Supabase accepted the test request ($code). Check your dashboard."; exit 1;; esac
   break
 done
 grn "  ✓ token OK (organization $ORG)"
