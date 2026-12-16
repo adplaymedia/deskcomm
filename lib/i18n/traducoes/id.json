@@ -11710,5 +11710,11 @@
   "Não foi possível verificar a conexão \"{nome}\"": "Tidak dapat memeriksa koneksi \"{nome}\"",
   "Enquanto isso não acontecer, nenhuma mensagem entra nem sai por esta conexão.": "Pesan tidak dapat diterima atau dikirim melalui koneksi ini sampai kode QR dipindai ulang.",
   "Nenhuma mensagem entra nem sai por esta conexão até ela voltar.": "Pesan tidak dapat diterima atau dikirim melalui koneksi ini sampai koneksi pulih.",
-  "Escanear o QR não resolve: a chave que o CRM usa para falar com o servidor de WhatsApp não confere com a que o servidor espera. Enquanto isso durar, nenhuma mensagem entra nem sai por NENHUMA conexão. Quem cuida do servidor precisa conferir a WAHA_API_KEY do .env e recriar o contêiner do WhatsApp.": "Memindai kode QR tidak menyelesaikan masalah ini. Kunci akses CRM tidak cocok dengan kunci server WhatsApp. Semua koneksi tidak dapat menerima atau mengirim pesan. Administrator server perlu memeriksa WAHA_API_KEY di .env dan membuat ulang kontainer WhatsApp."
+  "Escanear o QR não resolve: a chave que o CRM usa para falar com o servidor de WhatsApp não confere com a que o servidor espera. Enquanto isso durar, nenhuma mensagem entra nem sai por NENHUMA conexão. Quem cuida do servidor precisa conferir a WAHA_API_KEY do .env e recriar o contêiner do WhatsApp.": "Memindai kode QR tidak menyelesaikan masalah ini. Kunci akses CRM tidak cocok dengan kunci server WhatsApp. Semua koneksi tidak dapat menerima atau mengirim pesan. Administrator server perlu memeriksa WAHA_API_KEY di .env dan membuat ulang kontainer WhatsApp.",
+  "Jacarta (WIB, Indonésia)": "Jakarta (WIB, Indonesia)",
+  "Makassar e Bali (WITA, Indonésia)": "Makassar dan Bali (WITA, Indonesia)",
+  "Jayapura (WIT, Indonésia)": "Jayapura (WIT, Indonesia)",
+  "Jacarta, Java e Sumatra (WIB)": "Jakarta, Jawa dan Sumatra (WIB)",
+  "Bali, Makassar e Kalimantan Oriental (WITA)": "Bali, Makassar dan Kalimantan Timur (WITA)",
+  "Papua e Molucas (WIT)": "Papua dan Maluku (WIT)"
 }

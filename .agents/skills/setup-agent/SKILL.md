@@ -44,6 +44,7 @@ Baca database dari VPS: `ssh -i <SSH_KEY> root@<VPS_IP> 'cd /root/deskcomm && se
 | Kunci AI tersimpan dan valid | `ai_provider_credentials_safe`: ada yang `is_active` dan `validated_at` terisi (OpenRouter, Anthropic, OpenAI, dll.) | "Buka CRM > AI > Kredensial, tambah kunci AI kamu (OpenRouter, Anthropic, atau OpenAI), paste. Bilang kalau udah." |
 | Token CRM | `CRM_TOKEN` di `.env.deskcomm-local`, tes `GET https://<DOMAIN>/api/v1/ai/agents` dengan `Authorization: Bearer <token>` dapet 200 | Coba bikin ulang kayak langkah 7 `install-crm` (butuh password owner: tanya user). Masih gagal: "Buka CRM > Pengaturan > Token API, bikin token baru, centang akses MCP baca, tulis, dan admin. Copy, paste ke sini." |
 | WhatsApp | `channel_sessions`: ada yang connected/working? | **Gak wajib sekarang.** Agent dibikin dulu sebagai draft, nyala setelah QR di-scan (langkah 5). |
+| Agent bawaan onboarding | `GET /api/v1/ai/agents`: biasanya udah ada satu agent yang **udah publish dan otomatis** di nomor itu, dengan prompt umum 3 baris (kadang bahasa Portugis) dan model murah | Jangan bikin agent kedua di nomor yang sama: bikin **versi draft baru** di agent itu (`POST /api/v1/ai/agents/<id>/versions`, salin `credential_id`, `channel_session_id`, `trigger_config`, `pipeline_ids` dari versi yang publish), terus publish versi itu. Bilang ke user bahwa agent lama udah bales customer. |
 
 Kalau ada lebih dari 1 kunci AI atau lebih dari 1 nomor WhatsApp, tanya mau pakai yang mana.
 
@@ -136,7 +137,43 @@ lain atau model berbayar.
 
 ## 5. Nyalain begitu WhatsApp kesambung
 
-**WhatsApp udah connected:** isi `channel_session_id`, publish, nyalain mode otomatis, lanjut ke 6.
+**WhatsApp udah connected:** isi `channel_session_id`, publish, nyalain mode otomatis. Terus cek
+dua hal di bawah sebelum lanjut ke 6, karena dua-duanya bikin agent yang udah publish tetap diam.
+
+### 5a. Mode uji (pre-go-live)
+
+Onboarding nyalain **mode uji** di nomor WhatsApp dengan daftar nomor uji **kosong**, jadi AI gak
+bales siapa pun (log worker: `fora_da_lista_de_teste`). Cek
+`GET /api/v1/channel-sessions/<id>/ai-access` (`mode`, `test_phone_numbers`). Kalau `pre_go_live`,
+tanya user: "Mau dites dulu pakai nomor HP kamu sendiri, atau langsung dibuka buat semua customer?"
+
+- Tes dulu: `PATCH` rute yang sama, body `{ "mode": "pre_go_live", "test_phone_numbers": ["+62..."] }`
+  (pakai kode negara).
+- Buka buat semua: body `{ "mode": "open", "test_phone_numbers": [] }`.
+
+Rute ini cuma terima **sesi login owner** (cookie, header `Origin`), bukan token `dsk_`: bikin
+cookie kayak langkah 7 `install-crm`. Kasih tahu juga tempatnya di layar, biar user bisa ganti
+sendiri: **Koneksi** > kartu nomor WhatsApp > **Atur akses AI** > isi **Nomor yang diizinkan untuk
+uji** lalu **Simpan daftar uji**, atau **Buka layanan untuk publik**.
+
+### 5b. Jam bales (janela anti-ban)
+
+Mesin cuma kirim balasan di jam 7-22 **di zona waktu organisasi**. Instalasi lama bisa masih di
+`UTC` (`organizations.timezone`): di Indonesia itu artinya AI diam dari 05.00 sampai 14.00 WIB, dan
+pesan yang masuk ditahan sampai jendela buka (log: `turno adiado — fora da janela anti-ban`).
+Cek `GET /api/v1/ai/pacing` buat nomor itu. Kalau `timezone` bukan zona user, atau bisnisnya mau
+dibales di luar jam (misal resto yang bilang "kita udah tutup"), `PUT /api/v1/ai/pacing` (sesi
+owner juga) body
+`{ "channel_session_id": "<id>", "timezone": "Asia/Jakarta", "resposta_start_hour": 0, "resposta_end_hour": 24 }`.
+Instruksi agent yang nyebut jam buka harus tulis zonanya (WIB), karena jam yang dilihat agent
+ikut zona organisasi.
+
+Terus minta user chat dari HP lain dan pantau `ai_agent_runs` / log `deskcomm-worker-1` sampai
+ada balasan keluar. Jangan bilang "udah aktif" sebelum lihat balasan beneran terkirim.
+
+**Jangan bales chat customer dari HP bisnis selama ngetes.** Balasan dari HP (bukan dari CRM)
+dianggap manusia ambil alih, dan AI diam di chat itu selama 1 jam (`conversa_silenciada`).
+Balikin pakai `POST /api/v1/conversations/<id>/reactivate-bot` (sesi owner) atau tombol di Inbox.
 
 **Belum:** bilang ke user:
 
@@ -165,7 +202,7 @@ Nama: <nama agent>
 Nomor: <nomor WhatsApp, 4 digit terakhir aja>
 Mode: otomatis (bales sendiri)
 
-Coba chat nomor bisnis kamu dari HP lain kayak customer biasa.
+Coba chat nomor bisnis kamu dari HP lain kayak customer biasa (jangan bales dari HP bisnis, nanti AI-nya diam 1 jam di chat itu).
 Kalau ada chat yang mau kamu pegang sendiri, buka Inbox di CRM, klik "Ambil alih".
 Mau ganti info (harga naik, menu baru)? Bilang aja ke aku "update info bisnis", nanti aku bikinin versi baru.
 ```

@@ -21,6 +21,14 @@ export default async function WelcomePage() {
 
   const supabase = await createClient();
   const retrato = await lerRetratoDaInstalacao({ supabase, orgId: activeOrg.orgId });
+  // O fuso que o instalador já gravou (Asia/Jakarta numa instalação em
+  // Bahasa Indonesia) abre pré-selecionado; sem isto o seletor abria em São
+  // Paulo e o dono, sem achar o próprio fuso, escolhia UTC.
+  const { data: orgFuso } = await supabase
+    .from("organizations")
+    .select("timezone")
+    .eq("id", activeOrg.orgId)
+    .maybeSingle();
 
   return (
     <div className="space-y-6">
@@ -41,7 +49,7 @@ export default async function WelcomePage() {
         pessoa ter de apagá-lo antes de escrever o nome dela — e quem não
         percebia seguia com o placeholder no cabeçalho do sistema para sempre.
       */}
-      <WelcomeForm defaultOrgName={retrato.empresa.aindaSemNomeProprio ? "" : activeOrg.name} orgId={activeOrg.orgId} />
+      <WelcomeForm defaultOrgName={retrato.empresa.aindaSemNomeProprio ? "" : activeOrg.name} orgId={activeOrg.orgId} defaultTimezone={(orgFuso as { timezone?: string | null } | null)?.timezone ?? null} />
     </div>
   );
 }

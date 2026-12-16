@@ -21,14 +21,18 @@ import { FUSO_PADRAO, FUSOS_DO_ONBOARDING } from "@/lib/tempo/fusos";
 export function WelcomeForm({
   defaultOrgName,
   orgId,
+  defaultTimezone = null,
 }: {
   defaultOrgName: string;
   orgId: string;
+  defaultTimezone?: string | null;
 }) {
   const t = useT();
   const [displayName, setDisplayName] = useState(defaultOrgName);
   const [oQueFaz, setOQueFaz] = useState("");
-  const [timezone, setTimezone] = useState(FUSO_PADRAO);
+  const [timezone, setTimezone] = useState(() =>
+    FUSOS_DO_ONBOARDING.some((f) => f.id === defaultTimezone) ? (defaultTimezone as string) : FUSO_PADRAO,
+  );
   const [accepted, setAccepted] = useState(false);
   const [pending, startTransition] = useTransition();
 

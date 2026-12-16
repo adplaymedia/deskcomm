@@ -2337,6 +2337,19 @@ begin
        set locale = '${APP_LOCALE:-id}'
      where id = v_org and coalesce(locale, 'pt-BR') = 'pt-BR';
   end if;
+  -- Instalação em Bahasa Indonesia nasce no relógio e na moeda da Indonésia.
+  -- Sem isto a organização ficava em UTC e BRL (os defaults da coluna): a
+  -- janela anti-ban (7h-22h no fuso da organização) calava o agente das 05h
+  -- às 14h WIB, e o agente lia "que horas são" 7h atrasado. Só troca o que
+  -- ainda está no padrão: escolha feita na tela vale mais que o instalador.
+  if '${APP_LOCALE:-id}' = 'id' then
+    update public.organizations
+       set timezone = 'Asia/Jakarta'
+     where id = v_org and coalesce(timezone, 'UTC') in ('UTC', 'America/Sao_Paulo');
+    update public.organizations
+       set currency = 'IDR'
+     where id = v_org and coalesce(currency, 'BRL') = 'BRL';
+  end if;
   -- O provedor que a pessoa ESCOLHEU passa a valer no banco. O trigger
   -- fn_seed_org_llm_defaults semeia 'anthropic' fixo — o que estava certo
   -- enquanto a Anthropic era a única chave que este script pedia. Desde que

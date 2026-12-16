@@ -239,10 +239,13 @@ persis dengan tombol di layar itu, sebagai owner, selagi password owner masih ad
    `@supabase/ssr` versi yang ke-install kalau ragu).
 3. `POST https://<DOMAIN>/api/v1/settings/api-tokens` dengan cookie itu, header
    `Origin: https://<DOMAIN>`, body
-   `{ "name": "setup-agent", "scopes": ["mcp:read","mcp:write","role:admin"] }`. Cek daftar scope
-   yang valid di `app/app/settings/api-tokens/_components/ApiTokensClient.tsx` dulu: ambil yang
-   dibutuhin buat bikin dan publish agent, jangan lebih.
-4. Token di respons cuma muncul sekali: simpan ke `CRM_TOKEN` di `.env.deskcomm-local`.
+   `{ "name": "setup-agent", "scopes": ["mcp:read","mcp:write","config:read","config:write","role:admin"] }`.
+   Semua lima wajib: tanpa `mcp:read` daftar agent balas 403, tanpa `config:*` agent gak bisa
+   dibikin, dites, atau dipublish. Cek ulang daftarnya di
+   `app/app/settings/api-tokens/_components/ApiTokensClient.tsx` kalau ada yang ditolak.
+4. Token ada di field `plaintext` respons (`dsk_<prefix>_<rahasia>`), cuma muncul sekali. Jangan
+   ambil field `prefix`: itu cuma awalannya, dan API bakal jawab "Token not recognized". Simpan ke
+   `CRM_TOKEN` di `.env.deskcomm-local`.
 
 Gagal 2 kali? Jangan maksa, jangan nulis ke database. Kosongin `CRM_TOKEN`; nanti `setup-agent`
 minta user bikin token di layar.

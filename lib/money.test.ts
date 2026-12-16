@@ -263,6 +263,12 @@ describe("MOEDAS_SERVIDAS — a lista que a tela oferece", () => {
     expect(simboloDaMoeda("EUR")).toBe("€");
   });
 
+  it("serve a rupia, para a instalação em Bahasa Indonesia", () => {
+    expect(MOEDAS_SERVIDAS).toContain("IDR");
+    expect(simboloDaMoeda("IDR")).toBe("Rp");
+    expect(semNbsp(formatCents(5400000, "IDR"))).toBe("Rp 54.000,00");
+  });
+
   it("e o padrão de quem não escolheu segue sendo o real", () => {
     expect(MOEDA_PADRAO).toBe("BRL");
   });

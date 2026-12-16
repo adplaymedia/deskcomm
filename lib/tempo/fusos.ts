@@ -63,6 +63,11 @@ export const FUSOS_OFERECIDOS: { codigo: string; rotulo: string }[] = [
   { codigo: "Europe/Rome", rotulo: "Roma (Itália)" },
   { codigo: "America/New_York", rotulo: "Nova York (EUA)" },
   { codigo: "America/Los_Angeles", rotulo: "Los Angeles (EUA)" },
+  // Indonésia: a instalação AdPlay é em Bahasa Indonesia, e sem estes o dono
+  // ficava em UTC — a janela anti-ban e o "que horas são" do agente erravam 7h.
+  { codigo: "Asia/Jakarta", rotulo: "Jacarta (WIB, Indonésia)" },
+  { codigo: "Asia/Makassar", rotulo: "Makassar e Bali (WITA, Indonésia)" },
+  { codigo: "Asia/Jayapura", rotulo: "Jayapura (WIT, Indonésia)" },
   { codigo: "UTC", rotulo: "UTC" },
 ];
 
@@ -87,6 +92,9 @@ export const FUSOS_DO_ONBOARDING: { id: string; cidade: string }[] = [
   { id: "Europe/Rome", cidade: "Roma" },
   { id: "America/New_York", cidade: "Nova York" },
   { id: "America/Los_Angeles", cidade: "Los Angeles" },
+  { id: "Asia/Jakarta", cidade: "Jacarta, Java e Sumatra (WIB)" },
+  { id: "Asia/Makassar", cidade: "Bali, Makassar e Kalimantan Oriental (WITA)" },
+  { id: "Asia/Jayapura", cidade: "Papua e Molucas (WIT)" },
   { id: "UTC", cidade: "Outro (horário universal)" },
 ];
 
